@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useMounted } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
+import { ImageSearchButton } from '@/modules/imageSearch';
 import { useSearchHistoryStore } from '@/utils/stores';
 
 import { SuggestionView } from '../components';
@@ -96,6 +97,7 @@ export const MobileSearch = ({ children, ...props }: Props) => {
               </button>
             )}
           </div>
+          <ImageSearchButton className='size-9' location='mobile' />
         </DialogHeader>
         <div className='flex-1 overflow-y-auto'>
           <SuggestionView

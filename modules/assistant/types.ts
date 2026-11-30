@@ -8,6 +8,8 @@ export type AssistantProduct = Pick<
 > & {
   /** `check`: the number from 1C is not reliable, the badge says "check the stock" */
   stock_status?: StockStatus;
+  /** the search by a photo: `exact` = the very product, `similar` = alike (BLD-587) */
+  match?: 'exact' | 'similar';
 };
 
 /** The page of the site an answer about the terms rests on (delivery, payment, returns). */
@@ -44,6 +46,23 @@ export interface AssistantMessage {
   reason?: string;
   /** the answer is still coming in, piece by piece */
   streaming?: boolean;
+  /** the customer's photo (an address of this browser only: it is not saved with the chat) */
+  image?: string;
+  /** a photo was sent with this message (kept with the chat, the photo itself is not) */
+  hadImage?: boolean;
+  /** the answer to a photo: the text of an empty reply is the hint of its status (BLD-587) */
+  imageStatus?:
+    | 'found'
+    | 'image_too_large'
+    | 'invalid_image'
+    | 'low_quality'
+    | 'no_match'
+    | 'not_product'
+    | 'unsupported_type';
+  /** what the server saw on the photo */
+  recognized?: string;
+  /** "not sure, check it" */
+  lowConfidence?: boolean;
 }
 
 export interface AssistantReply {

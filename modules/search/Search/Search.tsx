@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { useMounted, useOutsideClick } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
+import { ImageSearchButton } from '@/modules/imageSearch';
 import { useSearchHistoryStore } from '@/utils/stores';
 
 import { SuggestionView } from '../components';
@@ -64,6 +65,7 @@ export const Search = () => {
               <XIcon className='size-5' />
             </button>
           )}
+          <ImageSearchButton location='header' />
         </div>
         <Button className='rounded-s-none px-3 shadow-none lg:px-4' type='submit'>
           <span className='lg:hidden'>

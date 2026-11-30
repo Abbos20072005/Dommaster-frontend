@@ -1,11 +1,20 @@
 'use client';
 
-import { ArrowDownIcon, ArrowUpIcon, LoaderCircleIcon, MinusIcon, RotateCwIcon, XIcon } from 'lucide-react';
+import {
+  ArrowDownIcon,
+  ArrowUpIcon,
+  ImageIcon,
+  LoaderCircleIcon,
+  MinusIcon,
+  RotateCwIcon,
+  XIcon
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { cn } from '@/lib/utils';
+import { MAX_NOTE_LENGTH } from '@/modules/imageSearch/api';
 
 import { AssistantMark } from './components/AssistantMark';
 import { ContactSheet } from './components/ContactSheet';
@@ -69,9 +78,24 @@ interface Props {
  */
 export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props) => {
   const t = useTranslations();
-  const { messages, loading, searching, error, arrivedId, send, retry, reset, rate, giveReason } =
-    useAssistant();
+  const {
+    messages,
+    loading,
+    searching,
+    error,
+    arrivedId,
+    send,
+    sendImage,
+    retry,
+    reset,
+    rate,
+    giveReason
+  } = useAssistant();
   const [draft, setDraft] = React.useState('');
+  // a photo chosen to go with the next message (its address lives only while it is shown)
+  const [attached, setAttached] = React.useState<File | null>(null);
+  const [attachedUrl, setAttachedUrl] = React.useState<string | null>(null);
+  const fileRef = React.useRef<HTMLInputElement>(null);
   const [scrolledUp, setScrolledUp] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
   const [contactOpen, setContactOpen] = React.useState(false);
@@ -84,8 +108,19 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
 
   const limited = error === 'limit';
   const disabled = error === 'disabled';
-  const tooLong = draft.length > MAX_LENGTH;
-  const canSend = draft.trim().length > 0 && !loading && !limited && !tooLong;
+  // with a photo the text is its note: up to 200 characters
+  const tooLong = draft.length > (attached ? MAX_NOTE_LENGTH : MAX_LENGTH);
+  const canSend = (draft.trim().length > 0 || !!attached) && !loading && !limited && !tooLong;
+
+  React.useEffect(() => {
+    if (!attached) {
+      setAttachedUrl(null);
+      return;
+    }
+    const url = URL.createObjectURL(attached);
+    setAttachedUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [attached]);
 
   React.useEffect(() => {
     // a phone opens the keyboard only when the customer taps the input
@@ -140,16 +175,37 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
     scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' });
   };
 
-  const submit = (text: string) => {
+  /** a quick answer or a starter: always a question of its own, never the note of a photo */
+  const submitText = (text: string) => {
     if (limited || disabled) return;
     stick.current = true;
     send(text);
     setDraft('');
   };
 
+  /** the field: the text, or the photo with the text as its note */
+  const submit = (text: string) => {
+    if (limited || disabled) return;
+    if (!attached) {
+      submitText(text);
+      return;
+    }
+    stick.current = true;
+    sendImage(attached, text);
+    setAttached(null);
+    setDraft('');
+  };
+
+  const onPickImage = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const picked = event.target.files?.[0];
+    event.target.value = '';
+    if (picked) setAttached(picked);
+  };
+
   const startOver = () => {
     reset();
     setDraft('');
+    setAttached(null);
     setConfirmClear(false);
     stick.current = true;
   };
@@ -250,7 +306,7 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
                 </p>
                 <div className='mt-1 flex flex-wrap justify-center gap-2'>
                   {STARTERS.map((key) => (
-                    <Chip key={key} onClick={() => submit(t(key))}>
+                    <Chip key={key} onClick={() => submitText(t(key))}>
                       {t(key)}
                     </Chip>
                   ))}
@@ -267,7 +323,7 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
                   onReason={giveReason}
                   onRephrase={() => inputRef.current?.focus()}
                   onStep={keepBottom}
-                  onSuggestion={submit}
+                  onSuggestion={submitText}
                 />
                 {error && (
                   <ErrorNotice kind={error as 'generic' | 'offline' | 'rate'} onRetry={retry} />
@@ -296,7 +352,48 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
               if (canSend) submit(draft);
             }}
           >
+            {attached && (
+              <div className='mb-2 flex items-center gap-3 rounded-lg border border-[#E5E8EC] p-2'>
+                {attachedUrl && (
+                  // eslint-disable-next-line @next/next/no-img-element -- a local blob: next/image cannot show it
+                  <img
+                    alt={t('imageSearch.photoAlt')}
+                    className='size-12 shrink-0 rounded-md object-cover'
+                    src={attachedUrl}
+                  />
+                )}
+                <p className='min-w-0 flex-1 text-xs leading-4 text-[#4A5563]'>
+                  {t('imageSearch.hint')}
+                </p>
+                <button
+                  aria-label={t('imageSearch.remove')}
+                  className='flex size-8 shrink-0 items-center justify-center rounded-lg text-[#4A5563] transition-colors hover:bg-[#F5F6F8]'
+                  type='button'
+                  onClick={() => setAttached(null)}
+                >
+                  <XIcon className='size-4' />
+                </button>
+              </div>
+            )}
             <div className='flex items-end gap-2'>
+              {/* a phone offers the camera and the gallery, a laptop the files */}
+              <input
+                accept='image/*'
+                className='hidden'
+                ref={fileRef}
+                type='file'
+                onChange={onPickImage}
+              />
+              <button
+                aria-label={t('imageSearch.attach')}
+                className='flex size-10 shrink-0 items-center justify-center rounded-full text-[#4A5563] transition-colors hover:bg-[#F5F6F8] disabled:opacity-50'
+                disabled={limited || loading}
+                title={t('imageSearch.attach')}
+                type='button'
+                onClick={() => fileRef.current?.click()}
+              >
+                <ImageIcon className='size-5' />
+              </button>
               <label className='sr-only' htmlFor={inputId}>
                 {t('assistant.placeholder')}
               </label>
@@ -339,14 +436,14 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
                 )}
               </button>
             </div>
-            {draft.length >= COUNTER_FROM && (
+            {draft.length >= (attached ? MAX_NOTE_LENGTH - 20 : COUNTER_FROM) && (
               <p
                 className={cn(
                   'mt-1 mr-12 text-right text-[11px] leading-4',
                   tooLong ? 'font-medium text-[#B42318]' : 'text-[#6B7685]'
                 )}
               >
-                {draft.length} / {MAX_LENGTH}
+                {draft.length} / {attached ? MAX_NOTE_LENGTH : MAX_LENGTH}
               </p>
             )}
             <p className='mt-2 text-center text-[11px] leading-4 text-[#6B7685]'>

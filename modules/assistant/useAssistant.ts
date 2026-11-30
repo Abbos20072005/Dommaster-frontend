@@ -6,6 +6,8 @@ import { trackEvent } from '@/lib/analytics';
 
 import type { AssistantErrorKind, AssistantMessage, AssistantReply } from './types';
 
+import { CHAT_LIMIT, ImageSearchError, MAX_NOTE_LENGTH, searchByImage } from '@/modules/imageSearch/api';
+
 import { loadConversation, sendAssistantMessage } from './api';
 import { ASSISTANT_MOCK } from './config';
 import { maskSensitive } from './mask';
@@ -36,9 +38,15 @@ const read = (): Saved => {
 
 const write = ({ messages, conversationId }: Saved) => {
   try {
+    // a photo is an address of this browser only: it is not kept
     sessionStorage.setItem(
       MESSAGES_KEY,
-      JSON.stringify(messages.filter((message) => !message.streaming).slice(-MAX_MESSAGES))
+      JSON.stringify(
+        messages
+          .filter((message) => !message.streaming)
+          .slice(-MAX_MESSAGES)
+          .map(({ image: _image, ...message }) => message)
+      )
     );
     if (conversationId) localStorage.setItem(CONVERSATION_KEY, String(conversationId));
     else localStorage.removeItem(CONVERSATION_KEY);
@@ -66,6 +74,8 @@ export const useAssistant = () => {
   const abort = React.useRef<AbortController | null>(null);
   const ready = React.useRef(false);
   const touched = React.useRef(false);
+  // the photo of the last question, kept for "try again" (it is not saved anywhere)
+  const pendingImage = React.useRef<{ file: File; note: string } | null>(null);
 
   React.useEffect(() => {
     const saved = read();
@@ -249,13 +259,124 @@ export const useAssistant = () => {
     [ask, loading, messages]
   );
 
+  /**
+   * A photo asked about (BLD-587): the answer goes into the chat with `session_id` of the chat, up to
+   * 5 cards. The photo's own errors (too big, not a photo) are told by an answer of the assistant;
+   * the usual ones (the day is over, no net, a timeout) are the chat's usual notices.
+   */
+  const askImage = React.useCallback(async (userId: string, file: File, note: string) => {
+    setLoading(true);
+    setError(null);
+    setSearching(true);
+    abort.current?.abort();
+    const controller = new AbortController();
+    abort.current = controller;
+
+    const patchUser = (failed: boolean) =>
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === userId ? { ...message, failed } : message.failed ? { ...message, failed: false } : message
+        )
+      );
+
+    try {
+      const answer = await searchByImage({
+        image: file,
+        note,
+        sessionId: conversationId.current,
+        limit: CHAT_LIMIT,
+        signal: controller.signal
+      });
+      pendingImage.current = null;
+      const id = uid();
+      setMessages((previous) => [
+        ...previous.map((message) =>
+          message.id === userId ? { ...message, failed: false } : message.failed ? { ...message, failed: false } : message
+        ),
+        {
+          id,
+          role: 'assistant',
+          text: answer.reply,
+          time: new Date().toISOString(),
+          products: answer.products.slice(0, CHAT_LIMIT),
+          suggestions: answer.suggestions,
+          // "nothing found" has its own links (the catalog, the operator); the rest asks for a human
+          handoff: answer.handoff && answer.status !== 'no_match',
+          notFound: answer.status === 'no_match',
+          imageStatus: answer.status,
+          recognized: answer.recognized,
+          lowConfidence: answer.lowConfidence
+        }
+      ]);
+      setArrivedId(id);
+    } catch (caught) {
+      if (controller.signal.aborted) return;
+      const kind = caught instanceof ImageSearchError ? caught.kind : 'generic';
+
+      if (kind === 'image_too_large' || kind === 'invalid_image' || kind === 'unsupported_type') {
+        pendingImage.current = null;
+        patchUser(false);
+        setMessages((previous) => [
+          ...previous,
+          {
+            id: uid(),
+            role: 'assistant',
+            text: '',
+            time: new Date().toISOString(),
+            imageStatus: kind
+          }
+        ]);
+        return;
+      }
+
+      setError(kind === 'timeout' ? 'generic' : (kind as AssistantErrorKind));
+      patchUser(true);
+    } finally {
+      setLoading(false);
+      setSearching(false);
+    }
+  }, []);
+
+  const sendImage = React.useCallback(
+    (file: File, rawNote: string) => {
+      if (loading) return;
+
+      const { text: note } = maskSensitive(rawNote.trim().slice(0, MAX_NOTE_LENGTH));
+      const userId = uid();
+      touched.current = true;
+      pendingImage.current = { file, note };
+      setMessages((previous) => [
+        ...previous,
+        {
+          id: userId,
+          role: 'user',
+          text: note,
+          time: new Date().toISOString(),
+          image: URL.createObjectURL(file),
+          hadImage: true
+        }
+      ]);
+      trackEvent('image_search_submit', {
+        has_note: note.length > 0,
+        size_kb: Math.round(file.size / 1024),
+        surface: 'chat'
+      });
+      void askImage(userId, file, note);
+    },
+    [askImage, loading]
+  );
+
   const retry = React.useCallback(() => {
     if (loading) return;
     const last = messages.at(-1);
     if (last?.role !== 'user') return;
     touched.current = true;
+    if (last.hadImage && pendingImage.current) {
+      void askImage(last.id, pendingImage.current.file, pendingImage.current.note);
+      return;
+    }
     void ask(messages, last.text);
-  }, [ask, loading, messages]);
+  }, [ask, askImage, loading, messages]);
 
   const reset = React.useCallback(() => {
     abort.current?.abort();
@@ -266,7 +387,11 @@ export const useAssistant = () => {
     setSearching(false);
     setError(null);
     setArrivedId(null);
-    setMessages([]);
+    pendingImage.current = null;
+    setMessages((previous) => {
+      previous.forEach((message) => message.image && URL.revokeObjectURL(message.image));
+      return [];
+    });
   }, []);
 
   /** The customer's mark of an answer (optional): kept in the chat and counted in GA4. */
@@ -296,6 +421,7 @@ export const useAssistant = () => {
     error,
     arrivedId,
     send,
+    sendImage,
     retry,
     reset,
     rate,

@@ -84,8 +84,16 @@ const UserMessage = ({ message }: { message: AssistantMessage }) => {
     <div className='flex flex-col items-end gap-1'>
       <div className='flex max-w-[88%] items-center gap-2'>
         {message.failed && <CircleAlertIcon className='size-[18px] shrink-0 fill-[#D92D20] text-white' />}
-        <div className='bg-primary rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-5 break-words whitespace-pre-wrap text-white'>
-          {message.text}
+        <div className='bg-primary grid gap-2 rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-5 break-words whitespace-pre-wrap text-white'>
+          {message.image && (
+            // eslint-disable-next-line @next/next/no-img-element -- a local blob: next/image cannot show it
+            <img
+              alt={t('imageSearch.photoAlt')}
+              className='max-h-40 rounded-lg object-cover'
+              src={message.image}
+            />
+          )}
+          {message.text || (message.hadImage ? t('imageSearch.photoSent') : '')}
         </div>
       </div>
       {message.failed ? (
@@ -181,11 +189,15 @@ const AssistantAnswer = ({
 }: AssistantProps) => {
   const t = useTranslations();
   const products = message.products ?? [];
+  const status = message.imageStatus;
+  // an answer to a photo with no text of its own says what its status asks for (BLD-587)
+  const body =
+    message.text || (status && status !== 'found' ? t(`imageSearch.status.${status}`) : '');
   // an answer that comes in through the socket already grows piece by piece; a whole one (HTTP) is
   // written out here
-  const written = useTypewriter(message.text, animate && !message.streaming, onStep);
+  const written = useTypewriter(body, animate && !message.streaming, onStep);
   const shown = message.streaming ? message.text : written;
-  const typing = !!message.streaming || (animate && written.length < message.text.length);
+  const typing = !!message.streaming || (animate && written.length < body.length);
 
   React.useEffect(() => {
     if (message.streaming) onStep();
@@ -196,21 +208,40 @@ const AssistantAnswer = ({
     <div className='flex items-start gap-2'>
       <Avatar />
       <div className='grid min-w-0 flex-1 justify-items-start gap-2'>
-        <div className='max-w-[92%] rounded-2xl rounded-tl-md bg-[#F5F6F8] px-3.5 py-2.5 text-sm leading-5 break-words text-[#0F1620]'>
-          <FormattedText text={shown} />
-          {typing && (
-            <span
-              aria-hidden
-              className='bg-primary ml-0.5 inline-block h-4 w-0.5 animate-pulse align-middle'
-            />
-          )}
-        </div>
+        {message.recognized && (
+          <p className='text-xs leading-4 font-medium text-[#4A5563]'>
+            {t('imageSearch.recognized', { name: message.recognized })}
+          </p>
+        )}
+        {(shown || typing) && (
+          <div className='max-w-[92%] rounded-2xl rounded-tl-md bg-[#F5F6F8] px-3.5 py-2.5 text-sm leading-5 break-words text-[#0F1620]'>
+            <FormattedText text={shown} />
+            {typing && (
+              <span
+                aria-hidden
+                className='bg-primary ml-0.5 inline-block h-4 w-0.5 animate-pulse align-middle'
+              />
+            )}
+          </div>
+        )}
         {!typing && (
           <>
+            {message.lowConfidence && products.length > 0 && (
+              <p
+                className='rounded-lg border-l-[3px] border-[#F5A524] bg-[#FFF8E6] px-3 py-2 text-[13px] leading-[18px]'
+                role='status'
+              >
+                {t('imageSearch.lowConfidence')}
+              </p>
+            )}
             {products.length > 0 && (
               <div className='grid w-full gap-2'>
                 {products.map((product) => (
-                  <ProductMiniCard key={product.id} product={product} />
+                  <ProductMiniCard
+                    from={status ? 'image_search' : undefined}
+                    key={product.id}
+                    product={product}
+                  />
                 ))}
                 {message.hasMore && message.query && (
                   <Link

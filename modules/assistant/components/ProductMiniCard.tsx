@@ -6,7 +6,7 @@ import Image from 'next/image';
 import React from 'react';
 
 import { Link } from '@/i18n/navigation';
-import { trackEvent } from '@/lib/analytics';
+import { markImageSearchItem, trackEvent } from '@/lib/analytics';
 import { cn, formatPrice } from '@/lib/utils';
 import { productHref } from '@/lib/urls';
 
@@ -49,7 +49,16 @@ const Stock = ({ status }: { status: StockStatus }) => {
 };
 
 /** A product in an answer: a photo, a name, a price, the stock and a link to the product page. */
-export const ProductMiniCard = ({ product }: { product: AssistantProduct }) => {
+export const ProductMiniCard = ({
+  product,
+  from,
+  onOpen
+}: {
+  product: AssistantProduct;
+  /** the card is in the answer to a photo: the click is counted as `image_search_result_click` */
+  from?: 'image_search';
+  onOpen?: () => void;
+}) => {
   const t = useTranslations();
   const image = product.images?.[0]?.image;
   const price = product.discount_price ?? product.price;
@@ -62,7 +71,18 @@ export const ProductMiniCard = ({ product }: { product: AssistantProduct }) => {
     <Link
       className='group flex gap-3 rounded-xl border border-[#E5E8EC] bg-white p-3 transition-colors hover:border-[#C9D3E6] active:border-primary active:bg-[#EAF1FF]'
       href={productHref(product)}
-      onClick={() => trackEvent('assistant_product_click', { item_id: String(product.id) })}
+      onClick={() => {
+        if (from === 'image_search') {
+          trackEvent('image_search_result_click', {
+            item_id: String(product.id),
+            match: product.match ?? 'similar'
+          });
+          markImageSearchItem(product.id);
+        } else {
+          trackEvent('assistant_product_click', { item_id: String(product.id) });
+        }
+        onOpen?.();
+      }}
     >
       <span className='relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#E5E8EC] bg-white'>
         {image ? (
@@ -78,6 +98,16 @@ export const ProductMiniCard = ({ product }: { product: AssistantProduct }) => {
         )}
       </span>
       <span className='flex min-w-0 flex-1 flex-col gap-1'>
+        {from === 'image_search' && product.match && (
+          <span
+            className={cn(
+              'w-fit rounded px-1.5 text-[11px] leading-4 font-semibold',
+              product.match === 'exact' ? 'bg-[#E6F6EC] text-[#12703C]' : 'bg-[#EDF0F5] text-[#4A5563]'
+            )}
+          >
+            {t(`imageSearch.${product.match}`)}
+          </span>
+        )}
         <span className='line-clamp-2 text-sm leading-5 font-medium text-[#0F1620]'>
           {product.name}
         </span>

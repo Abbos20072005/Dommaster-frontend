@@ -90,6 +90,32 @@ const withRussianNames = async (
 const sumOf = (items: AnalyticsItem[]) =>
   items.reduce((sum, item) => sum + item.price * (item.quantity ?? 1), 0);
 
+const IMAGE_SEARCH_ITEMS_KEY = 'image_search_items';
+
+/**
+ * A card of the search by a photo was opened (BLD-587): the product is remembered for this visit,
+ * so its `add_to_cart` carries `source: 'image_search'`.
+ */
+export const markImageSearchItem = (id: number | string) => {
+  try {
+    const ids: string[] = JSON.parse(sessionStorage.getItem(IMAGE_SEARCH_ITEMS_KEY) ?? '[]');
+    if (!ids.includes(String(id))) {
+      sessionStorage.setItem(IMAGE_SEARCH_ITEMS_KEY, JSON.stringify([...ids, String(id)].slice(-50)));
+    }
+  } catch {
+    // no storage: the source is not told
+  }
+};
+
+const cameFromImageSearch = (items: AnalyticsItem[]) => {
+  try {
+    const ids: string[] = JSON.parse(sessionStorage.getItem(IMAGE_SEARCH_ITEMS_KEY) ?? '[]');
+    return items.some((item) => ids.includes(item.item_id));
+  } catch {
+    return false;
+  }
+};
+
 /** `add_to_cart`: once per adding, with the quantity added; several products in one event. */
 export const trackAddedToCart = async (entries: { product: Product; quantity?: number }[]) => {
   const added = entries.filter((entry) => (entry.quantity ?? 1) > 0);
@@ -102,7 +128,10 @@ export const trackAddedToCart = async (entries: { product: Product; quantity?: n
       return answers.map((answer) => answer.data.result);
     }
   );
-  trackEvent('add_to_cart', { ecommerce: { currency: CURRENCY, value: sumOf(items), items } });
+  trackEvent('add_to_cart', {
+    ecommerce: { currency: CURRENCY, value: sumOf(items), items },
+    ...(cameFromImageSearch(items) ? { source: 'image_search' } : {})
+  });
 };
 
 export const trackAddToCart = (product: Product, quantity = 1) =>
