@@ -23,7 +23,9 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t('Cart') };
+  // a private page: out of the search index (BLD-579). robots.txt must not close it, or the search
+  // engine never sees this mark.
+  return { title: t('Cart'), robots: { index: false, follow: false } };
 }
 
 const CartPage = () => {

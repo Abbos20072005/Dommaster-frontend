@@ -23,7 +23,8 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  return { title: t('Checkout') };
+  // a private page: out of the search index (BLD-579); robots.txt closes it too
+  return { title: t('Checkout'), robots: { index: false, follow: false } };
 }
 
 const CartPage = async () => {
