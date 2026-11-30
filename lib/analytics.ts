@@ -136,8 +136,21 @@ export const toE164 = (phone?: string | null) => {
 };
 
 /** `purchase` of an order whose items already have their (Russian) names. */
-const trackPurchase = (order: Order) => {
-  const phone = SEND_PURCHASE_PHONE ? toE164(order.customer?.phone_number) : null;
+const trackPurchase = async (order: Order) => {
+  let phone: string | null = null;
+  if (SEND_PURCHASE_PHONE) {
+    phone = toE164(order.customer?.phone_number);
+    if (!phone) {
+      // the order did not carry the phone (BLD-571, test of 27.11): the buyer's own profile has it
+      try {
+        const { getMe } = await import('@/utils/api/requests');
+        phone = toE164((await getMe()).data.result.phone_number);
+      } catch {
+        // the purchase goes without the phone
+      }
+    }
+  }
+  // the phone is inside this very object: PM Expert reads `user_data` of the `purchase` push itself
   trackEvent('purchase', {
     ecommerce: {
       transaction_id: String(order.id),
@@ -169,7 +182,7 @@ export const trackPurchaseOnce = async (orderId: number | string) => {
   }
   try {
     const { getOrderById } = await import('@/utils/api/requests');
-    trackPurchase((await getOrderById({ id: orderId, config: RUSSIAN })).data.result);
+    await trackPurchase((await getOrderById({ id: orderId, config: RUSSIAN })).data.result);
   } catch {
     // not read: it is tried again at the next call
     try {
