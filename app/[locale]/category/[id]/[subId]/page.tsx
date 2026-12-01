@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import React, { Suspense } from 'react';
 
@@ -80,11 +80,14 @@ const SubCategoryPage = async ({ params, searchParams }: Props) => {
   return (
     <div>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: t('Catalog'), path: '/catalog' },
-          { name: subCategory.breadcrumbs?.[0]?.name, path: parentHref },
-          { name: subCategory.name, path: categoryHref(...crumbs) }
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: t('Catalog'), path: '/catalog' },
+            { name: subCategory.breadcrumbs?.[0]?.name, path: parentHref },
+            { name: subCategory.name, path: categoryHref(...crumbs) }
+          ],
+          await getLocale()
+        )}
       />
       <MobileHeader />
       <BaseLayout className='mt-2 space-y-4 md:mt-4 md:space-y-6'>
@@ -95,9 +98,7 @@ const SubCategoryPage = async ({ params, searchParams }: Props) => {
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
-              <BreadcrumbLink href={parentHref}>
-                {subCategory.breadcrumbs?.[0].name}
-              </BreadcrumbLink>
+              <BreadcrumbLink href={parentHref}>{subCategory.breadcrumbs?.[0].name}</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 
 import { JsonLd } from '@/components/JsonLd';
 import { BaseLayout, MobileHeader } from '@/components/layout';
@@ -28,6 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const StoresPage = async () => {
   const t = await getTranslations();
+  const locale = await getLocale();
   // the active shops in the order of the API; without them the page still opens
   const stores = (await getStores().catch(() => undefined))?.data.result ?? [];
 
@@ -35,11 +36,14 @@ const StoresPage = async () => {
     <div>
       <JsonLd
         data={[
-          ...storesJsonLd(stores),
-          breadcrumbJsonLd([
-            { name: t('Home'), path: '/' },
-            { name: t('Stores'), path: '/stores' }
-          ])
+          ...storesJsonLd(stores, locale),
+          breadcrumbJsonLd(
+            [
+              { name: t('Home'), path: '/' },
+              { name: t('Stores'), path: '/stores' }
+            ],
+            locale
+          )
         ]}
       />
       <MobileHeader />
@@ -56,9 +60,7 @@ const StoresPage = async () => {
           </BreadcrumbList>
         </Breadcrumb>
         <h1 className='text-lg font-bold md:text-3xl lg:text-4xl'>{t('Stores')}</h1>
-        <p className='text-muted-foreground max-w-3xl text-sm md:text-base'>
-          {t('Stores intro')}
-        </p>
+        <p className='text-muted-foreground max-w-3xl text-sm md:text-base'>{t('Stores intro')}</p>
         {stores.length ? (
           <StoresView stores={stores} />
         ) : (

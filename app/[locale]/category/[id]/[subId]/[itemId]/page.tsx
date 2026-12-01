@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import React, { Suspense } from 'react';
 
@@ -103,12 +103,21 @@ const ItemCategoryPage = async ({ params, searchParams }: Props) => {
   return (
     <div>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: t('Catalog'), path: '/catalog' },
-          { name: itemCategory.breadcrumbs?.[0]?.name, path: categoryHref(...crumbs.slice(0, 1)) },
-          { name: itemCategory.breadcrumbs?.[1]?.name, path: categoryHref(...crumbs.slice(0, 2)) },
-          { name: itemCategory.name, path: categoryHref(...crumbs) }
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: t('Catalog'), path: '/catalog' },
+            {
+              name: itemCategory.breadcrumbs?.[0]?.name,
+              path: categoryHref(...crumbs.slice(0, 1))
+            },
+            {
+              name: itemCategory.breadcrumbs?.[1]?.name,
+              path: categoryHref(...crumbs.slice(0, 2))
+            },
+            { name: itemCategory.name, path: categoryHref(...crumbs) }
+          ],
+          await getLocale()
+        )}
       />
       <MobileHeader />
       <BaseLayout className='mt-2 space-y-4 md:mt-4 md:space-y-8'>

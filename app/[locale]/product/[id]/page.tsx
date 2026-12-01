@@ -118,9 +118,10 @@ const ProductPage = async ({ params }: Props) => {
   const product = await getProduct(param);
   const id = String(product.id);
   const [category, subCategory, itemCategory] = product.breadcrumbs ?? [];
+  const locale = await getLocale();
   // a failed request must not break the product page: the block then loads in the browser
   const sameCategory = itemCategory
-    ? await getSameCategory(itemCategory.id, toLanguage(await getLocale())).catch(() => null)
+    ? await getSameCategory(itemCategory.id, toLanguage(locale)).catch(() => null)
     : null;
 
   return (
@@ -129,24 +130,27 @@ const ProductPage = async ({ params }: Props) => {
       <ProductHydrate id={id} product={product} />
       <JsonLd
         data={[
-          productJsonLd(product),
-          breadcrumbJsonLd([
-            { name: 'Buildex', path: '/' },
-            { name: category?.name, path: category && categoryHref(category) },
-            {
-              name: subCategory?.name,
-              path: category && subCategory && categoryHref(category, subCategory)
-            },
-            {
-              name: itemCategory?.name,
-              path:
-                category &&
-                subCategory &&
-                itemCategory &&
-                categoryHref(category, subCategory, itemCategory)
-            },
-            { name: product.name }
-          ])
+          productJsonLd(product, locale),
+          breadcrumbJsonLd(
+            [
+              { name: 'Buildex', path: '/' },
+              { name: category?.name, path: category && categoryHref(category) },
+              {
+                name: subCategory?.name,
+                path: category && subCategory && categoryHref(category, subCategory)
+              },
+              {
+                name: itemCategory?.name,
+                path:
+                  category &&
+                  subCategory &&
+                  itemCategory &&
+                  categoryHref(category, subCategory, itemCategory)
+              },
+              { name: product.name }
+            ],
+            locale
+          )
         ]}
       />
       <MobileHeader />

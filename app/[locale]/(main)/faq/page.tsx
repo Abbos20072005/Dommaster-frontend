@@ -16,7 +16,6 @@ import {
 } from '@/components/ui/breadcrumb';
 import { loadFaq, localizeFaqHtml } from '@/lib/faq';
 import { breadcrumbJsonLd, faqJsonLd } from '@/lib/jsonLd';
-import { withLocale } from '@/lib/localePath';
 import { shareCards } from '@/lib/seo';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants';
 
@@ -51,10 +50,13 @@ const FaqPage = async () => {
     <div>
       {faqData && <JsonLd data={faqData} />}
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: t('Home'), path: withLocale('/', locale) },
-          { name: t('FAQ'), path: withLocale('/faq', locale) }
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: t('Home'), path: '/' },
+            { name: t('FAQ'), path: '/faq' }
+          ],
+          locale
+        )}
       />
       <MobileHeader />
       <BaseLayout className='mt-2 max-w-4xl space-y-4 md:mt-4'>

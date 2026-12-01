@@ -1,4 +1,4 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
 import { JsonLd } from '@/components/JsonLd';
@@ -24,10 +24,11 @@ import {
 
 const Home = () => {
   const t = useTranslations();
+  const locale = useLocale();
 
   return (
     <>
-      <JsonLd data={siteJsonLd()} />
+      <JsonLd data={siteJsonLd(locale)} />
       {/* the only H1 of the home page: the page has no visible title of its own */}
       <h1 className='sr-only'>{t('Home h1')}</h1>
       <MobileHeader />

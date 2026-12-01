@@ -12,16 +12,15 @@ const withNextIntl = createNextIntlPlugin();
  */
 const imageHosts = [
   ...new Set(
-    ['buildex.uz', 'www.buildex.uz', 'api.buildex.uz', 'img.youtube.com', 'i.ytimg.com']
-      .concat(
-        (() => {
-          try {
-            return process.env.API_URL ? [new URL(process.env.API_URL).hostname] : [];
-          } catch {
-            return [];
-          }
-        })()
-      )
+    ['buildex.uz', 'www.buildex.uz', 'api.buildex.uz', 'img.youtube.com', 'i.ytimg.com'].concat(
+      (() => {
+        try {
+          return process.env.API_URL ? [new URL(process.env.API_URL).hostname] : [];
+        } catch {
+          return [];
+        }
+      })()
+    )
   )
 ];
 
@@ -37,20 +36,24 @@ const nextConfig: NextConfig = {
   // the news section is "Articles" at /blogs: the old addresses lead to the new ones with one 301
   async redirects() {
     return [
-      // the legal texts name these addresses (BLD-103, BLD-287)
-      { source: '/delivery', destination: '/courier-delivery', permanent: true },
-      { source: '/payment', destination: '/payment-methods', permanent: true },
-      { source: '/requisites', destination: '/contacts', permanent: true },
+      // the legal texts name these addresses (BLD-103, BLD-287); the Russian site is at `/ru`, so
+      // the old root address and the `/ru` one both lead there with one 301
+      ...['', '/ru'].flatMap((prefix) => [
+        { source: `${prefix}/delivery`, destination: '/ru/courier-delivery', permanent: true },
+        { source: `${prefix}/payment`, destination: '/ru/payment-methods', permanent: true },
+        { source: `${prefix}/requisites`, destination: '/ru/contacts', permanent: true },
+        { source: `${prefix}/news`, destination: '/ru/blogs', permanent: true },
+        { source: `${prefix}/news/:id`, destination: '/ru/blogs/:id', permanent: true }
+      ]),
       // the lifting to a floor is not offered yet (BLD-458): its page leads to the delivery
       // (temporary, until `LIFTING_ENABLED` is turned on)
       ...(LIFTING_ENABLED
         ? []
         : [
-            { source: '/lifting', destination: '/courier-delivery', permanent: false },
+            { source: '/lifting', destination: '/ru/courier-delivery', permanent: false },
+            { source: '/ru/lifting', destination: '/ru/courier-delivery', permanent: false },
             { source: '/uz/lifting', destination: '/uz/courier-delivery', permanent: false }
-          ]),
-      { source: '/news', destination: '/blogs', permanent: true },
-      { source: '/news/:id', destination: '/blogs/:id', permanent: true }
+          ])
     ];
   },
   env: {
@@ -66,7 +69,9 @@ const nextConfig: NextConfig = {
     minimumCacheTTL: 60 * 60 * 24 * 30,
     remotePatterns: imageHosts.flatMap((hostname) => [
       { protocol: 'https' as const, hostname, pathname: '/**' },
-      ...(hostname === 'localhost' ? [{ protocol: 'http' as const, hostname, pathname: '/**' }] : [])
+      ...(hostname === 'localhost'
+        ? [{ protocol: 'http' as const, hostname, pathname: '/**' }]
+        : [])
     ])
   }
 };

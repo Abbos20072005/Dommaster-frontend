@@ -59,6 +59,15 @@ export default async function proxy(request: NextRequest) {
   const redirect = await redirectOldAddress(request);
   if (redirect) return redirect;
 
+  // the Russian site used to be at the root: `/catalog/x` → `/ru/catalog/x` with ONE 301, the query
+  // is kept (the old address of Google, the links of the letters and the legal texts)
+  const { pathname } = request.nextUrl;
+  if (!/^\/(ru|uz)(\/|$)/.test(pathname)) {
+    const url = request.nextUrl.clone();
+    url.pathname = withLocale(pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/', 'ru');
+    return NextResponse.redirect(url, 301);
+  }
+
   // the root layout builds the canonical URL of every page from these (BLD-240)
   const headers = new Headers(request.headers);
   headers.set('x-pathname', request.nextUrl.pathname);
@@ -80,7 +89,10 @@ export default async function proxy(request: NextRequest) {
     if (lastModified && !Number.isNaN(since) && lastModified.getTime() <= since) {
       return new NextResponse(null, {
         status: 304,
-        headers: { 'Last-Modified': lastModified.toUTCString(), 'Cache-Control': 'private, no-cache' }
+        headers: {
+          'Last-Modified': lastModified.toUTCString(),
+          'Cache-Control': 'private, no-cache'
+        }
       });
     }
   }

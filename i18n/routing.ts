@@ -8,10 +8,11 @@ export const routing = defineRouting({
   // Used when no locale matches
   defaultLocale: 'ru',
 
-  // The Russian site is at the root, the Uzbek one under `/uz/...` (BLD: UZ for Google): the
-  // language is in the address, so a crawler without a cookie gets the Uzbek page at its own URL
-  // ESKI KOD: localePrefix: 'never' (til faqat cookie'da edi)
-  localePrefix: 'as-needed',
+  // Both languages have their own prefix: `/ru/...` and `/uz/...` (the root `/` leads to `/ru` with
+  // one 301, see `proxy.ts`). The language is in the address, so a crawler without a cookie gets
+  // the page of each language at its own URL.
+  // ESKI KOD: localePrefix: 'as-needed' (rus tili prefikssiz, ildizda edi); 'never' (til faqat cookie'da edi)
+  localePrefix: 'always',
 
   // The language of a page is the one of its address and nothing else (BLD-488): with detection
   // on, a request of the Russian address with a `NEXT_LOCALE=uz` cookie (a crawler keeps the

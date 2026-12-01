@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
+import { splitLocale } from '@/lib/localePath';
 import { BASE_URL } from '@/utils/constants';
 
 /** Parameters that do not make a page of their own: the page points at the clean address. */
 const SERVICE_PARAMS = new Set(['page', 'sort', 'sort_by', 'tab', 'brand', 'page_size']);
 
-const isTracking = (key: string) => key.startsWith('utm_') || ['gclid', 'yclid', 'fbclid'].includes(key);
+const isTracking = (key: string) =>
+  key.startsWith('utm_') || ['gclid', 'yclid', 'fbclid'].includes(key);
 
 /**
  * The canonical address and the robots rule of a page (BLD-240):
@@ -27,7 +29,8 @@ export const getCanonicalMetadata = (
     page > 1 ? `?page=${page}` : ''
   }`;
 
-  const isSearch = cleanPath === '/search';
+  // `/ru/search` and `/uz/search`
+  const isSearch = splitLocale(cleanPath).path === '/search';
   const hasFilter = [...params.keys()].some((key) => !SERVICE_PARAMS.has(key) && !isTracking(key));
 
   return {

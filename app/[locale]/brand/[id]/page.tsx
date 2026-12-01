@@ -137,11 +137,14 @@ const SearchPage = async ({ params, searchParams }: Props) => {
   return (
     <div>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: t('Home'), path: '/' },
-          { name: t('Brands'), path: '/brands' },
-          { name: brand.name }
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: t('Home'), path: '/' },
+            { name: t('Brands'), path: '/brands' },
+            { name: brand.name }
+          ],
+          await getLocale()
+        )}
       />
       <MobileHeader />
       <BaseLayout className='mt-2 md:mt-4'>

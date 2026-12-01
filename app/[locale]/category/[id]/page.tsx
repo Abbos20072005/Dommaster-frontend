@@ -72,10 +72,13 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
   return (
     <div>
       <JsonLd
-        data={breadcrumbJsonLd([
-          { name: t('Catalog'), path: '/catalog' },
-          { name: category.name, path: categoryHref(category) }
-        ])}
+        data={breadcrumbJsonLd(
+          [
+            { name: t('Catalog'), path: '/catalog' },
+            { name: category.name, path: categoryHref(category) }
+          ],
+          await getLocale()
+        )}
       />
       <MobileHeader />
       <BaseLayout className='mt-2 space-y-4 md:mt-4 md:space-y-6'>
