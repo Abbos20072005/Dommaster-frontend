@@ -6,7 +6,8 @@ import type {
   AssistantErrorKind,
   AssistantMessage,
   AssistantProduct,
-  AssistantReply
+  AssistantReply,
+  AssistantSource
 } from './types';
 
 import { ASSISTANT_MOCK } from './config';
@@ -19,6 +20,13 @@ import { AssistantError } from './types';
  *   GET  /assistant/conversations/<id>/    the messages of a chat (to open it again)
  * and the WebSocket `/ws/assistant/` for the answer that comes in piece by piece (see `socket.ts`).
  */
+/** A page of the terms the answer rests on; `topic` is `delivery` / `payment` / `returns` / `contacts`. */
+interface SourceDto {
+  topic?: string;
+  title: string;
+  url: string;
+}
+
 export interface ChatResult {
   conversation_id: number;
   message_id: number;
@@ -26,6 +34,7 @@ export interface ChatResult {
   text: string;
   operator: boolean;
   products?: AssistantProduct[];
+  sources?: SourceDto[];
 }
 
 interface ChatResponse {
@@ -41,14 +50,33 @@ interface ConversationResponse {
       text: string;
       pii_masked: boolean;
       operator: boolean;
+      /** a photo was asked about: the text is "Photo: <what it is>" (the photo is not kept) */
+      from_image?: boolean;
       created_at: string;
       products?: AssistantProduct[];
+      sources?: SourceDto[];
     }[];
   };
 }
 
 /** The answer shows up to this many cards (the server sends 0–8). */
 const MAX_PRODUCTS = 8;
+
+/**
+ * The server gives `https://buildex.uz/payment-methods`: the chip opens the page of the site in
+ * the language of the visitor (`/ru/payment-methods`), so only the path is kept.
+ */
+const toSources = (sources?: SourceDto[]): AssistantSource[] =>
+  (sources ?? [])
+    .filter((source) => source.title && source.url)
+    .map(({ title, url }) => {
+      try {
+        const { host, pathname, search } = new URL(url);
+        return { title, href: /(^|\.)buildex\.uz$/.test(host) ? `${pathname}${search}` : url };
+      } catch {
+        return { title, href: url };
+      }
+    });
 
 export const toReply = (result: ChatResult): AssistantReply => ({
   conversationId: result.conversation_id,
@@ -57,7 +85,8 @@ export const toReply = (result: ChatResult): AssistantReply => ({
   piiMasked: !!result.question?.pii_masked,
   text: result.text,
   products: (result.products ?? []).slice(0, MAX_PRODUCTS),
-  handoff: !!result.operator
+  handoff: !!result.operator,
+  sources: toSources(result.sources)
 });
 
 /**
@@ -131,8 +160,13 @@ export const loadConversation = async (
       text: message.text,
       time: message.created_at,
       masked: message.role === 'user' ? message.pii_masked : undefined,
+      hadImage: message.role === 'user' && message.from_image ? true : undefined,
       handoff: message.role === 'assistant' ? message.operator : undefined,
-      products: message.role === 'assistant' ? message.products : undefined
+      products: message.role === 'assistant' ? message.products : undefined,
+      sources:
+        message.role === 'assistant' && message.sources?.length
+          ? toSources(message.sources)
+          : undefined
     }));
   } catch (error) {
     // the shared client turns a 404 into Next's "not found" error: both mean "no such chat"

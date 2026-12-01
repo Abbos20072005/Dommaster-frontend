@@ -79,7 +79,8 @@
       "low_quality": "Rasm xira yoki yomon yoritilgan. Tovarni yorug' joyda, yaqindan qayta suratga oling.",
       "image_too_large": "Rasm 10 MB dan katta. Kichikroq rasm tanlang.",
       "invalid_image": "Rasmni ochib bo'lmadi. Boshqa rasm tanlang.",
-      "unsupported_type": "Bu format qo'llab-quvvatlanmaydi. JPEG, PNG, WEBP yoki HEIC rasm tanlang."
+      "unsupported_type": "Bu format qo'llab-quvvatlanmaydi. JPEG, PNG, WEBP yoki HEIC rasm tanlang.",
+      "image_limit": "Bugun rasm orqali qidirish limiti tugadi, matn bilan qidiring."
     }
   },
   "A password reset code will be sent to your phone number": "Parolni tiklash kodi sizning telefon raqamingizga yuboriladi",

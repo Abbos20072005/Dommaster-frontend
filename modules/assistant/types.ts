@@ -31,7 +31,8 @@ export interface AssistantMessage {
   products?: AssistantProduct[];
   /** quick answers under the message */
   suggestions?: string[];
-  source?: AssistantSource;
+  /** the pages of the terms the answer rests on ("Source: Payment methods") */
+  sources?: AssistantSource[];
   /** a human is needed (the order, payment, a complaint…): the operator card is shown */
   handoff?: boolean;
   /** nothing matched the question: "ask differently", "open the catalog" and the operator link */
@@ -53,6 +54,7 @@ export interface AssistantMessage {
   /** the answer to a photo: the text of an empty reply is the hint of its status (BLD-587) */
   imageStatus?:
     | 'found'
+    | 'image_limit'
     | 'image_too_large'
     | 'invalid_image'
     | 'low_quality'
@@ -76,7 +78,7 @@ export interface AssistantReply {
   products: AssistantProduct[];
   handoff: boolean;
   suggestions?: string[];
-  source?: AssistantSource;
+  sources?: AssistantSource[];
   notFound?: boolean;
   hasMore?: boolean;
 }

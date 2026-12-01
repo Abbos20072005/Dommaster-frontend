@@ -8,9 +8,13 @@ import { ASSISTANT_MOCK } from '@/modules/assistant/config';
 import { kindOfCode } from '@/modules/assistant/api';
 
 /**
- * Search by a photo (BLD-587): `POST /assistant/image-search/` (multipart: `image`, `ui_language`,
- * `channel`, `session_id`, `note`, `limit`). The contract is in BLD-581 and BLD-585; the answer is
- * `{ request_id, status, recognized, products: [{ id, match, … }], reply, suggestions, handoff }`.
+ * Search by a photo (BLD-587): `POST /assistant/image-search/`, multipart: `image`, `ui_language`
+ * (`ru` / `uz-latn`), `channel` (`web` / `telegram`), `source` (`search` | `chat`), `conversation_id`
+ * (with `source=chat`), `note`, `limit`. The answer is `{ request_id, status: ok | no_match |
+ * not_product | low_quality, recognized: { title, confidence, … } | null, products: [{ …card,
+ * match }], reply, suggestions, handoff, conversation_id, message_id }`; the errors come with an
+ * `error_code`: 48 not a photo / too small, 49 too big, 50 a format that is not allowed, 51 the
+ * photo limit of the day, 52 the AI did not answer in time (and the chat's 41-44).
  */
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 export const MAX_NOTE_LENGTH = 200;
@@ -20,11 +24,18 @@ export const CHAT_LIMIT = 5;
 
 export type ImageMatch = 'exact' | 'similar';
 
-/** Why there are no products, or `found`. The other three come from the server's own statuses. */
+/** Why there are no products, or `found` (`ok` of the server). The other three are its own statuses. */
 export type ImageSearchStatus = 'found' | 'low_quality' | 'no_match' | 'not_product';
 
-/** Errors of the photo itself (the server's 400 / 413 / 415 and the same checks in the browser). */
-export type ImageFileError = 'image_too_large' | 'invalid_image' | 'unsupported_type';
+/**
+ * Errors told as the text of an answer, not as a notice with "try again": the photo itself (the
+ * server's 48 / 49 / 50, and the same checks in the browser) and the photo limit of the day (51).
+ */
+export type ImageFileError =
+  | 'image_limit'
+  | 'image_too_large'
+  | 'invalid_image'
+  | 'unsupported_type';
 
 export type ImageSearchErrorKind = AssistantErrorKind | 'timeout' | ImageFileError;
 
@@ -50,22 +61,30 @@ export interface ImageSearchResult {
   reply: string;
   suggestions: string[];
   handoff: boolean;
+  /** with `source=chat`: the chat and the answer message it was written into */
+  conversationId?: number;
+  messageId?: number;
 }
 
 interface ImageSearchBody {
   request_id?: string;
   status?: string;
-  recognized?: string | { name?: string; title?: string } | null;
-  confidence?: string;
+  recognized?: { title?: string; confidence?: string } | null;
   products?: (AssistantProduct & { match?: string })[];
   reply?: string;
   suggestions?: string[];
   handoff?: boolean;
+  conversation_id?: number | null;
+  message_id?: number | null;
 }
 
-/** The checks that do not need the server: a photo over 10 MB is not sent (BLD-587). */
+/** The formats the server takes (it reads the bytes, not the name); GIF, BMP, TIFF, AVIF are 415. */
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'];
+
+/** The checks that do not need the server: a photo over 10 MB or of another format is not sent. */
 export const checkImageFile = (file: File): ImageFileError | null => {
-  if (file.type && !file.type.startsWith('image/')) return 'unsupported_type';
+  // a phone may give no type for a HEIC photo: the server decides then
+  if (file.type && !ALLOWED_TYPES.includes(file.type.toLowerCase())) return 'unsupported_type';
   if (file.size > MAX_IMAGE_BYTES) return 'image_too_large';
   if (file.size === 0) return 'invalid_image';
   return null;
@@ -90,29 +109,29 @@ export const toImageSearchResult = (raw: ImageSearchBody): ImageSearchResult => 
     match: product.match === 'exact' ? ('exact' as const) : ('similar' as const)
   }));
   const named = raw.status as ImageSearchStatus | undefined;
-  // a status that is not one of the three failures is a success; with no products it is `no_match`
+  // `ok` is a success; with no products it is `no_match`
   const status: ImageSearchStatus = KNOWN_STATUSES.includes(named as ImageSearchStatus)
     ? (named as ImageSearchStatus)
     : products.length
       ? 'found'
       : 'no_match';
-  const recognized =
-    typeof raw.recognized === 'string'
-      ? raw.recognized
-      : (raw.recognized?.name ?? raw.recognized?.title);
 
   return {
     requestId: raw.request_id,
     status,
-    recognized: recognized || undefined,
-    lowConfidence: raw.confidence === 'low',
+    recognized: raw.recognized?.title || undefined,
+    // `confidence: low`: "not sure, check it"
+    lowConfidence: raw.recognized?.confidence === 'low',
     products,
     reply: raw.reply ?? '',
     suggestions: raw.suggestions ?? [],
-    handoff: !!raw.handoff || status === 'no_match'
+    handoff: !!raw.handoff || status === 'no_match',
+    conversationId: raw.conversation_id ?? undefined,
+    messageId: raw.message_id ?? undefined
   };
 };
 
+/** The screen of an error follows its `error_code` (48-52 are of this endpoint, the rest of the chat's). */
 const toImageSearchError = (error: unknown): ImageSearchError => {
   if (error instanceof ImageSearchError) return error;
 
@@ -122,16 +141,16 @@ const toImageSearchError = (error: unknown): ImageSearchError => {
     }
     if (!error.response) return new ImageSearchError('offline');
 
-    const { status, data } = error.response as {
-      status: number;
-      data?: { error_code?: number; code?: string; error?: string };
-    };
-    const code = data?.code ?? data?.error;
-    if (status === 413 || code === 'image_too_large') return new ImageSearchError('image_too_large');
-    if (status === 415 || code === 'unsupported_type') return new ImageSearchError('unsupported_type');
-    if (status === 400) return new ImageSearchError('invalid_image');
-    if (status === 504) return new ImageSearchError('timeout');
-    return new ImageSearchError(kindOfCode(data?.error_code, status));
+    const { status, data } = error.response as { status: number; data?: { error_code?: number } };
+    const code = data?.error_code;
+    if (code === 48) return new ImageSearchError('invalid_image');
+    if (code === 49 || status === 413) return new ImageSearchError('image_too_large');
+    if (code === 50 || status === 415) return new ImageSearchError('unsupported_type');
+    if (code === 51) return new ImageSearchError('image_limit');
+    if (code === 52 || status === 504) return new ImageSearchError('timeout');
+    // a bad request that is not one of the chat's (5): the photo was not accepted
+    if (status === 400 && code !== 5) return new ImageSearchError('invalid_image');
+    return new ImageSearchError(kindOfCode(code, status));
   }
 
   return new ImageSearchError('generic');
@@ -139,17 +158,25 @@ const toImageSearchError = (error: unknown): ImageSearchError => {
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-/** The made-up answers (`NEXT_PUBLIC_ASSISTANT_MOCK=1`): write `/no_match`, `/not_product`, `/low_quality`, `/low`, `/limit`, `/error` in the note. */
+/**
+ * The made-up answers (`NEXT_PUBLIC_ASSISTANT_MOCK=1`): write `/no_match`, `/not_product`,
+ * `/low_quality`, `/low`, `/photolimit`, `/limit`, `/rate`, `/timeout`, `/error` in the note.
+ */
 const mockImageSearch = async (note: string, limit: number): Promise<ImageSearchResult> => {
   await wait(1200);
   const text = note.toLowerCase();
 
   if (text.includes('/error')) throw new ImageSearchError('generic');
+  if (text.includes('/photolimit')) throw new ImageSearchError('image_limit');
   if (text.includes('/limit')) throw new ImageSearchError('limit');
   if (text.includes('/rate')) throw new ImageSearchError('rate');
   if (text.includes('/timeout')) throw new ImageSearchError('timeout');
   if (text.includes('/no_match')) {
-    return toImageSearchResult({ status: 'no_match', recognized: 'Перфоратор SDS-plus', products: [] });
+    return toImageSearchResult({
+      status: 'no_match',
+      recognized: { title: 'Перфоратор SDS-plus', confidence: 'high' },
+      products: []
+    });
   }
   if (text.includes('/not_product')) return toImageSearchResult({ status: 'not_product' });
   if (text.includes('/low_quality')) return toImageSearchResult({ status: 'low_quality' });
@@ -167,9 +194,11 @@ const mockImageSearch = async (note: string, limit: number): Promise<ImageSearch
   });
 
   return toImageSearchResult({
-    status: 'found',
-    recognized: 'Gazoblok D500 600×300×200',
-    confidence: text.includes('/low') ? 'low' : 'high',
+    status: 'ok',
+    recognized: {
+      title: 'Gazoblok D500 600×300×200',
+      confidence: text.includes('/low') ? 'low' : 'high'
+    },
     reply: 'Rasmdagi tovarga mos variantlar:',
     products: [
       card(9101, 'Gazoblok D500, 600×300×200 mm', 14900, 'exact'),
@@ -183,8 +212,13 @@ export interface ImageSearchRequest {
   image: File;
   /** the customer's comment on the photo, up to 200 characters */
   note?: string;
-  /** the id of the chat, when the answer goes into the chat */
-  sessionId?: number;
+  /**
+   * `chat`: the photo is attached to the chat, the answer is written into it (with the id of the
+   * chat, if there is one; the server opens a new one otherwise). `search`: the camera button of
+   * the search, nothing is written into a chat.
+   */
+  source?: 'chat' | 'search';
+  conversationId?: number;
   limit: number;
   signal?: AbortSignal;
 }
@@ -192,7 +226,8 @@ export interface ImageSearchRequest {
 export const searchByImage = async ({
   image,
   note = '',
-  sessionId,
+  source = 'search',
+  conversationId,
   limit,
   signal
 }: ImageSearchRequest): Promise<ImageSearchResult> => {
@@ -205,17 +240,20 @@ export const searchByImage = async ({
 
   const form = new FormData();
   form.append('image', image);
-  form.append('ui_language', getClientLocale());
-  form.append('channel', isTelegramMiniApp() ? 'telegram' : 'site');
+  // the site is in Latin Uzbek (`uz-cyrl` is not offered)
+  form.append('ui_language', getClientLocale() === 'uz' ? 'uz-latn' : 'ru');
+  form.append('channel', isTelegramMiniApp() ? 'telegram' : 'web');
+  form.append('source', source);
   form.append('limit', String(limit));
-  if (sessionId) form.append('session_id', String(sessionId));
+  if (source === 'chat' && conversationId) form.append('conversation_id', String(conversationId));
   if (note.trim()) form.append('note', note.trim().slice(0, MAX_NOTE_LENGTH));
 
   try {
     const { data } = await api.post<{ result?: ImageSearchBody } & ImageSearchBody>(
       '/assistant/image-search/',
       form,
-      { signal, timeout: 45_000 }
+      // the server waits up to 30 s for the AI (then 52): the request waits a little longer
+      { signal, timeout: 40_000 }
     );
     return toImageSearchResult(data.result ?? data);
   } catch (error) {

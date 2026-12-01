@@ -79,7 +79,8 @@
       "low_quality": "The photo is blurry or dark. Take it again in good light and closer.",
       "image_too_large": "The photo is larger than 10 MB. Choose a smaller file.",
       "invalid_image": "The photo could not be opened. Choose another one.",
-      "unsupported_type": "This format is not supported. Choose a JPEG, PNG, WEBP or HEIC photo."
+      "unsupported_type": "This format is not supported. Choose a JPEG, PNG, WEBP or HEIC photo.",
+      "image_limit": "Today's photo search limit is over, search with text."
     }
   },
   "A password reset code will be sent to your phone number": "A password reset code will be sent to your phone number",

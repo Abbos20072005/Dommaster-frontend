@@ -6,7 +6,12 @@ import { trackEvent } from '@/lib/analytics';
 
 import type { AssistantErrorKind, AssistantMessage, AssistantReply } from './types';
 
-import { CHAT_LIMIT, ImageSearchError, MAX_NOTE_LENGTH, searchByImage } from '@/modules/imageSearch/api';
+import {
+  CHAT_LIMIT,
+  ImageSearchError,
+  MAX_NOTE_LENGTH,
+  searchByImage
+} from '@/modules/imageSearch/api';
 
 import { loadConversation, sendAssistantMessage } from './api';
 import { ASSISTANT_MOCK } from './config';
@@ -217,7 +222,7 @@ export const useAssistant = () => {
           time: new Date().toISOString(),
           products: reply.products,
           suggestions: reply.suggestions,
-          source: reply.source,
+          sources: reply.sources,
           handoff: reply.handoff,
           notFound: reply.notFound,
           hasMore: reply.hasMore,
@@ -260,8 +265,8 @@ export const useAssistant = () => {
   );
 
   /**
-   * A photo asked about (BLD-587): the answer goes into the chat with `session_id` of the chat, up to
-   * 5 cards. The photo's own errors (too big, not a photo) are told by an answer of the assistant;
+   * A photo asked about (BLD-587): the answer goes into the chat (`source=chat`, `conversation_id`
+   * of the chat), up to 5 cards. The photo's own errors (too big, not a photo) are told by an answer of the assistant;
    * the usual ones (the day is over, no net, a timeout) are the chat's usual notices.
    */
   const askImage = React.useCallback(async (userId: string, file: File, note: string) => {
@@ -275,7 +280,11 @@ export const useAssistant = () => {
     const patchUser = (failed: boolean) =>
       setMessages((previous) =>
         previous.map((message) =>
-          message.id === userId ? { ...message, failed } : message.failed ? { ...message, failed: false } : message
+          message.id === userId
+            ? { ...message, failed }
+            : message.failed
+              ? { ...message, failed: false }
+              : message
         )
       );
 
@@ -283,15 +292,22 @@ export const useAssistant = () => {
       const answer = await searchByImage({
         image: file,
         note,
-        sessionId: conversationId.current,
+        source: 'chat',
+        conversationId: conversationId.current,
         limit: CHAT_LIMIT,
         signal: controller.signal
       });
       pendingImage.current = null;
+      // the answer was written into the chat: the next question goes on in it
+      conversationId.current = answer.conversationId ?? conversationId.current;
       const id = uid();
       setMessages((previous) => [
         ...previous.map((message) =>
-          message.id === userId ? { ...message, failed: false } : message.failed ? { ...message, failed: false } : message
+          message.id === userId
+            ? { ...message, failed: false }
+            : message.failed
+              ? { ...message, failed: false }
+              : message
         ),
         {
           id,
@@ -313,7 +329,12 @@ export const useAssistant = () => {
       if (controller.signal.aborted) return;
       const kind = caught instanceof ImageSearchError ? caught.kind : 'generic';
 
-      if (kind === 'image_too_large' || kind === 'invalid_image' || kind === 'unsupported_type') {
+      if (
+        kind === 'image_limit' ||
+        kind === 'image_too_large' ||
+        kind === 'invalid_image' ||
+        kind === 'unsupported_type'
+      ) {
         pendingImage.current = null;
         patchUser(false);
         setMessages((previous) => [

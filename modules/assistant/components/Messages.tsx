@@ -1,6 +1,12 @@
 'use client';
 
-import { ChevronRightIcon, CircleAlertIcon, ThumbsDownIcon, ThumbsUpIcon } from 'lucide-react';
+import {
+  CameraIcon,
+  ChevronRightIcon,
+  CircleAlertIcon,
+  ThumbsDownIcon,
+  ThumbsUpIcon
+} from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -35,7 +41,7 @@ export const Chip = ({
     className={cn(
       'rounded-full border px-3.5 py-2 text-sm leading-5 font-medium transition-colors',
       active
-        ? 'border-primary bg-[#EAF1FF] text-primary'
+        ? 'border-primary text-primary bg-[#EAF1FF]'
         : 'hover:border-primary hover:text-primary border-[#E5E8EC] bg-white text-[#0F1620]'
     )}
     type='button'
@@ -83,7 +89,9 @@ const UserMessage = ({ message }: { message: AssistantMessage }) => {
   return (
     <div className='flex flex-col items-end gap-1'>
       <div className='flex max-w-[88%] items-center gap-2'>
-        {message.failed && <CircleAlertIcon className='size-[18px] shrink-0 fill-[#D92D20] text-white' />}
+        {message.failed && (
+          <CircleAlertIcon className='size-[18px] shrink-0 fill-[#D92D20] text-white' />
+        )}
         <div className='bg-primary grid gap-2 rounded-2xl rounded-br-md px-3.5 py-2.5 text-sm leading-5 break-words whitespace-pre-wrap text-white'>
           {message.image && (
             // eslint-disable-next-line @next/next/no-img-element -- a local blob: next/image cannot show it
@@ -93,7 +101,13 @@ const UserMessage = ({ message }: { message: AssistantMessage }) => {
               src={message.image}
             />
           )}
-          {message.text || (message.hadImage ? t('imageSearch.photoSent') : '')}
+          <span>
+            {/* a photo of an earlier visit is not kept: the text of the server stands for it */}
+            {message.hadImage && !message.image && (
+              <CameraIcon aria-hidden className='mr-1.5 inline size-4 align-text-bottom' />
+            )}
+            {message.text || (message.hadImage ? t('imageSearch.photoSent') : '')}
+          </span>
         </div>
       </div>
       {message.failed ? (
@@ -133,7 +147,7 @@ const Rating = ({
               className={cn(
                 'flex size-8 items-center justify-center rounded-lg transition-colors disabled:cursor-default',
                 message.rating === rating
-                  ? 'bg-[#EAF1FF] text-primary'
+                  ? 'text-primary bg-[#EAF1FF]'
                   : 'text-[#6B7685] hover:bg-[#F5F6F8] disabled:opacity-50 disabled:hover:bg-transparent'
               )}
               disabled={rated}
@@ -255,7 +269,13 @@ const AssistantAnswer = ({
                 <CheckNote stockUnknown={stockUnknown} />
               </div>
             )}
-            {message.source && <SourceChip source={message.source} />}
+            {!!message.sources?.length && (
+              <div className='flex flex-wrap gap-2'>
+                {message.sources.map((source) => (
+                  <SourceChip key={source.href} source={source} />
+                ))}
+              </div>
+            )}
             {message.handoff && (
               <div className='w-full'>
                 <OperatorCard />

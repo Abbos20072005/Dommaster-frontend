@@ -32,7 +32,12 @@ import {
 
 type Phase = 'error' | 'loading' | 'pick' | 'preview' | 'result';
 
-const FILE_ERRORS: ImageSearchErrorKind[] = ['image_too_large', 'invalid_image', 'unsupported_type'];
+const FILE_ERRORS: ImageSearchErrorKind[] = [
+  'image_limit',
+  'image_too_large',
+  'invalid_image',
+  'unsupported_type'
+];
 
 /** The text of an error: the photo's own errors have theirs, the others are the chat's usual ones. */
 const errorKey = (kind: ImageSearchErrorKind) => {
@@ -293,7 +298,11 @@ export const ImageSearchDialog = ({ onClose }: { onClose: () => void }) => {
               {noProducts ? (
                 <>
                   <Note role='status'>
-                    <span>{t(`imageSearch.status.${result.status === 'found' ? 'no_match' : result.status}`)}</span>
+                    <span>
+                      {t(
+                        `imageSearch.status.${result.status === 'found' ? 'no_match' : result.status}`
+                      )}
+                    </span>
                   </Note>
                   {result.status === 'no_match' ? (
                     <div className='flex flex-wrap items-center gap-3'>
