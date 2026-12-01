@@ -37,7 +37,7 @@ export const useVerifyForm = ({ otpKey, setOtpKey, onSuccess }: Props) => {
     secondsLeft: secondsLeftToNewReset
   } = useTimer({
     autoStart: true,
-    initialTime: 5,
+    initialTime: 60,
     onTimerEnd: () => setShowResetButton(true)
   });
 
