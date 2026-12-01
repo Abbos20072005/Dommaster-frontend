@@ -47,9 +47,22 @@ jobs:
           echo "$PREV -> $(git rev-parse --short HEAD)"
 
           rollback() {
+            trap - ERR
+            set +e
             echo "::error::xato — $PREV ga qaytarilmoqda"
             git reset -q --hard "$PREV"
-            if [ -d .next.prev ]; then rm -rf .next && mv .next.prev .next; fi
+            if [ -d .next.prev ]; then
+              # The server is stopped first: while it runs it writes into .next/cache (images,
+              # fetch-cache), `rm -rf .next` fails with "Directory not empty", the old build is not
+              # put back and the site falls with "Could not find a production build" (2026-12-01).
+              pm2 stop "$PM2_APP"
+              rm -rf .next || { sleep 3; rm -rf .next; }
+              if [ -e .next ]; then
+                echo "::error::.next could not be removed, .next.prev is left as it is"
+              else
+                mv .next.prev .next
+              fi
+            fi
             pm2 restart "$PM2_APP"
             exit 1
           }
@@ -88,7 +101,8 @@ jobs:
           # HTTP 200 yetarli emas — sahifa aynan yangi build'dan kelayotganini tekshiramiz.
           for i in $(seq 1 30); do
             # -F -- : a BUILD_ID can start with "-" (it was read as options of grep: "-onKkT7...")
-            if curl -fsS -m 10 "$SITE_URL" 2>/dev/null | grep -qF -- "$BUILD_ID"; then
+            # -L : / answers with a 301 to /ru (localePrefix 'always'), the redirect has no BUILD_ID.
+            if curl -fsSL -m 10 "$SITE_URL" 2>/dev/null | grep -qF -- "$BUILD_ID"; then
               trap - ERR
               echo "OK: $SITE_URL -> BUILD_ID $BUILD_ID ($(git rev-parse --short HEAD))"
               exit 0
