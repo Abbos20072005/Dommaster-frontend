@@ -19,11 +19,10 @@ interface FaqQuestion {
 }
 
 interface FaqTopic {
-  id: number;
   /** plain text, in the language of the request */
   name: string;
   questions: FaqQuestion[];
-  /** a permanent key of the topic: `delivery`, `returns`, `pickup`… */
+  /** a permanent key: general, technical, payment, orders, delivery, pickup, legal, pro */
   slug: string;
 }
 

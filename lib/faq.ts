@@ -25,9 +25,7 @@ export const loadFaq = (locale: string, page?: FaqPageKey): Promise<FaqTopic[] |
  * in a plain `<a>` the Uzbek visitor would land on the Russian page.
  */
 export const localizeFaqHtml = (html: string, locale: string): string =>
-  locale === 'ru'
-    ? html
-    : html.replace(
-        /href=(["'])\/(?!\/|uz\/|uz\1)/g,
-        (_, quote: string) => `href=${quote}/${locale}/`
-      );
+  html.replace(
+    /href=(["'])\/(?!\/|(?:ru|uz)(?:\/|\1))/g,
+    (_, quote: string) => `href=${quote}/${locale}/`
+  );

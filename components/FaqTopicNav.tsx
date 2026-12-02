@@ -6,7 +6,7 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 interface Props {
-  topics: { id: number | string; slug: string; name: string }[];
+  topics: { slug: string; name: string }[];
   /** the list of the topics (rendered on the server: all the questions stay in the HTML) */
   children: React.ReactNode;
 }
@@ -22,9 +22,11 @@ export const FaqTopicNav = ({ topics, children }: Props) => {
   const listRef = React.useRef<HTMLDivElement>(null);
 
   React.useEffect(() => {
-    listRef.current?.querySelectorAll<HTMLElement>(':scope > div > section[id]').forEach((section) => {
-      section.hidden = active !== null && section.id !== active;
-    });
+    listRef.current
+      ?.querySelectorAll<HTMLElement>(':scope > div > section[id]')
+      .forEach((section) => {
+        section.hidden = active !== null && section.id !== active;
+      });
   }, [active]);
 
   return (
@@ -37,7 +39,7 @@ export const FaqTopicNav = ({ topics, children }: Props) => {
               aria-pressed={selected}
               className={cn(
                 'hover:border-primary hover:text-primary rounded-full border px-4 py-1.5 text-sm font-medium transition-colors',
-                selected ? 'border-primary bg-primary hover:text-white text-white' : 'border-border'
+                selected ? 'border-primary bg-primary text-white hover:text-white' : 'border-border'
               )}
               key={topic.slug}
               type='button'
