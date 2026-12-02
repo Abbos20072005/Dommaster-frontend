@@ -1,6 +1,9 @@
+'use client';
+
 import { useTranslations } from 'next-intl';
 
 import { Link } from '@/i18n/navigation';
+import { openCookieSettings } from '@/lib/consent';
 import { LIFTING_ENABLED } from '@/lib/features';
 
 const linkClass =
@@ -57,6 +60,13 @@ export const Links = () => {
                 </Link>
               </li>
             ))}
+            {column.title === 'Information' && (
+              <li>
+                <button className={linkClass} type='button' onClick={openCookieSettings}>
+                  {t('cookie.settingsLink')}
+                </button>
+              </li>
+            )}
           </ul>
         </div>
       ))}

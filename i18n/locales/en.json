@@ -1,4 +1,31 @@
 {
+  "cookie": {
+    "title": "We use cookies",
+    "text": "Necessary cookies keep the site working. With your consent we also use analytics and advertising cookies. You can change your choice at any time.",
+    "acceptAll": "Accept all",
+    "reject": "Reject",
+    "settings": "Settings",
+    "settingsTitle": "Cookie settings",
+    "settingsText": "Choose which cookies to allow.",
+    "alwaysOn": "Always active",
+    "save": "Save choice",
+    "cancel": "Cancel",
+    "saved": "Your choice is saved",
+    "settingsLink": "Cookie settings",
+    "necessary": {
+      "title": "Necessary cookies",
+      "text": "Needed for the main functions of the site, security, signing in and the cart."
+    },
+    "analytics": {
+      "title": "Analytics cookies",
+      "text": "Help to analyse how the site is used and to improve it."
+    },
+    "ads": {
+      "title": "Advertising cookies",
+      "text": "Used to measure how well advertising works, including which advertisement brought a visitor to the site."
+    },
+    "privacy": "Privacy policy"
+  },
   "assistant": {
     "title": "Buildex assistant",
     "subtitle": "AI assistant",

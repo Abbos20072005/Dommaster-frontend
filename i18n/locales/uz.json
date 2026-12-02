@@ -1,4 +1,31 @@
 {
+  "cookie": {
+    "title": "Cookie fayllaridan foydalanamiz",
+    "text": "Zarur cookie fayllari saytning to‘g‘ri ishlashini ta’minlaydi. Sizning roziligingiz bilan analitik va reklama cookie fayllaridan ham foydalanamiz. Tanlovingizni istalgan vaqtda o‘zgartirishingiz mumkin.",
+    "acceptAll": "Barchasini qabul qilish",
+    "reject": "Rad etish",
+    "settings": "Sozlamalar",
+    "settingsTitle": "Cookie fayllari sozlamalari",
+    "settingsText": "Qaysi cookie fayllariga ruxsat berishni tanlang.",
+    "alwaysOn": "Doim faol",
+    "save": "Tanlovni saqlash",
+    "cancel": "Bekor qilish",
+    "saved": "Tanlovingiz saqlandi",
+    "settingsLink": "Cookie sozlamalari",
+    "necessary": {
+      "title": "Zarur cookie fayllari",
+      "text": "Saytning asosiy funksiyalari, xavfsizligi, akkauntga kirish va savatdan foydalanish uchun zarur."
+    },
+    "analytics": {
+      "title": "Analitik cookie fayllari",
+      "text": "Saytdan qanday foydalanilishini tahlil qilish va uning ishlashini yaxshilashga yordam beradi."
+    },
+    "ads": {
+      "title": "Reklama cookie fayllari",
+      "text": "Reklama samaradorligini baholash, shu jumladan saytga qaysi reklamadan kelinganini aniqlash uchun foydalaniladi."
+    },
+    "privacy": "Maxfiylik siyosati"
+  },
   "assistant": {
     "title": "Buildex yordamchisi",
     "subtitle": "AI yordamchi",

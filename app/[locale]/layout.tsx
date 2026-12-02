@@ -14,6 +14,7 @@ import { AppFooter, AppHeader, BottomNav, FloatingActions } from '@/components/l
 import { CrawlerNav } from '@/components/layout/CrawlerNav';
 import { Providers } from '@/components/Providers';
 import { Analytics } from '@/components/Analytics';
+import { CookieBanner } from '@/components/CookieBanner';
 import { DeviceProvider } from '@/components/DeviceProvider';
 import { isPhoneUserAgent } from '@/lib/device';
 import { TelegramWebAppInit } from '@/components/TelegramWebAppInit';
@@ -153,6 +154,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <Toaster />
               <FloatingActions />
               <AssistantLauncher />
+              <CookieBanner />
             </DeviceProvider>
           </Providers>
         </NextIntlClientProvider>

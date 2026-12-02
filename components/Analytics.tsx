@@ -4,6 +4,7 @@ import { useLocale } from 'next-intl';
 import React from 'react';
 
 import { trackEvent } from '@/lib/analytics';
+import { useConsent } from '@/lib/consent';
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
@@ -13,10 +14,13 @@ const GTM_PAUSE = 500;
 
 /**
  * Google Tag Manager (GA4 and Yandex Metrika are connected inside it) and the clicks on the phone
- * and Telegram links. Nothing is loaded while `NEXT_PUBLIC_GTM_ID` is not set.
+ * and Telegram links. Nothing is loaded while `NEXT_PUBLIC_GTM_ID` is not set or the visitor has
+ * allowed neither analytics nor ads (BLD-575, see `lib/consent`).
  */
 export const Analytics = () => {
   const locale = useLocale();
+  const consent = useConsent();
+  const allowed = !!consent && (consent.analytics || consent.ads);
 
   React.useEffect(() => {
     // one handler for every phone / Telegram link of the site
@@ -38,7 +42,7 @@ export const Analytics = () => {
   }, [locale]);
 
   React.useEffect(() => {
-    if (!GTM_ID || document.getElementById('gtm')) return;
+    if (!GTM_ID || !allowed || document.getElementById('gtm')) return;
 
     // Not `lazyOnload`: it waits for the `load` event, and on a heavy page (banners, product
     // photos) that came ~12 s after the opening, so a visit shorter than that was never counted
@@ -71,20 +75,7 @@ export const Analytics = () => {
       window.clearTimeout(timer);
       if (idle !== undefined) window.cancelIdleCallback(idle);
     };
-  }, []);
+  }, [allowed]);
 
-  if (!GTM_ID) return null;
-
-  return (
-    <>
-      <noscript>
-        <iframe
-          height='0'
-          src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-          style={{ display: 'none', visibility: 'hidden' }}
-          width='0'
-        />
-      </noscript>
-    </>
-  );
+  return null;
 };
