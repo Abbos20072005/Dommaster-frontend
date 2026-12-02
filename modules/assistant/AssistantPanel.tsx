@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { MAX_NOTE_LENGTH } from '@/modules/imageSearch/api';
 
@@ -390,7 +391,10 @@ export const AssistantPanel = ({ hidden, onClose, onMinimize, onUnread }: Props)
                 disabled={limited || loading}
                 title={t('imageSearch.attach')}
                 type='button'
-                onClick={() => fileRef.current?.click()}
+                onClick={() => {
+                  trackEvent('image_search_open', { location: 'chat' });
+                  fileRef.current?.click();
+                }}
               >
                 <ImageIcon className='size-5' />
               </button>
