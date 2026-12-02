@@ -19,15 +19,20 @@ interface Props {
 }
 
 export const DiscountProductsSection = ({ initial }: Props) => {
+  const locale = useLocale();
+
+  // the name of the sale comes in the language of the request (BLD-592): each language has its own
+  // cache, so switching never leaves the name of the other one on the screen
   const getSaleMainQuery = useQuery({
-    queryKey: ['saleMain'],
+    queryKey: ['saleMain', locale],
     staleTime: 0,
-    queryFn: () => getSaleMain().then((response) => response.data),
+    queryFn: () =>
+      getSaleMain({ config: { headers: { 'Accept-Language': locale } } }).then(
+        (response) => response.data
+      ),
     initialData: initial ?? undefined
   });
   const sales = getSaleMainQuery.data?.result;
-
-  const locale = useLocale();
 
   if (getSaleMainQuery.isLoading) return <DiscountProductsSkeleton />;
 
