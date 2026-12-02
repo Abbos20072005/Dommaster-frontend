@@ -139,7 +139,9 @@ const toImageSearchError = (error: unknown): ImageSearchError => {
     if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') {
       return new ImageSearchError('timeout');
     }
-    if (!error.response) return new ImageSearchError('offline');
+    // no answer at all (a 502 / 504 of the proxy has no CORS headers) is "no internet" only when
+    // the browser says it is offline
+    if (!error.response) return new ImageSearchError(navigator.onLine ? 'generic' : 'offline');
 
     const { status, data } = error.response as { status: number; data?: { error_code?: number } };
     const code = data?.error_code;

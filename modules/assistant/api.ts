@@ -108,7 +108,8 @@ const toAssistantError = (error: unknown) => {
   if (error instanceof AssistantError) return error;
 
   if (isAxiosError(error)) {
-    if (!error.response) return new AssistantError('offline');
+    // no answer at all is "no internet" only when the browser says it is offline
+    if (!error.response) return new AssistantError(navigator.onLine ? 'generic' : 'offline');
     const data = error.response.data as { error_code?: number } | undefined;
     return new AssistantError(kindOfCode(data?.error_code, error.response.status));
   }

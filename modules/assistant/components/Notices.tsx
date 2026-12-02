@@ -51,20 +51,13 @@ const Box = ({ tone, icon, children, role }: BoxProps) => (
 );
 
 /** Prices and stock change: the answer is not a promise. Under every list of products. */
-export const CheckNote = ({ stockUnknown }: { stockUnknown?: boolean }) => {
+export const CheckNote = () => {
   const t = useTranslations();
 
   return (
-    <>
-      <Box icon={<InfoIcon className='size-4 text-[#6B7685]' />} tone='info'>
-        <span>{t('assistant.checkNote')}</span>
-      </Box>
-      {stockUnknown && (
-        <Box icon={<InfoIcon className='size-4 text-[#6B7685]' />} tone='info'>
-          <span>{t('assistant.checkStockNote')}</span>
-        </Box>
-      )}
-    </>
+    <Box icon={<InfoIcon className='size-4 text-[#6B7685]' />} tone='info'>
+      <span>{t('assistant.checkNote')}</span>
+    </Box>
   );
 };
 

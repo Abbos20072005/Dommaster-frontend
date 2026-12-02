@@ -216,7 +216,6 @@ const AssistantAnswer = ({
   React.useEffect(() => {
     if (message.streaming) onStep();
   }, [message.streaming, message.text, onStep]);
-  const stockUnknown = products.some((product) => (product.stock_status ?? 'check') === 'check');
 
   return (
     <div className='flex items-start gap-2'>
@@ -266,7 +265,7 @@ const AssistantAnswer = ({
                     <ChevronRightIcon className='size-4' />
                   </Link>
                 )}
-                <CheckNote stockUnknown={stockUnknown} />
+                <CheckNote />
               </div>
             )}
             {!!message.sources?.length && (

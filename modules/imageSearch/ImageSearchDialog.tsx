@@ -330,11 +330,7 @@ export const ImageSearchDialog = ({ onClose }: { onClose: () => void }) => {
                       />
                     ))}
                   </div>
-                  <CheckNote
-                    stockUnknown={result.products.some(
-                      (product) => (product.stock_status ?? 'check') === 'check'
-                    )}
-                  />
+                  <CheckNote />
                 </>
               )}
               <Button variant='outline' onClick={another}>
