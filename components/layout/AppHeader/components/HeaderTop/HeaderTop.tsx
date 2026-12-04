@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { BaseLayout } from '@/components/layout/BaseLayout';
+import { TelegramContact } from '@/components/TelegramContact';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -69,15 +70,23 @@ export const HeaderTop = () => {
             )}
           />
           <CallbackDialog location='header'>
-            <button className={cn(ITEM, 'hidden xl:flex')} type='button'>
+            <button
+              className={cn(ITEM, 'hidden xl:flex')}
+              data-contact='callback'
+              data-contact-location='top_bar'
+              type='button'
+            >
               {t('Order a call')}
             </button>
           </CallbackDialog>
-          {/* the contacts: the Telegram button (BLD-619) takes its place before the phone */}
+          {/* the contacts, one group: Telegram and the phone */}
           <div className='flex h-5 items-center gap-2.5 border-l border-[#E5E8EC] pl-4'>
+            <TelegramContact location='top_bar' variant='pill' />
             <HeaderTooltip label={t('Call')}>
               <a
                 className={cn(ITEM, 'text-sm leading-5 font-medium text-[#0F1620]')}
+                data-contact='phone'
+                data-contact-location='top_bar'
                 href={CONTACT_PHONE_HREF}
               >
                 {CONTACT_PHONE}

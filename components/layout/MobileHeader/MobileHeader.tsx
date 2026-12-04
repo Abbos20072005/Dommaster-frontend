@@ -4,6 +4,7 @@ import Image from 'next/image';
 import React from 'react';
 
 import { LocaleSwitcher } from '@/components/layout/AppHeader/components/HeaderTop/components';
+import { TelegramContact } from '@/components/TelegramContact';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { CallbackDialog } from '@/modules/callback';
@@ -29,7 +30,7 @@ export const MobileHeader = () => {
             />
             <Image
               alt='buildex'
-              className='h-auto w-[94px]'
+              className='h-auto w-[94px] max-[359px]:hidden'
               height={22}
               src='/logo-text.png'
               width={94}
@@ -37,23 +38,37 @@ export const MobileHeader = () => {
             />
           </div>
         </Link>
-        <div className='flex items-center gap-3'>
+        <div className='flex items-center gap-1 min-[400px]:gap-3'>
+          <TelegramContact location='mobile_header' variant='mobile' />
           <ChatDialog asChild>
             <Button aria-label={t('Chat')} size='iconSm' variant='muted'>
               <MessageSquareTextIcon className='size-4' />
             </Button>
           </ChatDialog>
           <CallbackDialog location='header'>
-            <Button aria-label={t('Order a call')} size='iconSm' variant='muted'>
+            <Button
+              aria-label={t('Order a call')}
+              data-contact='callback'
+              data-contact-location='mobile_header'
+              size='iconSm'
+              variant='muted'
+            >
               <PhoneIncomingIcon className='size-4' />
             </Button>
           </CallbackDialog>
           <Button asChild size='iconSm' variant='muted'>
-            <Link href={CONTACT_PHONE_HREF} aria-label={CONTACT_PHONE} className='p-1.5'>
+            <a
+              aria-label={CONTACT_PHONE}
+              className='p-1.5'
+              data-contact='phone'
+              data-contact-location='mobile_header'
+              href={CONTACT_PHONE_HREF}
+            >
               <PhoneCallIcon className='size-4' />
-            </Link>
+            </a>
           </Button>
-          <LocaleSwitcher className='h-8 px-1' />
+          {/* a narrow phone has no room for the globe: the 40px Telegram button is there */}
+          <LocaleSwitcher className='h-8 px-1 max-[399px]:[&>svg:first-child]:hidden' />
         </div>
       </div>
       <div className='bg-background px-4 py-2'>

@@ -4,6 +4,7 @@ import { CircleCheckIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { TelegramContact } from '@/components/TelegramContact';
 import { Button } from '@/components/ui/button';
 import {
   Dialog,
@@ -23,7 +24,11 @@ import { Link } from '@/i18n/navigation';
 import { toE164 } from '@/lib/analytics';
 import { CONTACT_PHONE } from '@/utils/constants';
 
-import { callbackLimitReached, type CallbackLocation, sendCallbackRequest } from './callbackRequest';
+import {
+  callbackLimitReached,
+  type CallbackLocation,
+  sendCallbackRequest
+} from './callbackRequest';
 
 const NAME_MAX = 100;
 const COMMENT_MAX = 500;
@@ -63,7 +68,9 @@ export const CallbackDialog = ({ children, location }: Props) => {
 
     const cleanPhone = toE164(phone);
     if (!cleanPhone) {
-      setError(t(phone.replace(/\D/g, '').length > 3 ? 'Invalid phone number' : 'Fill the required field'));
+      setError(
+        t(phone.replace(/\D/g, '').length > 3 ? 'Invalid phone number' : 'Fill the required field')
+      );
       return;
     }
     if (callbackLimitReached()) {
@@ -168,6 +175,7 @@ export const CallbackDialog = ({ children, location }: Props) => {
                   )
                 })}
               </p>
+              <TelegramContact location='callback_panel' variant='panel' />
             </DialogFooter>
           </form>
         )}

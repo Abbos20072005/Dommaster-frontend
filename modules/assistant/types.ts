@@ -100,5 +100,7 @@ export interface OperatorInfo {
   phone: string;
   phoneHref: string;
   telegram?: string;
+  /** a chat only: `telegram_support` of the server, never the channel of the site (BLD-619) */
+  telegramChat?: string;
   hours?: string;
 }

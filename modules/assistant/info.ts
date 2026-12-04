@@ -41,13 +41,15 @@ export const loadOperatorInfo = (): Promise<OperatorInfo> => {
     .then(({ data }) => {
       const info = data.result;
       const phone = info?.phone_number?.trim();
+      const telegramChat = info?.telegram_support?.trim()
+        ? toTelegramLink(info.telegram_support)
+        : undefined;
 
       cached = {
         phone: phone || FALLBACK.phone,
         phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : FALLBACK.phoneHref,
-        telegram: info?.telegram_support
-          ? toTelegramLink(info.telegram_support)
-          : FALLBACK.telegram,
+        telegram: telegramChat ?? FALLBACK.telegram,
+        telegramChat,
         hours: info?.working_hours?.trim() || undefined
       };
       return cached;

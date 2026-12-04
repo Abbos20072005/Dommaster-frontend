@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 
 import { BaseLayout } from '@/components/layout/BaseLayout';
+import { TelegramContact } from '@/components/TelegramContact';
 import { Link, usePathname } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { AuthDialog, useAuth } from '@/modules/auth';
@@ -87,6 +88,8 @@ export const HeaderMiddle = () => {
           <div className='flex flex-1'>
             <Search />
           </div>
+          {/* the top bar is gone with the scroll: the chat comes down to this row */}
+          {state.offset > STICKY_OFFSET && <TelegramContact location='sticky' variant='sticky' />}
           <div className='flex shrink-0 items-center gap-1 xl:gap-3'>
             {links.map(({ href, label, icon, count }) => (
               <HeaderTooltip contentClassName='xl:hidden' key={href} label={label}>

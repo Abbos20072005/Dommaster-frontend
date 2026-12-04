@@ -4,7 +4,7 @@ import { useLocale } from 'next-intl';
 import React from 'react';
 
 import { trackEvent } from '@/lib/analytics';
-import { useConsent } from '@/lib/consent';
+import { getConsent, useConsent } from '@/lib/consent';
 
 const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID;
 
@@ -25,7 +25,17 @@ export const Analytics = () => {
   React.useEffect(() => {
     // one handler for every phone / Telegram link of the site
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as HTMLElement | null)?.closest?.('a');
+      const target = event.target as HTMLElement | null;
+      // the contacts of the header (BLD-619): sent only with the consent to analytics
+      const contact = target?.closest?.<HTMLElement>('[data-contact]');
+      if (contact && getConsent()?.analytics) {
+        trackEvent('contact_click', {
+          method: contact.dataset.contact,
+          location: contact.dataset.contactLocation
+        });
+      }
+
+      const link = target?.closest?.('a');
       const href = link?.getAttribute('href') ?? '';
       if (href.startsWith('tel:')) trackEvent('phone_click', { link_url: href });
       else if (/(^|\/\/)(t\.me|telegram\.me)\//.test(href)) {
