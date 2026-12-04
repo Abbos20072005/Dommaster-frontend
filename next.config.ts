@@ -33,6 +33,16 @@ const nextConfig: NextConfig = {
   // Metadata (title, description, canonical) is resolved before the HTML is sent for every
   // user agent: with streaming it ended up at the end of the page, where Yandex and Bing miss it.
   htmlLimitedBots: /.*/,
+  // iOS reads the file of the universal links (`public/.well-known`) as JSON, and its name has
+  // no extension
+  async headers() {
+    return [
+      {
+        source: '/.well-known/apple-app-site-association',
+        headers: [{ key: 'Content-Type', value: 'application/json' }]
+      }
+    ];
+  },
   // the news section is "Articles" at /blogs: the old addresses lead to the new ones with one 301
   async redirects() {
     return [
