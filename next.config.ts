@@ -27,6 +27,9 @@ const imageHosts = [
 const nextConfig: NextConfig = {
   // no `X-Powered-By: Next.js` in the answers (BLD-352)
   poweredByHeader: false,
+  // the trailing slash is cut by the proxy: the redirect of Next went first and made a chain of
+  // two for an old address, `/catalog/` → `/catalog` → `/ru/catalog` (BLD-613)
+  skipTrailingSlashRedirect: true,
   // the style sheets go into the page itself: two blocking CSS requests (140 KB) held the first
   // paint of a phone back (BLD-395)
   experimental: { inlineCss: true },

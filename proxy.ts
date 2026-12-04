@@ -15,6 +15,14 @@ import { routing } from './i18n/routing';
 
 const intlMiddleware = createMiddleware(routing);
 
+/** A plain URL: `nextUrl` would put the trailing slash of the request back on the new path. */
+const moveTo = (request: NextRequest, pathname: string, search = request.nextUrl.search) => {
+  const url = new URL(request.url);
+  url.pathname = pathname;
+  url.search = search;
+  return NextResponse.redirect(url, 301);
+};
+
 /**
  * The old numeric addresses lead to the readable ones with ONE 301 (BLD-243):
  * /product/2294 -> /product/{slug}-2294, /category/1/191/699 -> /catalog/{a}/{b}/{c},
@@ -47,26 +55,22 @@ const redirectOldAddress = async (request: NextRequest) => {
   }
   if (!target) return null;
 
-  const url = request.nextUrl.clone();
-  url.pathname = withLocale(target, language);
   // `?brand=` repeated the id of the brand: the readable address does not need it
   searchParams.delete('brand');
-  url.search = searchParams.toString() ? `?${searchParams.toString()}` : '';
-  return NextResponse.redirect(url, 301);
+  return moveTo(request, withLocale(target, language), searchParams.toString());
 };
 
 export default async function proxy(request: NextRequest) {
   const redirect = await redirectOldAddress(request);
   if (redirect) return redirect;
 
-  // the Russian site used to be at the root: `/catalog/x` → `/ru/catalog/x` with ONE 301, the query
-  // is kept (the old address of Google, the links of the letters and the legal texts)
+  // the Russian site used to be at the root: `/catalog/x` → `/ru/catalog/x`, and a trailing slash is
+  // cut, both with ONE 301; the query is kept (the old address of Google, the links of the letters
+  // and the legal texts)
   const { pathname } = request.nextUrl;
-  if (!/^\/(ru|uz)(\/|$)/.test(pathname)) {
-    const url = request.nextUrl.clone();
-    url.pathname = withLocale(pathname === '/' ? '/' : pathname.replace(/\/+$/, '') || '/', 'ru');
-    return NextResponse.redirect(url, 301);
-  }
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (!/^\/(ru|uz)(\/|$)/.test(pathname)) return moveTo(request, withLocale(clean, 'ru'));
+  if (pathname !== clean) return moveTo(request, clean);
 
   // the root layout builds the canonical URL of every page from these (BLD-240)
   const headers = new Headers(request.headers);
