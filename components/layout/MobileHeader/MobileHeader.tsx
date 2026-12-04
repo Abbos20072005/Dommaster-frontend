@@ -1,94 +1,71 @@
-import { MessageSquareTextIcon, PhoneCallIcon, PhoneIncomingIcon, SearchIcon } from 'lucide-react';
+'use client';
+
+import { SearchIcon, ShoppingCartIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import Image from 'next/image';
 import React from 'react';
 
-import { LocaleSwitcher } from '@/components/layout/AppHeader/components/HeaderTop/components';
 import { TelegramContact } from '@/components/TelegramContact';
 import { Button } from '@/components/ui/button';
-import { Link } from '@/i18n/navigation';
-import { CallbackDialog } from '@/modules/callback';
-import { ChatDialog } from '@/modules/chat';
+import { Link, usePathname } from '@/i18n/navigation';
+import { ImageSearchButton } from '@/modules/imageSearch';
 import { MobileSearch } from '@/modules/search';
-import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
+import { useCartStore } from '@/utils/stores';
 
+import { CategoryChips } from './components/CategoryChips';
+import { MobileLogo } from './components/MobileLogo';
+import { MobileMenu } from './components/MobileMenu';
+
+/** The header of a phone (BLD-620): the row and the search stay on the screen, the chips scroll away. */
 export const MobileHeader = () => {
   const t = useTranslations();
+  const pathname = usePathname();
+  const { cartItemsLength } = useCartStore();
 
   return (
-    <header className='bg-background sticky inset-x-0 -top-12 z-50 gap-3 md:hidden'>
-      <div className='flex h-12 items-center justify-between px-4 pt-2'>
-        <Link href='/'>
-          <div className='flex items-center justify-center gap-1.5'>
-            <Image
-              alt='buildex'
-              className='animate-spin-y size-7 duration-[5s]'
-              height={28}
-              src='/logo.png'
-              width={28}
-              priority
-            />
-            <Image
-              alt='buildex'
-              className='h-auto w-[94px] max-[359px]:hidden'
-              height={22}
-              src='/logo-text.png'
-              width={94}
-              priority
-            />
+    <>
+      <header className='bg-background sticky inset-x-0 top-0 z-50 md:hidden'>
+        <div className='flex h-14 items-center gap-2 px-4'>
+          <MobileMenu />
+          <MobileLogo />
+          <div className='ml-auto flex items-center gap-1'>
+            <TelegramContact location='mobile_header' variant='mobile' />
+            <Link
+              aria-label={t('Cart')}
+              className='relative -mr-2 flex size-10 items-center justify-center'
+              href='/cart'
+            >
+              <ShoppingCartIcon className='size-6' strokeWidth={1.5} />
+              {!!cartItemsLength && (
+                <span className='bg-primary absolute top-0.5 right-0 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[11px] leading-4 font-semibold text-white'>
+                  {cartItemsLength}
+                </span>
+              )}
+            </Link>
           </div>
-        </Link>
-        <div className='flex items-center gap-1 min-[400px]:gap-3'>
-          <TelegramContact location='mobile_header' variant='mobile' />
-          <ChatDialog asChild>
-            <Button aria-label={t('Chat')} size='iconSm' variant='muted'>
-              <MessageSquareTextIcon className='size-4' />
-            </Button>
-          </ChatDialog>
-          <CallbackDialog location='header'>
-            <Button
-              aria-label={t('Order a call')}
-              data-contact='callback'
-              data-contact-location='mobile_header'
-              size='iconSm'
-              variant='muted'
-            >
-              <PhoneIncomingIcon className='size-4' />
-            </Button>
-          </CallbackDialog>
-          <Button asChild size='iconSm' variant='muted'>
-            <a
-              aria-label={CONTACT_PHONE}
-              className='p-1.5'
-              data-contact='phone'
-              data-contact-location='mobile_header'
-              href={CONTACT_PHONE_HREF}
-            >
-              <PhoneCallIcon className='size-4' />
-            </a>
-          </Button>
-          {/* a narrow phone has no room for the globe: the 40px Telegram button is there */}
-          <LocaleSwitcher className='h-8 px-1 max-[399px]:[&>svg:first-child]:hidden' />
         </div>
-      </div>
-      <div className='bg-background px-4 py-2'>
-        <MobileSearch>
-          <Button
-            aria-label={t('Search placeholder')}
-            className='bg-background text-muted-foreground w-full justify-start'
-            variant='outline'
-          >
-            <SearchIcon />
-            {/* drawn by CSS from the attribute: a hint of the search box is not the text of the
-                page, and as text it was read by the search engines on every page (BLD-426) */}
-            <span
-              aria-hidden
-              className='before:content-[attr(data-placeholder)]'
-              data-placeholder={t('Search placeholder')}
-            />
-          </Button>
-        </MobileSearch>
-      </div>
-    </header>
+        <div className='relative px-4 pb-2'>
+          <MobileSearch>
+            <Button
+              aria-label={t('Search placeholder')}
+              className='bg-background text-muted-foreground h-11 w-full justify-start pr-12'
+              variant='outline'
+            >
+              <SearchIcon />
+              {/* drawn by CSS from the attribute: a hint of the search box is not the text of the
+                  page, and as text it was read by the search engines on every page (BLD-426) */}
+              <span
+                aria-hidden
+                className='truncate before:content-[attr(data-placeholder)]'
+                data-placeholder={t('Search placeholder')}
+              />
+            </Button>
+          </MobileSearch>
+          {/* beside the button of the search, not inside it: a button cannot hold another one */}
+          <ImageSearchButton className='absolute top-0 right-4 size-11' location='mobile' />
+        </div>
+      </header>
+      {/* the page of a product starts with its photo: no chips there */}
+      {!pathname.startsWith('/product/') && <CategoryChips />}
+    </>
   );
 };

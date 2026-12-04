@@ -24,9 +24,8 @@ interface Props {
   className?: string;
 }
 
-// Navbar'dagi til tanlagich: Русский / Oʻzbekcha
-export const LocaleSwitcher = ({ className }: Props) => {
-  const t = useTranslations();
+/** The change of the language: the switcher of the header and the menu of a phone. */
+export const useLocaleChange = () => {
   const currentLocale = useLocale() as Locale;
   const router = useRouter();
   const pathname = usePathname();
@@ -46,6 +45,15 @@ export const LocaleSwitcher = ({ className }: Props) => {
     });
     queryClient.invalidateQueries();
   };
+
+  return { changeLocale: onLocaleChange, isPending };
+};
+
+// Navbar'dagi til tanlagich: Русский / Oʻzbekcha
+export const LocaleSwitcher = ({ className }: Props) => {
+  const t = useTranslations();
+  const currentLocale = useLocale() as Locale;
+  const { changeLocale, isPending } = useLocaleChange();
 
   return (
     <DropdownMenu>
@@ -67,7 +75,7 @@ export const LocaleSwitcher = ({ className }: Props) => {
           <DropdownMenuItem
             key={locale}
             className='justify-between gap-4'
-            onClick={() => onLocaleChange(locale)}
+            onClick={() => changeLocale(locale)}
           >
             {LOCALE_LABELS[locale].full}
             {currentLocale === locale && <CheckIcon className='text-primary' />}

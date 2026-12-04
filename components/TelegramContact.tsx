@@ -1,5 +1,6 @@
 'use client';
 
+import { ChevronRightIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -35,10 +36,15 @@ const STYLES = {
   },
   sticky: { link: cn(ICON_ONLY, 'size-8'), logo: 'size-[18px]' },
   mobile: { link: cn(ICON_ONLY, 'size-10'), logo: 'size-5' },
+  menu: {
+    link: cn(HEADER_FOCUS, FILL, 'flex h-14 items-center gap-3 rounded-lg px-3'),
+    logo: 'size-6'
+  },
   panel: {
     link: cn(
       HEADER_FOCUS,
-      'text-primary flex items-center justify-center gap-1.5 text-sm leading-5 font-medium'
+      // the footer of a window is reversed on a phone: the line stays the last one there too
+      'text-primary flex items-center justify-center gap-1.5 text-sm leading-5 font-medium max-sm:order-first'
     ),
     logo: 'size-4'
   }
@@ -47,7 +53,7 @@ const STYLES = {
 interface Props {
   variant: keyof typeof STYLES;
   /** where the button is: goes to GA4 with `contact_click` (see `components/Analytics`) */
-  location: 'top_bar' | 'sticky' | 'mobile_header' | 'callback_panel';
+  location: 'top_bar' | 'sticky' | 'mobile_header' | 'mobile_menu' | 'callback_panel';
 }
 
 /**
@@ -73,10 +79,21 @@ export const TelegramContact = ({ variant, location }: Props) => {
       <TelegramLogo className={STYLES[variant].logo} />
       {variant === 'pill' && 'Telegram'}
       {variant === 'panel' && t('Or write to us in Telegram')}
+      {variant === 'menu' && (
+        <>
+          <span className='flex flex-1 flex-col'>
+            <span className='text-sm leading-5 font-medium text-[#17699A]'>
+              {t('Write to us in Telegram')}
+            </span>
+            <span className='text-xs leading-4 text-[#6B7685]'>07:00–22:00</span>
+          </span>
+          <ChevronRightIcon className='size-4 text-[#17699A]' />
+        </>
+      )}
     </a>
   );
 
-  // a phone has no hover, and the line of the form says it all itself
-  if (variant === 'mobile' || variant === 'panel') return link;
+  // a phone has no hover, and the lines of the form and of the menu say it all themselves
+  if (variant === 'mobile' || variant === 'panel' || variant === 'menu') return link;
   return <HeaderTooltip label={t('Write to Telegram hint')}>{link}</HeaderTooltip>;
 };
