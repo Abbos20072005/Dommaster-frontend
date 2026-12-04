@@ -11,103 +11,81 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { Link } from '@/i18n/navigation';
+import { cn } from '@/lib/utils';
 import { CallbackDialog } from '@/modules/callback';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 
+import { HEADER_FOCUS, HeaderTooltip } from '../HeaderTooltip';
 import { LocaleSwitcher } from './components';
+
+const ITEM = cn(HEADER_FOCUS, 'hover:text-primary flex items-center gap-1 transition-colors');
 
 export const HeaderTop = () => {
   const t = useTranslations();
   return (
-    <BaseLayout className='mt-2 flex h-6 justify-between'>
-      <div className='flex items-center gap-4'>
-        <div className='flex items-center gap-1 text-sm'>
-          <MapPinIcon className='size-4' />
-          <span>{t('Tashkent')}</span>
+    <div className='h-9 border-b border-[#E5E8EC]'>
+      <BaseLayout className='flex h-full items-center text-[13px] leading-[18px] text-[#6B7685]'>
+        {/* a tablet keeps only the language and the contacts */}
+        <div className='hidden items-center gap-6 xl:flex'>
+          <div className='flex items-center gap-1'>
+            <MapPinIcon className='size-[15px]' strokeWidth={1.5} />
+            <span>{t('Tashkent')}</span>
+          </div>
+          <DropdownMenu>
+            <DropdownMenuTrigger className={ITEM}>
+              {t('Receiving and payment')}
+              <ChevronDownIcon className='size-[15px]' strokeWidth={1.5} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <Link href='/courier-delivery'>
+                  <DropdownMenuItem>{t('Delivery by courier')}</DropdownMenuItem>
+                </Link>
+                <Link href='/payment-methods'>
+                  <DropdownMenuItem>{t('Payment methods')}</DropdownMenuItem>
+                </Link>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
+          <DropdownMenu>
+            <DropdownMenuTrigger className={ITEM}>
+              {t('About us')}
+              <ChevronDownIcon className='size-[15px]' strokeWidth={1.5} />
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuGroup>
+                <Link href='/about'>
+                  <DropdownMenuItem>{t('About company')}</DropdownMenuItem>
+                </Link>
+              </DropdownMenuGroup>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
-        <DropdownMenu>
-          <DropdownMenuTrigger className='hover:text-secondary flex items-center gap-1 text-sm transition-colors'>
-            {t('Receiving and payment')}
-            <ChevronDownIcon className='size-4' />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuGroup>
-              <Link href='/courier-delivery'>
-                <DropdownMenuItem>{t('Delivery by courier')}</DropdownMenuItem>
-              </Link>
-              <Link href='/payment-methods'>
-                <DropdownMenuItem>{t('Payment methods')}</DropdownMenuItem>
-              </Link>
-              {/*<Tooltip delayDuration={0}>*/}
-              {/*  <DropdownMenuItem asChild className='text-muted-foreground cursor-not-allowed'>*/}
-              {/*    <TooltipTrigger disabled className='w-full'>*/}
-              {/*      {t('Delivery by transport company')}*/}
-              {/*    </TooltipTrigger>*/}
-              {/*  </DropdownMenuItem>*/}
-              {/*  <TooltipContent side='right'>{t('In the process of development')}</TooltipContent>*/}
-              {/*</Tooltip>*/}
-              {/*<Tooltip delayDuration={0}>*/}
-              {/*  <DropdownMenuItem asChild className='text-muted-foreground cursor-not-allowed'>*/}
-              {/*    <TooltipTrigger disabled className='w-full'>*/}
-              {/*      {t('Pickup')}*/}
-              {/*    </TooltipTrigger>*/}
-              {/*  </DropdownMenuItem>*/}
-              {/*  <TooltipContent side='right'>{t('In the process of development')}</TooltipContent>*/}
-              {/*</Tooltip>*/}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        <DropdownMenu>
-          <DropdownMenuTrigger className='hover:text-secondary flex items-center gap-1 text-sm transition-colors'>
-            {t('About us')}
-            <ChevronDownIcon className='size-4' />
-          </DropdownMenuTrigger>
-          <DropdownMenuContent>
-            <DropdownMenuGroup>
-              <Link href='/about'>
-                <DropdownMenuItem>{t('About company')}</DropdownMenuItem>
-              </Link>
-              {/*<Tooltip delayDuration={0}>*/}
-              {/*  <DropdownMenuItem asChild className='text-muted-foreground cursor-not-allowed'>*/}
-              {/*    <TooltipTrigger disabled className='w-full'>*/}
-              {/*      {t('Information for investors')}*/}
-              {/*    </TooltipTrigger>*/}
-              {/*  </DropdownMenuItem>*/}
-              {/*  <TooltipContent side='right'>{t('In the process of development')}</TooltipContent>*/}
-              {/*</Tooltip>*/}
-              {/*<Link href='/requisites'>*/}
-              {/*  <DropdownMenuItem>{t('Requisites')}</DropdownMenuItem>*/}
-              {/*</Link>*/}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-        {/*<Tooltip delayDuration={0}>*/}
-        {/*  <TooltipTrigger asChild>*/}
-        {/*    <Button className='h-6 px-2' size='sm' variant='secondaryFlat'>*/}
-        {/*      <ScaleIcon />*/}
-        {/*      {t('Buy as a legal entity')}*/}
-        {/*    </Button>*/}
-        {/*  </TooltipTrigger>*/}
-        {/*  <TooltipContent side='bottom'>{t('In the process of development')}</TooltipContent>*/}
-        {/*</Tooltip>*/}
-      </div>
-      <div className='flex items-center gap-4'>
-        <LocaleSwitcher />
-        <CallbackDialog location='header'>
-          <button
-            className='hover:text-secondary text-sm transition-colors'
-            type='button'
-          >
-            {t('Order a call')}
-          </button>
-        </CallbackDialog>
-        <Link
-          href={CONTACT_PHONE_HREF}
-          className='hover:text-secondary text-foreground/70 text-sm font-bold transition-colors'
-        >
-          {CONTACT_PHONE}
-        </Link>
-      </div>
-    </BaseLayout>
+        <div className='ml-auto flex items-center gap-6'>
+          <LocaleSwitcher
+            className={cn(
+              HEADER_FOCUS,
+              'text-[13px] leading-[18px] [&_span]:font-normal [&>svg:first-child]:hidden'
+            )}
+          />
+          <CallbackDialog location='header'>
+            <button className={cn(ITEM, 'hidden xl:flex')} type='button'>
+              {t('Order a call')}
+            </button>
+          </CallbackDialog>
+          {/* the contacts: the Telegram button (BLD-619) takes its place before the phone */}
+          <div className='flex h-5 items-center gap-2.5 border-l border-[#E5E8EC] pl-4'>
+            <HeaderTooltip label={t('Call')}>
+              <a
+                className={cn(ITEM, 'text-sm leading-5 font-medium text-[#0F1620]')}
+                href={CONTACT_PHONE_HREF}
+              >
+                {CONTACT_PHONE}
+              </a>
+            </HeaderTooltip>
+          </div>
+        </div>
+      </BaseLayout>
+    </div>
   );
 };

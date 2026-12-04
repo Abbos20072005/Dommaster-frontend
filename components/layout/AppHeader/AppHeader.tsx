@@ -4,7 +4,7 @@ import { HeaderBottom, HeaderMiddle, HeaderTop } from './components';
 
 export const AppHeader = () => {
   return (
-    <header className='bg-background hidden gap-3 md:block'>
+    <header className='bg-background hidden md:block'>
       <HeaderTop />
       <HeaderMiddle />
       <HeaderBottom />

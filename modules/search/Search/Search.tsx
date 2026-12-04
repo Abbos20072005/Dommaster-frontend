@@ -41,11 +41,13 @@ export const Search = () => {
 
   return (
     <div ref={containerRef} className='relative flex-1'>
-      <form className='bg-primary relative flex rounded-md' onSubmit={onSearch}>
-        <div className='border-primary bg-background flex flex-1 rounded-md border-2'>
+      <form className='relative flex gap-2' onSubmit={onSearch}>
+        {/* the blue 2px frame only in focus: the border and a 1px ring */}
+        <div className='bg-background focus-within:border-primary focus-within:ring-primary flex h-10 min-w-0 flex-1 items-center rounded-lg border border-[#E5E8EC] focus-within:ring-1'>
+          <SearchIcon className='ml-3 size-5 shrink-0 text-[#6B7685]' strokeWidth={1.5} />
           <Input
             ref={searchRef}
-            className='h-10 flex-1 border-none !ring-transparent ring-offset-transparent'
+            className='h-full min-w-0 flex-1 border-none bg-transparent px-2 text-sm shadow-none !ring-transparent ring-offset-transparent placeholder:text-[#6B7685]'
             type='text'
             value={searchInput}
             autoComplete='off'
@@ -65,11 +67,11 @@ export const Search = () => {
               <XIcon className='size-5' />
             </button>
           )}
-          <ImageSearchButton location='header' />
+          <ImageSearchButton className='[&_svg]:stroke-[1.5]' location='header' />
         </div>
-        <Button className='rounded-s-none px-3 shadow-none lg:px-4' type='submit'>
+        <Button className='h-10 rounded-lg px-3 shadow-none lg:px-5' type='submit'>
           <span className='lg:hidden'>
-            <SearchIcon className='size-5' />
+            <SearchIcon className='size-5' strokeWidth={1.5} />
           </span>
           <span className='hidden lg:inline'>{t('Search')}</span>
         </Button>
