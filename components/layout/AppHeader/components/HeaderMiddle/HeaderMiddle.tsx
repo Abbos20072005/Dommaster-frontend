@@ -89,7 +89,7 @@ export const HeaderMiddle = () => {
             <Search />
           </div>
           {/* the top bar is gone with the scroll: the chat comes down to this row */}
-          {state.offset > STICKY_OFFSET && <TelegramContact location='sticky' variant='icon' />}
+          {state.offset > STICKY_OFFSET && <TelegramContact location='sticky' variant='sticky' />}
           <div className='flex shrink-0 items-center gap-1 xl:gap-3'>
             {links.map(({ href, label, icon, count }) => (
               <HeaderTooltip contentClassName='xl:hidden' key={href} label={label}>

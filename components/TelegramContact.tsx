@@ -27,6 +27,8 @@ const ICON_ONLY = cn(HEADER_FOCUS, FILL, 'flex shrink-0 items-center justify-cen
 
 const STYLES = {
   icon: { link: cn(ICON_ONLY, 'size-8'), logo: 'size-[18px]' },
+  // the margins take back most of the gap of the row: 12px are left on each side
+  sticky: { link: cn(ICON_ONLY, '-mx-1 size-10 xl:-mx-5'), logo: 'size-8' },
   mobile: { link: cn(ICON_ONLY, 'size-10'), logo: 'size-5' },
   menu: {
     link: cn(HEADER_FOCUS, FILL, 'flex h-14 items-center gap-3 rounded-lg px-3'),
@@ -57,7 +59,7 @@ export const TelegramContact = ({ variant, location }: Props) => {
   const href = useOperatorInfo().telegramChat;
   if (!href) return null;
 
-  const iconOnly = variant === 'icon' || variant === 'mobile';
+  const iconOnly = variant === 'icon' || variant === 'sticky' || variant === 'mobile';
   const link = (
     <a
       aria-label={iconOnly ? t('Write to Telegram') : undefined}
