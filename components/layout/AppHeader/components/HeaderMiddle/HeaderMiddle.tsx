@@ -61,7 +61,7 @@ export const HeaderMiddle = () => {
     // the outer box keeps the height while the row is fixed, so the page does not jump
     <div className='h-15'>
       <div
-        className={cn('bg-background relative z-40 h-15 border-b border-[#E5E8EC]', {
+        className={cn('bg-background relative z-40 h-15', {
           'fixed inset-x-0 top-0 z-50 shadow-[0_2px_6px_rgba(15,22,32,0.06)]':
             state.offset > STICKY_OFFSET
         })}
@@ -89,7 +89,7 @@ export const HeaderMiddle = () => {
             <Search />
           </div>
           {/* the top bar is gone with the scroll: the chat comes down to this row */}
-          {state.offset > STICKY_OFFSET && <TelegramContact location='sticky' variant='sticky' />}
+          {state.offset > STICKY_OFFSET && <TelegramContact location='sticky' variant='icon' />}
           <div className='flex shrink-0 items-center gap-1 xl:gap-3'>
             {links.map(({ href, label, icon, count }) => (
               <HeaderTooltip contentClassName='xl:hidden' key={href} label={label}>
@@ -107,7 +107,7 @@ export const HeaderMiddle = () => {
               {user ? (
                 <NavUser className={ACTION}>
                   {initial ? (
-                    <span className='bg-primary/10 text-primary flex size-6 items-center justify-center rounded-full text-xs font-medium'>
+                    <span className='bg-primary/10 text-primary -my-0.5 flex size-7 items-center justify-center rounded-full text-sm font-medium'>
                       {initial}
                     </span>
                   ) : (

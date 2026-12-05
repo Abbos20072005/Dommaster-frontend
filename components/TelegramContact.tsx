@@ -26,15 +26,7 @@ const FILL = 'bg-[#E9F5FB] transition-colors hover:bg-[#D6EDF8] active:bg-[#C2E3
 const ICON_ONLY = cn(HEADER_FOCUS, FILL, 'flex shrink-0 items-center justify-center rounded-full');
 
 const STYLES = {
-  pill: {
-    link: cn(
-      HEADER_FOCUS,
-      FILL,
-      'flex h-7 items-center gap-1.5 rounded-full pr-2.5 pl-1.5 text-[13px] leading-4 font-medium text-[#17699A]'
-    ),
-    logo: 'size-4'
-  },
-  sticky: { link: cn(ICON_ONLY, 'size-8'), logo: 'size-[18px]' },
+  icon: { link: cn(ICON_ONLY, 'size-8'), logo: 'size-[18px]' },
   mobile: { link: cn(ICON_ONLY, 'size-10'), logo: 'size-5' },
   menu: {
     link: cn(HEADER_FOCUS, FILL, 'flex h-14 items-center gap-3 rounded-lg px-3'),
@@ -58,14 +50,14 @@ interface Props {
 
 /**
  * The link to the Telegram chat of the company (BLD-619). The username is `telegram_support` of
- * `/base/info/`; while it is empty there is no button, since the channel of the footer is not a chat.
+ * `/base/info/`; while it is empty, the chat of the company phone is opened.
  */
 export const TelegramContact = ({ variant, location }: Props) => {
   const t = useTranslations();
   const href = useOperatorInfo().telegramChat;
   if (!href) return null;
 
-  const iconOnly = variant === 'sticky' || variant === 'mobile';
+  const iconOnly = variant === 'icon' || variant === 'mobile';
   const link = (
     <a
       aria-label={iconOnly ? t('Write to Telegram') : undefined}
@@ -77,7 +69,6 @@ export const TelegramContact = ({ variant, location }: Props) => {
       target='_blank'
     >
       <TelegramLogo className={STYLES[variant].logo} />
-      {variant === 'pill' && 'Telegram'}
       {variant === 'panel' && t('Or write to us in Telegram')}
       {variant === 'menu' && (
         <>

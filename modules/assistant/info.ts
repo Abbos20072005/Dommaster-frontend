@@ -3,7 +3,12 @@
 import React from 'react';
 
 import { publicApi } from '@/utils/api/instance';
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants';
+import {
+  CONTACT_PHONE,
+  CONTACT_PHONE_HREF,
+  CONTACT_TELEGRAM_CHAT,
+  SOCIAL_LINKS
+} from '@/utils/constants';
 
 import type { OperatorInfo } from './types';
 
@@ -19,7 +24,8 @@ interface InfoResponse {
 const FALLBACK: OperatorInfo = {
   phone: CONTACT_PHONE,
   phoneHref: CONTACT_PHONE_HREF,
-  telegram: SOCIAL_LINKS.telegram || undefined
+  telegram: SOCIAL_LINKS.telegram || undefined,
+  telegramChat: CONTACT_TELEGRAM_CHAT
 };
 
 /** `@name`, `t.me/name` and `https://t.me/name` all become a link. */
@@ -49,7 +55,7 @@ export const loadOperatorInfo = (): Promise<OperatorInfo> => {
         phone: phone || FALLBACK.phone,
         phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : FALLBACK.phoneHref,
         telegram: telegramChat ?? FALLBACK.telegram,
-        telegramChat,
+        telegramChat: telegramChat ?? FALLBACK.telegramChat,
         hours: info?.working_hours?.trim() || undefined
       };
       return cached;

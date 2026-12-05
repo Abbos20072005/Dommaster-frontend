@@ -1,1 +1,1 @@
-export { LocaleSwitcher, useLocaleChange } from './LocaleSwitcher';
+export { LocaleFlag, LocaleSwitcher, useLocaleChange } from './LocaleSwitcher';

@@ -98,7 +98,7 @@ export const HeaderBottom = () => {
 
   return (
     <div className='relative' onMouseLeave={handleMouseLeave}>
-      <div className='h-10 border-b border-[#E5E8EC]'>
+      <div className='h-10'>
         <BaseLayout className='flex h-full items-center gap-0.5' onMouseEnter={() => setOpen(true)}>
           <Button
             className='mr-1 h-8 gap-1.5 rounded-lg px-3 hover:bg-[#0047CC]'
@@ -119,7 +119,6 @@ export const HeaderBottom = () => {
             </TooltipTrigger>
             <TooltipContent side='bottom'>{t('In the process of development')}</TooltipContent>
           </Tooltip>
-          <span className='mx-1 h-5 w-px shrink-0 bg-[#E5E8EC]' />
           <Carousel
             className='min-w-0 flex-1'
             plugins={[WheelGesturesPlugin()]}

@@ -24,7 +24,7 @@ const ITEM = cn(HEADER_FOCUS, 'hover:text-primary flex items-center gap-1 transi
 export const HeaderTop = () => {
   const t = useTranslations();
   return (
-    <div className='h-9 border-b border-[#E5E8EC]'>
+    <div className='h-9'>
       <BaseLayout className='flex h-full items-center text-[13px] leading-[18px] text-[#6B7685]'>
         {/* a tablet keeps only the language and the contacts */}
         <div className='hidden items-center gap-6 xl:flex'>
@@ -64,11 +64,9 @@ export const HeaderTop = () => {
         </div>
         <div className='ml-auto flex items-center gap-6'>
           <LocaleSwitcher
-            className={cn(
-              HEADER_FOCUS,
-              'text-[13px] leading-[18px] [&_span]:font-normal [&>svg:first-child]:hidden'
-            )}
+            className={cn(HEADER_FOCUS, 'text-[13px] leading-[18px] [&_span]:font-normal')}
           />
+          <TelegramContact location='top_bar' variant='icon' />
           <CallbackDialog location='header'>
             <button
               className={cn(ITEM, 'hidden xl:flex')}
@@ -79,20 +77,16 @@ export const HeaderTop = () => {
               {t('Order a call')}
             </button>
           </CallbackDialog>
-          {/* the contacts, one group: Telegram and the phone */}
-          <div className='flex h-5 items-center gap-2.5 border-l border-[#E5E8EC] pl-4'>
-            <TelegramContact location='top_bar' variant='pill' />
-            <HeaderTooltip label={t('Call')}>
-              <a
-                className={cn(ITEM, 'text-sm leading-5 font-medium text-[#0F1620]')}
-                data-contact='phone'
-                data-contact-location='top_bar'
-                href={CONTACT_PHONE_HREF}
-              >
-                {CONTACT_PHONE}
-              </a>
-            </HeaderTooltip>
-          </div>
+          <HeaderTooltip label={t('Call')}>
+            <a
+              className={cn(ITEM, 'text-sm leading-5 font-medium text-[#0F1620]')}
+              data-contact='phone'
+              data-contact-location='top_bar'
+              href={CONTACT_PHONE_HREF}
+            >
+              {CONTACT_PHONE}
+            </a>
+          </HeaderTooltip>
         </div>
       </BaseLayout>
     </div>

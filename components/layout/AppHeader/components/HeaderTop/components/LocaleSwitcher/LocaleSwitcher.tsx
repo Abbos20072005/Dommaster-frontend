@@ -2,7 +2,7 @@
 
 import { useQueryClient } from '@tanstack/react-query';
 import Cookies from 'js-cookie';
-import { CheckIcon, ChevronDownIcon, LanguagesIcon } from 'lucide-react';
+import { CheckIcon, ChevronDownIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import * as React from 'react';
 import { useTransition } from 'react';
@@ -19,6 +19,8 @@ import { usePathname, useRouter } from '@/i18n/navigation';
 import { LOCALE_LABELS, routing } from '@/i18n/routing';
 import { cn } from '@/lib/utils';
 import { COOKIES } from '@/utils/constants';
+
+import { LocaleFlag } from './LocaleFlag';
 
 interface Props {
   className?: string;
@@ -59,14 +61,14 @@ export const LocaleSwitcher = ({ className }: Props) => {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          'hover:text-primary flex items-center gap-1 text-sm transition-colors outline-none',
+          'hover:text-primary flex items-center gap-1.5 text-sm transition-colors outline-none',
           isPending && 'pointer-events-none opacity-50',
           className
         )}
         aria-label={t('Language')}
         disabled={isPending}
       >
-        <LanguagesIcon className='size-4' />
+        <LocaleFlag locale={currentLocale} />
         <span className='font-medium'>{LOCALE_LABELS[currentLocale].short}</span>
         <ChevronDownIcon className='size-3.5' />
       </DropdownMenuTrigger>
@@ -77,7 +79,10 @@ export const LocaleSwitcher = ({ className }: Props) => {
             className='justify-between gap-4'
             onClick={() => changeLocale(locale)}
           >
-            {LOCALE_LABELS[locale].full}
+            <span className='flex items-center gap-2'>
+              <LocaleFlag locale={locale} />
+              {LOCALE_LABELS[locale].full}
+            </span>
             {currentLocale === locale && <CheckIcon className='text-primary' />}
           </DropdownMenuItem>
         ))}

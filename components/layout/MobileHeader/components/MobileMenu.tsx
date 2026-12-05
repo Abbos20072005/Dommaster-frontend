@@ -15,7 +15,10 @@ import React from 'react';
 
 import type { Locale } from '@/i18n/routing';
 
-import { useLocaleChange } from '@/components/layout/AppHeader/components/HeaderTop/components';
+import {
+  LocaleFlag,
+  useLocaleChange
+} from '@/components/layout/AppHeader/components/HeaderTop/components';
 import { TelegramContact } from '@/components/TelegramContact';
 import {
   Dialog,
@@ -147,7 +150,7 @@ export const MobileMenu = () => {
               <button
                 aria-pressed={locale === currentLocale}
                 className={cn(
-                  'h-10 rounded-md text-sm',
+                  'flex h-10 items-center justify-center gap-2 rounded-md text-sm',
                   locale === currentLocale && 'bg-background font-medium shadow-sm'
                 )}
                 disabled={isPending}
@@ -155,6 +158,7 @@ export const MobileMenu = () => {
                 type='button'
                 onClick={() => changeLocale(locale)}
               >
+                <LocaleFlag locale={locale} />
                 {LOCALE_LABELS[locale].short}
               </button>
             ))}
