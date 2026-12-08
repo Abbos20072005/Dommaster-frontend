@@ -51,6 +51,8 @@ interface Order extends Omit<OrderPreview, 'order_items'> {
   /** true: the order is ready and the deadline has passed */
   pickup_expired?: boolean;
   promocode: Promo | null;
+  /** no earlier order of this customer was paid (analytics, BLD-633) */
+  new_customer?: boolean;
   ofd_url: string | null;
   delivery_price: string | number | null;
   order_items: {

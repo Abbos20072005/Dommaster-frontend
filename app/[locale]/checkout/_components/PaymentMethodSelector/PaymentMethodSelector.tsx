@@ -5,7 +5,9 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { trackPaymentInfo } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
+import { useCart } from '@/modules/cart';
 import { CHECKOUT_PAYMENT_METHODS } from '@/utils/constants/checkoutPaymentMethods';
 import { useCheckoutStore } from '@/utils/stores';
 
@@ -16,6 +18,7 @@ export const PaymentMethodSelector = () => {
   const t = useTranslations();
   const { paymentMethod, setPaymentMethod } = useCheckoutStore();
   const methods = CHECKOUT_PAYMENT_METHODS;
+  const { availableCartItems } = useCart();
 
   return (
     <Card variant='subtle'>
@@ -45,12 +48,18 @@ export const PaymentMethodSelector = () => {
                   aria-checked={isSelected}
                   className='flex w-full cursor-pointer items-center gap-3 p-3 text-left'
                   type='button'
-                  onClick={() => setPaymentMethod(method.value)}
+                  onClick={() => {
+                    setPaymentMethod(method.value);
+                    void trackPaymentInfo(availableCartItems);
+                  }}
                   role='radio'
                 >
                   <span className='flex h-8 w-14 shrink-0 items-center justify-center'>
                     <LandmarkIcon
-                      className={cn('size-7', isSelected ? 'text-primary' : 'text-muted-foreground')}
+                      className={cn(
+                        'size-7',
+                        isSelected ? 'text-primary' : 'text-muted-foreground'
+                      )}
                     />
                   </span>
                   <span className='min-w-0 flex-1'>

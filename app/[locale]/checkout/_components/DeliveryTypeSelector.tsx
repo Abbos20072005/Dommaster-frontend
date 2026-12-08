@@ -9,6 +9,7 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { trackShippingInfo } from '@/lib/analytics';
 import { cn, formatPrice, limitDecimalPlaces } from '@/lib/utils';
 import { useCart } from '@/modules/cart';
 import { getCustomerAddresses, postDeliveryCheckPrice } from '@/utils/api/requests';
@@ -116,7 +117,10 @@ export const DeliveryTypeSelector = () => {
                 aria-checked={isSelected}
                 title={t(descKey)}
                 type='button'
-                onClick={() => setDeliveryType(value)}
+                onClick={() => {
+                  setDeliveryType(value);
+                  void trackShippingInfo(value, availableCartItems);
+                }}
                 role='radio'
               >
                 <Icon className='size-5 shrink-0' />

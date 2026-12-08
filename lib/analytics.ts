@@ -4,6 +4,7 @@
  */
 
 import { getClientLocale } from '@/utils/api/getClientLocale';
+import { DELIVERY_TYPE } from '@/utils/constants';
 
 declare global {
   interface Window {
@@ -75,7 +76,9 @@ const withRussianNames = async (
 ): Promise<AnalyticsItem[]> => {
   if (getClientLocale() === 'ru') return items;
   try {
-    const missing = items.filter((item) => !russianNames.has(item.item_id)).map((item) => +item.item_id);
+    const missing = items
+      .filter((item) => !russianNames.has(item.item_id))
+      .map((item) => +item.item_id);
     if (missing.length) {
       for (const product of await load(missing)) {
         if (product?.name) russianNames.set(String(product.id), product.name);
@@ -84,7 +87,10 @@ const withRussianNames = async (
   } catch {
     // the names stay as they are
   }
-  return items.map((item) => ({ ...item, item_name: russianNames.get(item.item_id) ?? item.item_name }));
+  return items.map((item) => ({
+    ...item,
+    item_name: russianNames.get(item.item_id) ?? item.item_name
+  }));
 };
 
 const sumOf = (items: AnalyticsItem[]) =>
@@ -100,7 +106,10 @@ export const markImageSearchItem = (id: number | string) => {
   try {
     const ids: string[] = JSON.parse(sessionStorage.getItem(IMAGE_SEARCH_ITEMS_KEY) ?? '[]');
     if (!ids.includes(String(id))) {
-      sessionStorage.setItem(IMAGE_SEARCH_ITEMS_KEY, JSON.stringify([...ids, String(id)].slice(-50)));
+      sessionStorage.setItem(
+        IMAGE_SEARCH_ITEMS_KEY,
+        JSON.stringify([...ids, String(id)].slice(-50))
+      );
     }
   } catch {
     // no storage: the source is not told
@@ -137,8 +146,8 @@ export const trackAddedToCart = async (entries: { product: Product; quantity?: n
 export const trackAddToCart = (product: Product, quantity = 1) =>
   trackAddedToCart([{ product, quantity }]);
 
-/** `begin_checkout`: the items of the checkout; `value` is their sum (GA4: without delivery). */
-export const trackBeginCheckout = async (cartItems: CartItem[]) => {
+/** The e-commerce object of a checkout step: `value` is the sum of the goods, without delivery. */
+const checkoutEcommerce = async (cartItems: CartItem[]) => {
   const items = await withRussianNames(
     cartItems.map((item) => toAnalyticsItem(item.product, item.quantity)),
     async () => {
@@ -147,8 +156,43 @@ export const trackBeginCheckout = async (cartItems: CartItem[]) => {
       return answer.data.result.cart_items.map((item) => item.product);
     }
   );
-  trackEvent('begin_checkout', { ecommerce: { currency: CURRENCY, value: sumOf(items), items } });
+  return { currency: CURRENCY, value: sumOf(items), items };
 };
+
+/** the choices already told since the checkout was opened: one is sent again only when it changes */
+const sentChoices = new Map<string, string>();
+
+export const trackBeginCheckout = async (cartItems: CartItem[]) => {
+  sentChoices.clear();
+  trackEvent('begin_checkout', { ecommerce: await checkoutEcommerce(cartItems) });
+};
+
+const trackCheckoutChoice = async (
+  event: string,
+  param: string,
+  value: string,
+  cartItems: CartItem[]
+) => {
+  if (!cartItems.length || sentChoices.get(event) === value) return;
+  sentChoices.set(event, value);
+  trackEvent(event, { ecommerce: { ...(await checkoutEcommerce(cartItems)), [param]: value } });
+};
+
+/**
+ * `add_shipping_info` and `add_payment_info`: at the click on a method and, for a preselected one
+ * that was never clicked, when the order is confirmed (BLD-629).
+ */
+export const trackShippingInfo = (deliveryType: DeliveryType, cartItems: CartItem[]) =>
+  trackCheckoutChoice(
+    'add_shipping_info',
+    'shipping_tier',
+    deliveryType === DELIVERY_TYPE.Delivery ? 'courier' : 'pickup',
+    cartItems
+  );
+
+/** the only way to pay is by card, through Atmos */
+export const trackPaymentInfo = (cartItems: CartItem[]) =>
+  trackCheckoutChoice('add_payment_info', 'payment_type', 'card', cartItems);
 
 /**
  * The buyer's phone goes into `purchase` only (BLD-571: PM Expert joins a purchase with a call-back
@@ -179,15 +223,18 @@ const trackPurchase = async (order: Order) => {
       }
     }
   }
+  const items = order.order_items.map((item) => toAnalyticsItem(item.product, item.quantity));
   // the phone is inside this very object: PM Expert reads `user_data` of the `purchase` push itself
   trackEvent('purchase', {
     ecommerce: {
       transaction_id: String(order.id),
       currency: CURRENCY,
-      value: order.total_price,
+      // the goods only: `total_price` of the order has the delivery in it
+      value: sumOf(items),
       shipping: Number(order.delivery_price ?? 0),
       coupon: order.promocode?.code,
-      items: order.order_items.map((item) => toAnalyticsItem(item.product, item.quantity))
+      new_customer: order.new_customer,
+      items
     },
     ...(phone ? { user_data: { phone_number: phone } } : {})
   });

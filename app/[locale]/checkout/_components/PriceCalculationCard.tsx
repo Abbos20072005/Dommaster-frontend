@@ -12,7 +12,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Separator } from '@/components/ui/separator';
 import { Link, useRouter } from '@/i18n/navigation';
-import { trackBeginCheckout, trackPurchaseOnce } from '@/lib/analytics';
+import {
+  trackBeginCheckout,
+  trackPaymentInfo,
+  trackPurchaseOnce,
+  trackShippingInfo
+} from '@/lib/analytics';
 import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/modules/auth';
 import { useCart } from '@/modules/cart';
@@ -177,6 +182,9 @@ export const PriceCalculationCard = () => {
       receiver_phone: user.phone_number
     };
 
+    // a preselected method that was never clicked is chosen by confirming the order
+    void trackShippingInfo(deliveryType, availableCartItems);
+    void trackPaymentInfo(availableCartItems);
     postOrderMutation.mutate({ data });
   };
 
