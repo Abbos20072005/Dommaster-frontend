@@ -17,6 +17,7 @@ import { Analytics } from '@/components/Analytics';
 import { CookieBanner } from '@/components/CookieBanner';
 import { DeviceProvider } from '@/components/DeviceProvider';
 import { isPhoneUserAgent } from '@/lib/device';
+import { GoogleTagManager } from '@/components/GoogleTagManager';
 import { TelegramWebAppInit } from '@/components/TelegramWebAppInit';
 import { Toaster } from '@/components/ui/sonner';
 import { routing } from '@/i18n/routing';
@@ -146,6 +147,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <NextTopLoader height={5} color='var(--secondary)' showSpinner={false} />
               <TelegramWebAppInit />
               <Analytics />
+              <GoogleTagManager />
               <AppHeader />
               <CrawlerNav />
               <main className='flex-1'>{children}</main>

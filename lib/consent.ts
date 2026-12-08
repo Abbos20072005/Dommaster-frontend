@@ -3,10 +3,9 @@ import React from 'react';
 import { COOKIES } from '@/utils/constants';
 
 /**
- * BLD-575: the choice about the cookies. The tag manager (GA4, Yandex Metrika, PM Expert) is not
- * loaded until analytics or ads are allowed, so without it nothing is sent and no cookie is set.
- * With only one of the two allowed the tags inside GTM follow the consent mode signals and the
- * `cookie_consent` event (`consent_analytics`, `consent_ads`).
+ * BLD-575: the choice about the cookies. The tag manager is on every page (BLD-625, see
+ * `components/GoogleTagManager`), so what runs and what sets a cookie is decided by the consent
+ * mode signals and the `cookie_consent` event (`consent_analytics`, `consent_ads`) inside GTM.
  */
 export interface Consent {
   analytics: boolean;
