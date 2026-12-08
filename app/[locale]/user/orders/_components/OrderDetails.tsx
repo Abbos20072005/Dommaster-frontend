@@ -23,6 +23,7 @@ import Image from 'next/image';
 import { useParams } from 'next/navigation';
 import React from 'react';
 
+import { TelegramLink } from '@/components/TelegramLink';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -33,11 +34,7 @@ import { AuthWrapper, useAuth } from '@/modules/auth';
 import { LinkConflictDialog, useIsPro, useProLink } from '@/modules/pro';
 import { getOrderById } from '@/utils/api/requests';
 import { DELIVERY_TYPE } from '@/utils/constants';
-import {
-  CONTACT_PHONE,
-  CONTACT_PHONE_HREF,
-  SOCIAL_LINKS
-} from '@/utils/constants/contacts';
+import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants/contacts';
 import {
   canCancelOrder,
   getOrderSteps,
@@ -93,10 +90,7 @@ const STEP_TEXT: Record<OrderStatus, string> = {
 };
 
 const Card = ({ className, ...props }: React.ComponentProps<'section'>) => (
-  <section
-    className={cn('border-border rounded-xl border bg-white p-6', className)}
-    {...props}
-  />
+  <section className={cn('border-border rounded-xl border bg-white p-6', className)} {...props} />
 );
 
 export const OrderDetails = ({ scope }: Props) => {
@@ -291,7 +285,11 @@ export const OrderDetails = ({ scope }: Props) => {
                       </div>
                       {current && (
                         <span className='text-sm leading-5 text-[#4A5563]'>
-                          {t(step.status === 5 && !isDelivery ? 'Step picked up text' : STEP_TEXT[step.status])}
+                          {t(
+                            step.status === 5 && !isDelivery
+                              ? 'Step picked up text'
+                              : STEP_TEXT[step.status]
+                          )}
                         </span>
                       )}
                     </div>
@@ -398,7 +396,7 @@ export const OrderDetails = ({ scope }: Props) => {
                       />
                     )}
                     <Link
-                      className='relative size-16 overflow-hidden rounded-lg border border-border bg-white'
+                      className='border-border relative size-16 overflow-hidden rounded-lg border bg-white'
                       href={productHref(product)}
                     >
                       {product.images?.[0]?.image && (
@@ -438,7 +436,8 @@ export const OrderDetails = ({ scope }: Props) => {
                       </div>
                     </div>
                     <span className='text-right text-[15px] leading-[22px] font-bold whitespace-nowrap tabular-nums'>
-                      {formatPrice(price * quantity)} <span className='text-[13px]'>{t('sum')}</span>
+                      {formatPrice(price * quantity)}{' '}
+                      <span className='text-[13px]'>{t('sum')}</span>
                     </span>
                   </div>
                 );
@@ -446,7 +445,7 @@ export const OrderDetails = ({ scope }: Props) => {
             </div>
             {order.order_items.length > VISIBLE_ITEMS && (
               <button
-                className='text-primary hover:bg-primary/5 -mx-6 flex h-12 w-[calc(100%+3rem)] items-center justify-center gap-1.5 rounded-b-xl border-t border-border text-sm font-bold transition-colors'
+                className='text-primary hover:bg-primary/5 border-border -mx-6 flex h-12 w-[calc(100%+3rem)] items-center justify-center gap-1.5 rounded-b-xl border-t text-sm font-bold transition-colors'
                 type='button'
                 onClick={() => setShowAll((prev) => !prev)}
               >
@@ -586,17 +585,10 @@ export const OrderDetails = ({ scope }: Props) => {
                 </span>
               </span>
             </div>
-            {SOCIAL_LINKS.telegram && (
-              <a
-                className='border-primary text-primary hover:bg-primary/5 inline-flex h-11 items-center justify-center gap-2 rounded-lg border text-sm font-bold'
-                href={SOCIAL_LINKS.telegram}
-                rel='noopener noreferrer'
-                target='_blank'
-              >
-                <SendIcon className='size-[18px]' />
-                {t('Write in Telegram')}
-              </a>
-            )}
+            <TelegramLink className='border-primary text-primary hover:bg-primary/5 inline-flex h-11 items-center justify-center gap-2 rounded-lg border text-sm font-bold'>
+              <SendIcon className='size-[18px]' />
+              {t('Write in Telegram')}
+            </TelegramLink>
           </Card>
         </aside>
       </div>

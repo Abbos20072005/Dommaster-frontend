@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { TelegramLink } from '@/components/TelegramLink';
 import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 
@@ -10,7 +11,7 @@ import { BaseLayout, MobileHeader } from '@/components/layout';
 import { loadFaq, localizeFaqHtml } from '@/lib/faq';
 import { faqJsonLd } from '@/lib/jsonLd';
 import { shareCards } from '@/lib/seo';
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants';
+import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
@@ -69,14 +70,11 @@ const FaqPage = async () => {
             >
               {CONTACT_PHONE}
             </a>
-            <a
+            <TelegramLink
               className={`${buttonClass} border-primary text-primary hover:bg-primary/5 border bg-white`}
-              href={SOCIAL_LINKS.telegram}
-              rel='noreferrer'
-              target='_blank'
             >
               Telegram
-            </a>
+            </TelegramLink>
           </div>
         </section>
       </BaseLayout>

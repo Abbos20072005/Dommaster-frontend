@@ -4,7 +4,7 @@ import { ChevronRightIcon, ClockIcon, PhoneIcon, SendIcon, XIcon } from 'lucide-
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
-import { useOperatorInfo } from '../info';
+import { telegramHandle, useOperatorInfo } from '../info';
 
 interface RowProps {
   href: string;
@@ -20,7 +20,7 @@ const Row = ({ href, icon, title, subtitle, external }: RowProps) => (
     href={href}
     {...(external ? { rel: 'noreferrer noopener', target: '_blank' } : {})}
   >
-    <span className='bg-[#EAF1FF] text-primary flex size-8 shrink-0 items-center justify-center rounded-full'>
+    <span className='text-primary flex size-8 shrink-0 items-center justify-center rounded-full bg-[#EAF1FF]'>
       {icon}
     </span>
     <span className='min-w-0 flex-1'>
@@ -32,11 +32,6 @@ const Row = ({ href, icon, title, subtitle, external }: RowProps) => (
 );
 
 /** "@name" of a Telegram link, when it has one. */
-const telegramHandle = (url: string) => {
-  const name = url.split('?')[0].split('/').filter(Boolean).pop();
-  return name ? `@${name.replace(/^@/, '')}` : undefined;
-};
-
 /**
  * "Contact an operator" (BLD-412, no. 13): a popover inside the panel on a laptop, a bottom sheet
  * on a phone. The contacts come from `/base/info/`: a call, Telegram and the working hours.
@@ -79,12 +74,12 @@ export const ContactSheet = ({ onClose }: { onClose: () => void }) => {
             subtitle={info.phone}
             title={t('assistant.call')}
           />
-          {info.telegram && (
+          {info.telegramChat && (
             <Row
               external
-              href={info.telegram}
+              href={info.telegramChat}
               icon={<SendIcon className='size-4' />}
-              subtitle={telegramHandle(info.telegram)}
+              subtitle={telegramHandle(info.telegramChat)}
               title={t('assistant.telegramWrite')}
             />
           )}

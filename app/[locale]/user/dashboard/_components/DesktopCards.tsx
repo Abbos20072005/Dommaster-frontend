@@ -19,6 +19,8 @@ import Image from 'next/image';
 import React from 'react';
 import { toast } from 'sonner';
 
+import { telegramHandle, useOperatorInfo } from '@/modules/assistant/info';
+import { TelegramLink } from '@/components/TelegramLink';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useFormatDate } from '@/hooks';
@@ -36,12 +38,11 @@ import {
   getOrdersHistory,
   postCart
 } from '@/utils/api/requests';
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants';
+import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 import { getOrderSteps, getStepLabel, orderStatusMap } from '@/utils/constants/orderStatus';
 import { useFavoritesStore } from '@/utils/stores';
 import { productHref } from '@/lib/urls';
 import { categoryHref } from '@/lib/urls';
-
 
 const statusBadgeClass: Record<OrderStatus, string> = {
   0: 'bg-muted text-foreground/70',
@@ -84,6 +85,7 @@ const Tile = ({
 export const DesktopCards = () => {
   const t = useTranslations();
   const formatDate = useFormatDate();
+  const { telegramChat } = useOperatorInfo();
   const { user } = useAuth();
   const { isPro } = useIsPro();
   const { favorites } = useFavoritesStore();
@@ -283,7 +285,9 @@ export const DesktopCards = () => {
               <PackageIcon className='size-6' />
             </span>
             <div className='grid max-w-[560px] gap-2'>
-              <h2 className='text-xl leading-[26px] font-bold'>{t('Your orders will appear here')}</h2>
+              <h2 className='text-xl leading-[26px] font-bold'>
+                {t('Your orders will appear here')}
+              </h2>
               <p className='text-sm text-[#4A5563]'>
                 {t('Choose products in the catalog and place an order')}
               </p>
@@ -303,7 +307,7 @@ export const DesktopCards = () => {
                   <Link
                     href={categoryHref(category)}
                     key={category.id}
-                    className='bg-muted hover:bg-[#E1E7EC] relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-xl p-3.5 transition-colors'
+                    className='bg-muted relative flex min-h-[132px] flex-col justify-between overflow-hidden rounded-xl p-3.5 transition-colors hover:bg-[#E1E7EC]'
                   >
                     <span className='relative z-1 text-[15px] leading-[22px]'>{category.name}</span>
                     <Image
@@ -325,7 +329,9 @@ export const DesktopCards = () => {
         <Tile
           href='/user/favorites'
           icon={HeartIcon}
-          note={favorites.length ? t('{count} products', { count: favorites.length }) : t('No products')}
+          note={
+            favorites.length ? t('{count} products', { count: favorites.length }) : t('No products')
+          }
           title={t('Favorites')}
         />
         {isPro && (
@@ -399,7 +405,9 @@ export const DesktopCards = () => {
                 <Button
                   className='h-10 w-full'
                   disabled={product.quantity <= 0}
-                  isLoading={addToCartMutation.isPending && addToCartMutation.variables === product.id}
+                  isLoading={
+                    addToCartMutation.isPending && addToCartMutation.variables === product.id
+                  }
                   onClick={() => addToCartMutation.mutate(product.id)}
                 >
                   {t('To cart')}
@@ -426,20 +434,15 @@ export const DesktopCards = () => {
             <span className='text-sm font-bold whitespace-nowrap'>{CONTACT_PHONE}</span>
           </span>
         </a>
-        <a
-          className='flex items-center gap-3'
-          href={SOCIAL_LINKS.telegram}
-          rel='noreferrer'
-          target='_blank'
-        >
+        <TelegramLink className='flex items-center gap-3'>
           <span className='bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full'>
             <SendIcon className='size-5' />
           </span>
           <span className='grid'>
             <span className='text-muted-foreground text-xs'>Telegram</span>
-            <span className='text-sm font-bold'>@buildexuz</span>
+            <span className='text-sm font-bold'>{telegramHandle(telegramChat)}</span>
           </span>
-        </a>
+        </TelegramLink>
         <div className='flex items-center gap-3'>
           <span className='bg-primary/10 text-primary flex size-10 shrink-0 items-center justify-center rounded-full'>
             <ClockIcon className='size-5' />

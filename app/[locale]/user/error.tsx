@@ -4,8 +4,9 @@ import { AlertCircleIcon, RotateCwIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { TelegramLink } from '@/components/TelegramLink';
 import { Button } from '@/components/ui/button';
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants';
+import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 
 interface Props {
   error: Error & { digest?: string };
@@ -43,14 +44,7 @@ const UserError = ({ error, reset }: Props) => {
             {CONTACT_PHONE}
           </a>{' '}
           {t('or write in')}{' '}
-          <a
-            className='text-primary font-bold'
-            href={SOCIAL_LINKS.telegram}
-            rel='noreferrer'
-            target='_blank'
-          >
-            Telegram
-          </a>
+          <TelegramLink className='text-primary font-bold'>Telegram</TelegramLink>
         </span>
         <span className='text-muted-foreground text-xs'>
           {t('Error code')} {error.digest ?? '500'} {time && `· ${time}`}

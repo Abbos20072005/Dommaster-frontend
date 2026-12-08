@@ -1,6 +1,10 @@
 import type { TrustPageSet } from '@/content/trust/types';
 
-import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants/contacts';
+import {
+  CONTACT_PHONE,
+  CONTACT_PHONE_HREF,
+  CONTACT_TELEGRAM_CHAT
+} from '@/utils/constants/contacts';
 
 /**
  * /pro (BLD-252): the page for masters and foremen. It says only what the site already does
@@ -12,8 +16,6 @@ import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constan
  * The buttons send `pro_landing_cta` (which button) so that the applications from this page are
  * seen in GA4 (the phone and Telegram clicks are counted by `Analytics` as well).
  */
-const telegram = SOCIAL_LINKS.telegram;
-
 const ctaButtons = (call: string, write: string, register: string) => [
   {
     text: `${call}: ${CONTACT_PHONE}`,
@@ -21,9 +23,12 @@ const ctaButtons = (call: string, write: string, register: string) => [
     event: 'pro_landing_cta',
     variant: 'primary' as const
   },
-  ...(telegram
-    ? [{ text: write, href: telegram, event: 'pro_landing_cta', variant: 'outline' as const }]
-    : []),
+  {
+    text: write,
+    href: CONTACT_TELEGRAM_CHAT,
+    event: 'pro_landing_cta',
+    variant: 'outline' as const
+  },
   { text: register, href: '/user/dashboard', variant: 'outline' as const }
 ];
 

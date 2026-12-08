@@ -3,12 +3,7 @@
 import React from 'react';
 
 import { publicApi } from '@/utils/api/instance';
-import {
-  CONTACT_PHONE,
-  CONTACT_PHONE_HREF,
-  CONTACT_TELEGRAM_CHAT,
-  SOCIAL_LINKS
-} from '@/utils/constants';
+import { CONTACT_PHONE, CONTACT_PHONE_HREF, CONTACT_TELEGRAM_CHAT } from '@/utils/constants';
 
 import type { OperatorInfo } from './types';
 
@@ -24,7 +19,6 @@ interface InfoResponse {
 const FALLBACK: OperatorInfo = {
   phone: CONTACT_PHONE,
   phoneHref: CONTACT_PHONE_HREF,
-  telegram: SOCIAL_LINKS.telegram || undefined,
   telegramChat: CONTACT_TELEGRAM_CHAT
 };
 
@@ -33,6 +27,13 @@ const toTelegramLink = (value: string) => {
   const text = value.trim();
   if (/^https?:\/\//i.test(text)) return text;
   return `https://t.me/${text.replace(/^@/, '').replace(/^(?:https?:\/\/)?t\.me\//i, '')}`;
+};
+
+/** `@name` of a chat link; a chat by the phone number shows the number. */
+export const telegramHandle = (url: string) => {
+  const name = url.split('?')[0].split('/').filter(Boolean).pop();
+  if (!name || name.startsWith('+')) return name;
+  return `@${name.replace(/^@/, '')}`;
 };
 
 let cached: OperatorInfo | null = null;
@@ -54,7 +55,6 @@ export const loadOperatorInfo = (): Promise<OperatorInfo> => {
       cached = {
         phone: phone || FALLBACK.phone,
         phoneHref: phone ? `tel:${phone.replace(/[^\d+]/g, '')}` : FALLBACK.phoneHref,
-        telegram: telegramChat ?? FALLBACK.telegram,
         telegramChat: telegramChat ?? FALLBACK.telegramChat,
         hours: info?.working_hours?.trim() || undefined
       };
