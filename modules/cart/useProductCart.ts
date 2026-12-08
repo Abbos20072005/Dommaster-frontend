@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 
 import { usePathname } from '@/i18n/navigation';
-import { trackAddToCart } from '@/lib/analytics';
+import { trackAddToCart, trackRemovedFromCart } from '@/lib/analytics';
 import { patchCart, postCart } from '@/utils/api/requests';
 import { useCartStore } from '@/utils/stores';
 
@@ -42,20 +42,14 @@ export const useProductCart = (product: Product) => {
   const onCartCountChange = (value: number) => {
     const previousQuantity = cartItemsQuantityMap[product.id] ?? 0;
     setCartItemQuantity(product.id, value);
-    patchCartMutation.mutate(
-      { data: { product: product.id, quantity: value } },
-      { onError: () => setCartItemQuantity(product.id, previousQuantity) }
+    // not the callbacks of `mutate`: a removed product leaves the cart page with its row
+    patchCartMutation.mutateAsync({ data: { product: product.id, quantity: value } }).then(
+      () => void trackRemovedFromCart([{ product, quantity: previousQuantity - value }]),
+      () => setCartItemQuantity(product.id, previousQuantity)
     );
   };
 
-  const onRemoveFromCart = () => {
-    const previousQuantity = cartItemsQuantityMap[product.id] ?? 0;
-    setCartItemQuantity(product.id, 0);
-    patchCartMutation.mutate(
-      { data: { product: product.id, quantity: 0 } },
-      { onError: () => setCartItemQuantity(product.id, previousQuantity) }
-    );
-  };
+  const onRemoveFromCart = () => onCartCountChange(0);
 
   return {
     state: {

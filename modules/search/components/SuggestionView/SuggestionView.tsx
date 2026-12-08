@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { trackSearch } from '@/lib/analytics';
 import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/modules/auth';
 import { getMostSearched, getSearch, getViewedProducts } from '@/utils/api/requests';
@@ -80,6 +81,7 @@ export const SuggestionView = ({ searchInput, onClose, setSearchInput }: Props) 
                     className='hover:bg-muted flex flex-1 items-center gap-2 rounded-md py-2.5 transition-colors md:px-4'
                     onClick={() => {
                       onClose();
+                      trackSearch(item);
                     }}
                   >
                     <ClockIcon className='text-muted-foreground size-4 shrink-0' />
@@ -111,6 +113,7 @@ export const SuggestionView = ({ searchInput, onClose, setSearchInput }: Props) 
                   onClick={() => {
                     onClose();
                     searchHistoryStore.addSearchHistory(item);
+                    trackSearch(item);
                     setSearchInput(item);
                   }}
                 >
@@ -134,6 +137,7 @@ export const SuggestionView = ({ searchInput, onClose, setSearchInput }: Props) 
                   onClick={() => {
                     onClose();
                     searchHistoryStore.addSearchHistory(item);
+                    trackSearch(item);
                     setSearchInput(item);
                   }}
                 >

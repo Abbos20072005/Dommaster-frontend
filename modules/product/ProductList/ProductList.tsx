@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/carousel';
 import { useIsDesktop } from '@/components/DeviceProvider';
 import { usePathname } from '@/i18n/navigation';
-import { trackViewItemList } from '@/lib/analytics';
+import { trackSelectItem, trackViewItemList } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { ProductCard } from '../ProductCard/ProductCard';
 
@@ -66,6 +66,7 @@ export const ProductList = ({
               <ProductCard
                 // the first row is on the screen at once: its photo is the largest paint (BLD-645)
                 eager={index < 4}
+                onOpen={() => trackSelectItem(pathname, product, index)}
                 hideCart={hideCart}
                 hideControl={hideControl}
                 onDark={onDark}
@@ -86,11 +87,12 @@ export const ProductList = ({
           {!isDesktop && (
             <div className={cn('relative overflow-y-auto py-4 md:hidden', className)} {...props}>
               <div className='flex gap-3'>
-                {products.map((product) => (
+                {products.map((product, index) => (
                   <ProductCard
                     key={product.id}
                     // two cards always fit the row (up to 170px each), so the second is never cut off
                     className='w-[min(170px,calc(50%-6px))] shrink-0'
+                    onOpen={() => trackSelectItem(pathname, product, index)}
                     hideCart={hideCart}
                     hideControl={hideControl}
                     onDark={onDark}
@@ -103,7 +105,7 @@ export const ProductList = ({
           {isDesktop && (
             <Carousel className='hidden md:block' opts={{ align: 'start' }}>
               <CarouselContent className={cn('py-4', className)} {...props}>
-                {products.map((product) => (
+                {products.map((product, index) => (
                   <CarouselItem
                     key={product.id}
                     className={cn(
@@ -113,6 +115,7 @@ export const ProductList = ({
                   >
                     <ProductCard
                       className='h-full'
+                      onOpen={() => trackSelectItem(pathname, product, index)}
                       hideCart={hideCart}
                       hideControl={hideControl}
                       onDark={onDark}

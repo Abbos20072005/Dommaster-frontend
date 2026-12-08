@@ -8,6 +8,7 @@ import React from 'react';
 import { EmptyState } from '@/components/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+import { trackSearch } from '@/lib/analytics';
 import { useDidYouMean } from '@/modules/search';
 import { getCategories } from '@/utils/api/requests';
 import { categoryHref } from '@/lib/urls';
@@ -51,6 +52,7 @@ export const SearchNotFound = ({ query, filtersApplied, onResetFilters }: Props)
         <Link
           className='text-primary text-sm font-semibold hover:underline'
           href={{ pathname: '/search', query: { q: suggestion } }}
+          onClick={() => trackSearch(suggestion)}
         >
           {t('Did you mean suggestion', { suggestion })}
         </Link>

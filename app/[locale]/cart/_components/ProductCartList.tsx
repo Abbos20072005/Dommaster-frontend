@@ -3,7 +3,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Trash2Icon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -12,6 +12,7 @@ import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { Link } from '@/i18n/navigation';
+import { trackRemovedFromCart, trackViewCart } from '@/lib/analytics';
 import { useCart } from '@/modules/cart';
 import { patchCart, postCartBulk } from '@/utils/api/requests';
 import { useCartStore } from '@/utils/stores';
@@ -21,7 +22,7 @@ import { ProductCartItem } from './ProductCartItem';
 export const ProductCartList = () => {
   const t = useTranslations();
 
-  const { cart, isLoading, refetch } = useCart();
+  const { cart, isLoading, isFetching, refetch } = useCart();
   const { getIsCartItemsSynced } = useCartStore();
 
   useEffect(() => {
@@ -29,6 +30,14 @@ export const ProductCartList = () => {
       refetch();
     }
   }, [cart]);
+
+  // `view_cart`: once for every opening of the page, with the cart as the server has it now
+  const cartViewed = useRef(false);
+  useEffect(() => {
+    if (cartViewed.current || !cart || isFetching || !getIsCartItemsSynced(cart.cart_items)) return;
+    cartViewed.current = true;
+    if (cart.cart_items.length) void trackViewCart(cart.cart_items);
+  }, [cart, isFetching]);
 
   const isAllChecked = cart?.cart_items.every((item) => item.is_checked);
 
@@ -46,9 +55,11 @@ export const ProductCartList = () => {
   };
 
   const onDeleteSelected = () => {
-    postCartBulkMutation.mutate({
-      data: { is_delete: true }
-    });
+    const selected = cart?.cart_items.filter((item) => item.is_checked) ?? [];
+    postCartBulkMutation.mutateAsync({ data: { is_delete: true } }).then(
+      () => void trackRemovedFromCart(selected),
+      () => {}
+    );
   };
 
   const patchCartMutation = useMutation({

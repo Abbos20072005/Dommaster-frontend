@@ -17,6 +17,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useMounted } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
+import { trackSearch } from '@/lib/analytics';
 import { ImageSearchButton } from '@/modules/imageSearch';
 import { useSearchHistoryStore } from '@/utils/stores';
 
@@ -53,6 +54,7 @@ export const MobileSearch = ({ children, ...props }: Props) => {
     if (!searchInput.trim()) return;
     searchHistoryStore.addSearchHistory(searchInput.trim());
     setOpen(false);
+    trackSearch(searchInput.trim());
     router.push(`/search?q=${searchInput.trim()}`);
   };
 

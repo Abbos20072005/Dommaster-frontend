@@ -33,12 +33,31 @@ export const toAnalyticsItem = (product: Product, quantity = 1): AnalyticsItem =
   item_category: product.breadcrumbs?.[0]?.name
 });
 
+/** one push must be shorter than this many characters (BLD-628) */
+const PUSH_LIMIT = 8192;
+
+/** A long list: the optional fields of the items go first, then the last items; `value` stays whole. */
+const fitPush = (push: Record<string, unknown>) => {
+  const ecommerce = push.ecommerce as { items?: AnalyticsItem[] } | undefined;
+  if (!ecommerce?.items || JSON.stringify(push).length < PUSH_LIMIT) return push;
+  let items: AnalyticsItem[] = ecommerce.items.map((item) => ({
+    ...item,
+    item_brand: undefined,
+    item_category: undefined
+  }));
+  const shorter = () => ({ ...push, ecommerce: { ...ecommerce, items } });
+  while (items.length > 1 && JSON.stringify(shorter()).length >= PUSH_LIMIT) {
+    items = items.slice(0, -1);
+  }
+  return shorter();
+};
+
 export const trackEvent = (event: string, params: Record<string, unknown> = {}) => {
   if (typeof window === 'undefined') return;
   window.dataLayer = window.dataLayer || [];
   // the previous e-commerce object must not leak into this event
   if ('ecommerce' in params) window.dataLayer.push({ ecommerce: null });
-  window.dataLayer.push({ event, ...params });
+  window.dataLayer.push(fitPush({ event, ...params }));
 };
 
 export const trackViewItem = (product: Product) =>
@@ -125,29 +144,53 @@ const cameFromImageSearch = (items: AnalyticsItem[]) => {
   }
 };
 
-/** `add_to_cart`: once per adding, with the quantity added; several products in one event. */
-export const trackAddedToCart = async (entries: { product: Product; quantity?: number }[]) => {
-  const added = entries.filter((entry) => (entry.quantity ?? 1) > 0);
-  if (!added.length) return;
+/** The e-commerce object of products added or removed: their Russian names and the sum of them. */
+const productsEcommerce = async (entries: { product: Product; quantity?: number }[]) => {
   const items = await withRussianNames(
-    added.map(({ product, quantity }) => toAnalyticsItem(product, quantity ?? 1)),
+    entries.map(({ product, quantity }) => toAnalyticsItem(product, quantity ?? 1)),
     async (ids) => {
       const { getProductById } = await import('@/utils/api/requests');
       const answers = await Promise.all(ids.map((id) => getProductById({ id, config: RUSSIAN })));
       return answers.map((answer) => answer.data.result);
     }
   );
+  return { currency: CURRENCY, value: sumOf(items), items };
+};
+
+/** `add_to_cart`: once per adding, with the quantity added; several products in one event. */
+export const trackAddedToCart = async (entries: { product: Product; quantity?: number }[]) => {
+  const added = entries.filter((entry) => (entry.quantity ?? 1) > 0);
+  if (!added.length) return;
+  const ecommerce = await productsEcommerce(added);
   trackEvent('add_to_cart', {
-    ecommerce: { currency: CURRENCY, value: sumOf(items), items },
-    ...(cameFromImageSearch(items) ? { source: 'image_search' } : {})
+    ecommerce,
+    ...(cameFromImageSearch(ecommerce.items) ? { source: 'image_search' } : {})
   });
 };
 
 export const trackAddToCart = (product: Product, quantity = 1) =>
   trackAddedToCart([{ product, quantity }]);
 
-/** The e-commerce object of a checkout step: `value` is the sum of the goods, without delivery. */
-const checkoutEcommerce = async (cartItems: CartItem[]) => {
+/** `remove_from_cart`: only what was taken out, not what is left of the same product. */
+export const trackRemovedFromCart = async (entries: { product: Product; quantity: number }[]) => {
+  const removed = entries.filter((entry) => entry.quantity > 0);
+  if (!removed.length) return;
+  trackEvent('remove_from_cart', { ecommerce: await productsEcommerce(removed) });
+};
+
+export const trackAddedToWishlist = async (product: Product) =>
+  trackEvent('add_to_wishlist', { ecommerce: await productsEcommerce([{ product }]) });
+
+/** `select_item`: a card of a list was opened; the list is named by its page, as in `view_item_list`. */
+export const trackSelectItem = (listName: string, product: Product, index: number) =>
+  trackEvent('select_item', {
+    ecommerce: { item_list_name: listName, items: [{ ...toAnalyticsItem(product), index }] }
+  });
+
+export const trackSearch = (term: string) => trackEvent('search', { search_term: term });
+
+/** The e-commerce object of the cart or a checkout step: `value` is the sum of the goods, without delivery. */
+const cartEcommerce = async (cartItems: CartItem[]) => {
   const items = await withRussianNames(
     cartItems.map((item) => toAnalyticsItem(item.product, item.quantity)),
     async () => {
@@ -162,9 +205,12 @@ const checkoutEcommerce = async (cartItems: CartItem[]) => {
 /** the choices already told since the checkout was opened: one is sent again only when it changes */
 const sentChoices = new Map<string, string>();
 
+export const trackViewCart = async (cartItems: CartItem[]) =>
+  trackEvent('view_cart', { ecommerce: await cartEcommerce(cartItems) });
+
 export const trackBeginCheckout = async (cartItems: CartItem[]) => {
   sentChoices.clear();
-  trackEvent('begin_checkout', { ecommerce: await checkoutEcommerce(cartItems) });
+  trackEvent('begin_checkout', { ecommerce: await cartEcommerce(cartItems) });
 };
 
 const trackCheckoutChoice = async (
@@ -175,7 +221,7 @@ const trackCheckoutChoice = async (
 ) => {
   if (!cartItems.length || sentChoices.get(event) === value) return;
   sentChoices.set(event, value);
-  trackEvent(event, { ecommerce: { ...(await checkoutEcommerce(cartItems)), [param]: value } });
+  trackEvent(event, { ecommerce: { ...(await cartEcommerce(cartItems)), [param]: value } });
 };
 
 /**

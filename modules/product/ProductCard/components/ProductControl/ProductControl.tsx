@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 
 import { useMounted } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
+import { trackAddedToWishlist } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { AuthDialog } from '@/modules/auth/AuthDialog';
 import { postFavorite } from '@/utils/api/requests';
@@ -52,7 +53,14 @@ export const ProductControl = ({ product, className, withLabel }: Props) => {
         }
       });
     }
-    postFavoriteMutation.mutate({ data: { product: product.id } });
+    postFavoriteMutation.mutate(
+      { data: { product: product.id } },
+      {
+        onSuccess: () => {
+          if (!wasFavorite) void trackAddedToWishlist(product);
+        }
+      }
+    );
   };
 
   const button = (

@@ -17,6 +17,8 @@ type Props = React.ComponentProps<'div'> & {
   onDark?: boolean;
   /** the card is on the screen when the page opens: its photo is not lazy */
   eager?: boolean;
+  /** a link of the card to the product page was clicked */
+  onOpen?: () => void;
 };
 
 export const ProductCard = ({
@@ -26,6 +28,7 @@ export const ProductCard = ({
   hideControl,
   onDark,
   eager,
+  onOpen,
   ...props
 }: Props) => {
   const t = useTranslations();
@@ -50,7 +53,7 @@ export const ProductCard = ({
       <div className='relative'>
         {/* no prefetch on the card links: a page has hundreds of them and a product page is
             rendered on demand anyway, so a prefetch only costs requests */}
-        <Link href={productHref(product)} aria-label={name} prefetch={false}>
+        <Link href={productHref(product)} aria-label={name} prefetch={false} onClick={onOpen}>
           <ProductImages eager={eager} product={{ ...product, name }} />
           <span className='sr-only'>{name}</span>
         </Link>
@@ -72,6 +75,7 @@ export const ProductCard = ({
               href={`${productHref(product)}#reviews`}
               className='flex h-5 items-center gap-1 text-sm'
               prefetch={false}
+              onClick={onOpen}
             >
               <StarIcon className='text-secondary fill-secondary size-4' />
               <span>{(product.rating ?? 0).toFixed(1)}</span>
@@ -86,6 +90,7 @@ export const ProductCard = ({
             className={cn('block', !onDark && 'h-10')}
             href={productHref(product)}
             prefetch={false}
+            onClick={onOpen}
           >
             <span className='line-clamp-2 text-sm leading-5 font-medium'>{name}</span>
           </Link>

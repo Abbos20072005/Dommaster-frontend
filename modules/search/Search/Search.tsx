@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { useMounted, useOutsideClick } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
+import { trackSearch } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
 import { ImageSearchButton } from '@/modules/imageSearch';
 import { useSearchHistoryStore } from '@/utils/stores';
@@ -35,6 +36,7 @@ export const Search = () => {
     if (!searchInput.trim()) return;
     searchHistoryStore.addSearchHistory(searchInput.trim());
     setPopoverOpen(false);
+    trackSearch(searchInput.trim());
     router.push(`/search?q=${searchInput.trim()}`);
     searchRef.current?.blur();
   };
