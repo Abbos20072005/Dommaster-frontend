@@ -1,3 +1,4 @@
+export { LinkedProductsSection } from './LinkedProductsSection/LinkedProductsSection';
 export { PriceUnit } from './PriceUnit/PriceUnit';
 export { ProductCard } from './ProductCard/ProductCard';
 export { ProductCardSkeleton } from './ProductCardSkeleton';

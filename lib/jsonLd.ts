@@ -1,6 +1,6 @@
 import { BASE_URL, CONTACT_PHONE, SOCIAL_LINKS } from '@/utils/constants';
 
-import { htmlToText } from './seo';
+import { cutAtWord, htmlToText } from './seo';
 import { withLocale } from './localePath';
 import { productHref } from './urls';
 
@@ -145,6 +145,39 @@ export const faqJsonLd = (topics: FaqTopic[], answerHtml: (html: string) => stri
       name: item.question,
       acceptedAnswer: { '@type': 'Answer', text: answerHtml(item.answer) }
     }))
+  };
+};
+
+/** Article of a blog page. The company is the author: the articles are not signed. */
+export const articleJsonLd = (
+  news: {
+    id: number;
+    title: string;
+    description: string;
+    created_at: string;
+    updated_at?: string;
+    image?: string | null;
+  },
+  locale: string
+) => {
+  const url = `${BASE_URL}${withLocale(`/blogs/${news.id}`, locale)}`;
+  const company = { '@type': 'Organization', name: COMPANY.name, url: BASE_URL };
+  // the API gives the time of Tashkent without a zone
+  const date = (value: string) => `${value.slice(0, 19)}+05:00`;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: cutAtWord(news.title, 110),
+    description: htmlToText(news.description),
+    url,
+    mainEntityOfPage: url,
+    inLanguage: locale,
+    image: [news.image || COMPANY.logo],
+    datePublished: date(news.created_at),
+    dateModified: date(news.updated_at ?? news.created_at),
+    author: company,
+    publisher: { ...company, logo: { '@type': 'ImageObject', url: COMPANY.logo } }
   };
 };
 

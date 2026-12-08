@@ -22,9 +22,10 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Link } from '@/i18n/navigation';
 import { orNotFound } from '@/lib/orNotFound';
-import { matchBrandSlug, toLanguage } from '@/lib/catalogTree';
+import { cached, matchBrandSlug, toLanguage, type Language } from '@/lib/catalogTree';
 import { withLocale } from '@/lib/localePath';
 import { hasText, sanitizeHtml } from '@/lib/sanitizeHtml';
+import { priceTitle } from '@/lib/categoryMeta';
 import { htmlToText, metaOverride, shareCards } from '@/lib/seo';
 import { categoryHref } from '@/lib/urls';
 import { getBrandById, getProducts } from '@/utils/api/requests';
@@ -35,10 +36,21 @@ interface Props {
   searchParams?: Promise<{ page?: string }>;
 }
 
-/** The item categories of the brand's products (up to 100 of them are looked at). */
-const getBrandCategories = async (brandId: number) => {
+/**
+ * The item categories of the brand's products (up to 100 of them are looked at), the biggest
+ * first, and the main category most of them belong to (for the title). Kept for ten minutes.
+ */
+const getBrandCategories = async (brandId: number, language: Language) => {
   try {
-    const { data } = await getProducts({ data: { brand: brandId, page_size: 100 } });
+    const { data } = await cached(
+      `brand-products:${language}:${brandId}`,
+      () =>
+        getProducts({
+          data: { brand: brandId, page_size: 100 },
+          config: { headers: { 'Accept-Language': language } }
+        }),
+      10 * 60 * 1000
+    );
     const byHref = new Map<string, { name: string; href: string; count: number }>();
 
     for (const product of data.result.content ?? []) {
@@ -50,9 +62,18 @@ const getBrandCategories = async (brandId: number) => {
       else byHref.set(href, { name: itemCategory.name, href, count: 1 });
     }
 
-    return [...byHref.values()].sort((a, b) => b.count - a.count).slice(0, 12);
+    const mains = new Map<string, number>();
+    for (const product of data.result.content ?? []) {
+      const name = product.breadcrumbs?.[0]?.name;
+      if (name) mains.set(name, (mains.get(name) ?? 0) + 1);
+    }
+
+    return {
+      list: [...byHref.values()].sort((a, b) => b.count - a.count).slice(0, 12),
+      main: [...mains].sort((a, b) => b[1] - a[1])[0]?.[0]
+    };
   } catch {
-    return [];
+    return { list: [], main: undefined };
   }
 };
 
@@ -86,7 +107,12 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
 
   // the brand's own text when the admin panel has one, else a template (not the home page text)
   const override = metaOverride(brand);
-  const title = `${override.title?.absolute ?? t('Brand meta title', { brand: brand.name })}${suffix}`;
+  let own = override.title?.absolute;
+  if (!own) {
+    const { main } = await getBrandCategories(brand.id, toLanguage(await getLocale()));
+    own = await priceTitle(brand.name, main, suffix);
+  }
+  const title = `${own}${suffix}`;
   const description = `${
     override.description ||
     htmlToText(brand.description) ||
@@ -106,10 +132,12 @@ const SearchPage = async ({ params, searchParams }: Props) => {
   const t = await getTranslations();
   const brand = await getBrand((await params).id);
   const page = parsePage((await searchParams)?.page);
-  // the page of products (`?page=N`) is in the HTML, as on the category pages
-  const initialProducts = await getInitialProducts({ brand: brand.id }, page);
-  // the categories of the brand: those of its products (the API has no such list)
-  const categories = await getBrandCategories(brand.id);
+  // the page of products (`?page=N`) is in the HTML, as on the category pages; the categories of
+  // the brand are those of its products (the API has no such list)
+  const [initialProducts, { list: categories }] = await Promise.all([
+    getInitialProducts({ brand: brand.id }, page),
+    getBrandCategories(brand.id, toLanguage(await getLocale()))
+  ]);
   const description = sanitizeHtml(brand.description);
   // const salesResponse = await getSales();
   // const sales = salesResponse.data.result;

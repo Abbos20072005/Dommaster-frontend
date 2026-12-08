@@ -15,6 +15,8 @@ type Props = React.ComponentProps<'div'> & {
   hideControl?: boolean;
   /** the card lies on a dark background (sale banner): light text */
   onDark?: boolean;
+  /** the card is on the screen when the page opens: its photo is not lazy */
+  eager?: boolean;
 };
 
 export const ProductCard = ({
@@ -23,6 +25,7 @@ export const ProductCard = ({
   hideCart,
   hideControl,
   onDark,
+  eager,
   ...props
 }: Props) => {
   const t = useTranslations();
@@ -48,7 +51,7 @@ export const ProductCard = ({
         {/* no prefetch on the card links: a page has hundreds of them and a product page is
             rendered on demand anyway, so a prefetch only costs requests */}
         <Link href={productHref(product)} aria-label={name} prefetch={false}>
-          <ProductImages product={{ ...product, name }} />
+          <ProductImages eager={eager} product={{ ...product, name }} />
           <span className='sr-only'>{name}</span>
         </Link>
         {!hideControl && (
@@ -79,7 +82,11 @@ export const ProductCard = ({
           ) : (
             !onDark && <div className='h-5' />
           )}
-          <Link className={cn('block', !onDark && 'h-10')} href={productHref(product)} prefetch={false}>
+          <Link
+            className={cn('block', !onDark && 'h-10')}
+            href={productHref(product)}
+            prefetch={false}
+          >
             <span className='line-clamp-2 text-sm leading-5 font-medium'>{name}</span>
           </Link>
         </div>

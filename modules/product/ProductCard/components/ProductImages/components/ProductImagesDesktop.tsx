@@ -8,9 +8,10 @@ import { CardImage } from './CardImage';
 
 interface Props {
   product: Product;
+  eager?: boolean;
 }
 
-export const ProductImagesDesktop = ({ product }: Props) => {
+export const ProductImagesDesktop = ({ product, eager }: Props) => {
   const [tab, setTab] = React.useState(0);
   // the other photos are only in the DOM once the card is hovered: a catalog page has hundreds
   // of cards, and most photos are never looked at
@@ -25,6 +26,7 @@ export const ProductImagesDesktop = ({ product }: Props) => {
         i === 0 || hovered ? (
           <CardImage
             fill
+            eager={eager && i === 0}
             key={image.id}
             alt={product.name || 'Buildex'}
             className={cn({ hidden: tab !== i })}

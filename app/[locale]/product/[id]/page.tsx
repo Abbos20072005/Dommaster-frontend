@@ -14,8 +14,10 @@ import { breadcrumbJsonLd, productJsonLd } from '@/lib/jsonLd';
 import { withLocale } from '@/lib/localePath';
 import { orNotFound } from '@/lib/orNotFound';
 import { formatPrice } from '@/lib/utils';
-import { metaOverride } from '@/lib/seo';
-import { categoryHref, productIdFromParam } from '@/lib/urls';
+import { cutName, DESCRIPTION_LIMIT, fitTitle, metaOverride, TITLE_LIMIT } from '@/lib/seo';
+import { brandHref, categoryHref, productIdFromParam } from '@/lib/urls';
+import { getBlockProducts } from '@/lib/catalogData';
+import { LinkedProductsSection } from '@/modules/product';
 import { getProductById, getProducts } from '@/utils/api/requests';
 
 import {
@@ -68,30 +70,31 @@ const getSameCategory = unstable_cache(
   { revalidate: 300 }
 );
 
-const TITLE_LIMIT = 70;
-
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations();
   const { id: param } = await params;
   const product = await getProduct(param);
   const override = metaOverride(product);
-  // "{name} — buy in Tashkent | Buildex", like the category and brand pages: the old site suffix
-  // made the title 123-132 characters long (BLD-424)
-  // over 70 characters Google cuts the title: the suffix gets shorter, then goes
-  const withSuffix = t('Product meta title', { name: product.name });
+  // up to 60 characters (BLD-645): the suffix gets shorter, then goes, then the name is cut
+  // a long meta title that only repeats the name was filled in by the database, not written
+  const own = override.title?.absolute;
   const title =
-    override.title?.absolute ??
-    (withSuffix.length <= TITLE_LIMIT
-      ? withSuffix
-      : `${product.name} | Buildex`.length <= TITLE_LIMIT
-        ? `${product.name} | Buildex`
-        : product.name);
+    (own && !(own === product.name && own.length > TITLE_LIMIT) ? own : null) ??
+    fitTitle(
+      [t('Product meta title', { name: product.name }), `${product.name} | Buildex`, product.name],
+      undefined,
+      cutName
+    );
+  const price = formatPrice(product.discount_price ?? product.price);
+  const full = t('metadata.product.description', { name: product.name, price });
   const description =
     override.description ??
-    t('metadata.product.description', {
-      name: product.name,
-      price: formatPrice(product.discount_price ?? product.price)
-    });
+    (full.length <= DESCRIPTION_LIMIT
+      ? full
+      : t('metadata.product.shortDescription', {
+          name: cutName(product.name, 100),
+          price
+        }));
   const image = product.images[0]?.image;
 
   return {
@@ -120,9 +123,13 @@ const ProductPage = async ({ params }: Props) => {
   const [category, subCategory, itemCategory] = product.breadcrumbs ?? [];
   const locale = await getLocale();
   // a failed request must not break the product page: the block then loads in the browser
-  const sameCategory = itemCategory
-    ? await getSameCategory(itemCategory.id, toLanguage(locale)).catch(() => null)
-    : null;
+  const brand = product.brand;
+  const brandFilter = brand ? { brand: brand.id, page_size: SAME_CATEGORY_SIZE } : null;
+  const [sameCategory, sameBrand] = await Promise.all([
+    itemCategory ? getSameCategory(itemCategory.id, toLanguage(locale)).catch(() => null) : null,
+    brandFilter ? getBlockProducts(brandFilter, toLanguage(locale)) : null
+  ]);
+  const t = await getTranslations();
 
   return (
     <>
@@ -160,6 +167,15 @@ const ProductPage = async ({ params }: Props) => {
         <ProductBody phone={isPhoneUserAgent((await headers()).get('user-agent'))} />
         <ProductLinks />
         <SameCategoryProducts initial={sameCategory} />
+        {brand && brandFilter && (
+          <LinkedProductsSection
+            excludeId={product.id}
+            filter={brandFilter}
+            href={brandHref(brand)}
+            initial={sameBrand}
+            title={t('More products from the brand', { brand: brand.name })}
+          />
+        )}
         <RecentlyViewedProducts />
       </BaseLayout>
     </>

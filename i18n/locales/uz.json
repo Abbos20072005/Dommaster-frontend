@@ -468,10 +468,10 @@
   "from": "dan",
   "metadata": {
     "title": {
-      "default": "Qurilish materiallari Toshkentda — yetkazib berish bilan xarid qiling | Buildex",
+      "default": "Qurilish materiallari Toshkentda — yetkazib berish | Buildex",
       "template": "Toshkentda xarid qiling, eng yaxshi narxlar Buildex internet-do'konida"
     },
-    "description": "Buildex'da qurilish materiallarini xarid qiling: asboblar, elektr, santexnika, mahkamlagichlar va uskunalar. Toshkent bo'ylab yetkazib berish: narxi va muddati manzil bo'yicha hisoblanadi.",
+    "description": "Buildex'da qurilish materiallari: asboblar, elektr, santexnika, mahkamlagichlar va uskunalar. Toshkent bo'ylab yetkazib berish.",
     "page": "{page}-sahifa",
     "pages": {
       "about": "Buildex.uz haqida: kompaniya, qurilish materiallari va asboblarni Toshkentda yetkazib berish bilan sotish.",
@@ -484,7 +484,8 @@
       "payments": "Buildex.uz'da to'lov usullari: onlayn karta orqali."
     },
     "product": {
-      "description": "Buildex onlayn do'konida {name} — {price} so'm. Texnik xususiyatlar, fotolar va Toshkent bo'ylab yetkazib berish."
+      "description": "{name}: {price} so'm. Xususiyatlari, fotosi, Toshkent bo'ylab yetkazish.",
+      "shortDescription": "{name}: {price} so'm. Toshkent bo'ylab yetkazish."
     },
     "user": {
       "title": {
@@ -751,7 +752,10 @@
   "FAQ not found text": "Bizga qo'ng'iroq qiling yoki Telegramga yozing — buyurtma, yetkazib berish va to'lov bo'yicha har qanday savolga javob beramiz.",
   "FAQ empty": "Hozircha savollar qo'shilmagan. Bizga qo'ng'iroq qiling yoki chatga yozing — javob beramiz.",
   "Brands meta title": "Brendlar — Buildex",
-  "Brand meta title": "{brand} — Toshkentda sotib olish | Buildex",
+  "Category meta title": "{name} — {parent}, Toshkentda narxlar | Buildex",
+  "Popular products": "Ommabop mahsulotlar",
+  "More products from the brand": "{brand} brendining boshqa mahsulotlari",
+  "Price meta title": "{name} — Toshkentda narxlar | Buildex",
   "Brand meta description": "{brand} mahsulotlari: narxlar, mavjudlik va xususiyatlar. Toshkentda yetkazib berish bilan xarid qiling.",
   "Linked to project": "Loyihaga bog'landi",
   "Removed from project": "Loyihadan olib tashlandi",
@@ -828,7 +832,7 @@
   "View on map": "Xaritada ko'rish",
   "Pickup kept 2 days": "Buyurtma tayyor bo'lgach 2 kun saqlanadi.",
   "Stores": "Do'konlar",
-  "Stores meta title": "Buildex do'konlari — manzillar, ish vaqti va xarita | Buildex",
+  "Stores meta title": "Buildex do'konlari — manzillar, ish vaqti, xarita",
   "Stores meta description": "Buildex do'konlari manzillari, telefonlari va ish vaqti. Toshkent xaritasida joylashuv va yo'nalish olish.",
   "Stores intro": "Buyurtmangizni do'kondan olib ketishingiz mumkin. Manzil, ish vaqti va telefon quyida, joylashuv Toshkent xaritasida.",
   "Stores list": "Ro'yxat",

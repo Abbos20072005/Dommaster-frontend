@@ -3,7 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import { Inter, Roboto_Mono } from 'next/font/google';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import NextTopLoader from 'nextjs-toploader';
 import React from 'react';
@@ -25,7 +25,7 @@ import { getBrandListingCanonical } from '@/lib/filterPages';
 import { getHreflang } from '@/lib/hreflang';
 import { cn } from '@/lib/utils';
 import { AssistantLauncher } from '@/modules/assistant';
-import { BASE_URL } from '@/utils/constants';
+import { BASE_URL, COOKIES } from '@/utils/constants';
 
 import '@/styles/globals.css';
 
@@ -154,7 +154,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <Toaster />
               <FloatingActions />
               <AssistantLauncher />
-              <CookieBanner />
+              <CookieBanner chosen={(await cookies()).has(COOKIES.CONSENT_CHOSEN)} />
             </DeviceProvider>
           </Providers>
         </NextIntlClientProvider>

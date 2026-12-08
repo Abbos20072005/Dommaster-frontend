@@ -18,8 +18,12 @@ import { type Consent, onOpenCookieSettings, setConsent, useConsent } from '@/li
 
 const NOTHING: Consent = { analytics: false, ads: false };
 
-/** BLD-575: the banner of the first visit and the window of the cookie settings. */
-export const CookieBanner = () => {
+/**
+ * BLD-575: the banner of the first visit and the window of the cookie settings. The banner of a
+ * visitor who has not chosen is already in the HTML of the server (BLD-645): drawn only after the
+ * scripts, its text was the largest paint of a phone, some 3 seconds late.
+ */
+export const CookieBanner = ({ chosen }: { chosen: boolean }) => {
   const t = useTranslations('cookie');
   const consent = useConsent();
   const [open, setOpen] = React.useState(false);
@@ -46,8 +50,9 @@ export const CookieBanner = () => {
 
   return (
     <>
-      {consent === null && !open && (
+      {(consent === null || (consent === undefined && !chosen)) && !open && (
         <section
+          data-nosnippet
           aria-label={t('title')}
           className='bg-background fixed inset-x-0 bottom-[4.75rem] z-[70] border-t px-4 py-4 shadow-[0_-8px_30px_rgba(15,22,32,0.16)] md:bottom-0'
         >

@@ -25,11 +25,13 @@ import {
 import { orNotFound } from '@/lib/orNotFound';
 import { categoryMetadata } from '@/lib/categoryMeta';
 import { categoryHref } from '@/lib/urls';
-import { getSubCategoryById } from '@/utils/api/requests';
+import { getBlockProducts, getSubCategoryData } from '@/lib/catalogData';
+import { LinkedProductsSection } from '@/modules/product';
+import { toLanguage } from '@/lib/catalogTree';
 
 import { CategoryChips } from '../../_components/CategoryChips';
 import { FilterPageLinks } from '../../_components/FilterPageLinks';
-import { getBrandsOfItemCategories, getCatalogFilters } from '../../_lib/catalogFilters';
+import { getCachedBrandsOfCategory, getCatalogFilters } from '../../_lib/catalogFilters';
 
 interface Props {
   params: Promise<{ id: string; subId: string }>;
@@ -40,7 +42,8 @@ interface Props {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { subId } = await params;
   const page = parsePage((await searchParams)?.page);
-  const subCategoryResponse = await orNotFound(getSubCategoryById({ id: subId }));
+  const language = toLanguage(await getLocale());
+  const subCategoryResponse = await orNotFound(getSubCategoryData(subId, language));
   const subCategory = subCategoryResponse.data.result;
 
   // none of its item categories has a product: the page is empty (same rule as the sitemap, BLD-461)
@@ -58,7 +61,8 @@ const SubCategoryPage = async ({ params, searchParams }: Props) => {
   const t = await getTranslations();
   const { id, subId } = await params;
   const page = parsePage((await searchParams)?.page);
-  const subCategoryResponse = await orNotFound(getSubCategoryById({ id: subId }));
+  const language = toLanguage(await getLocale());
+  const subCategoryResponse = await orNotFound(getSubCategoryData(subId, language));
   const subCategory = subCategoryResponse.data.result;
 
   if (!subCategory) return notFound();
@@ -70,12 +74,18 @@ const SubCategoryPage = async ({ params, searchParams }: Props) => {
   }));
   const parentHref = crumbs[0] ? categoryHref(crumbs[0]) : `/category/${id}`;
 
-  const initialProducts = await getInitialProducts({ sub_category: +subId }, page);
-
-  // only the brands that have products in this sub-category
-  const brands = await getBrandsOfItemCategories(
-    subCategory.product_item_categories.map((itemCategory) => itemCategory.id)
-  );
+  // only the brands that have products in this sub-category; kept for an hour, as on the category
+  // page (one request per item category made the page wait on every visit)
+  // the API has no sorting by sales: the ones with the best rating are the closest to it
+  const popularFilter = { sub_category: +subId, sort_by: 'rating', page_size: 12 };
+  const [initialProducts, brands, popular] = await Promise.all([
+    getInitialProducts({ sub_category: +subId }, page),
+    getCachedBrandsOfCategory(
+      subCategory.product_item_categories.map((itemCategory) => itemCategory.id),
+      language
+    ),
+    getBlockProducts(popularFilter, language)
+  ]);
 
   return (
     <div>
@@ -126,6 +136,13 @@ const SubCategoryPage = async ({ params, searchParams }: Props) => {
           queries={{ sub_category: +subId }}
           hideCategories
         />
+        {page === 1 && (
+          <LinkedProductsSection
+            filter={popularFilter}
+            initial={popular}
+            title={t('Popular products')}
+          />
+        )}
         <CategoryDescription html={subCategory.description} />
       </BaseLayout>
     </div>

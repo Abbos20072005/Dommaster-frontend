@@ -26,7 +26,9 @@ import { orNotFound } from '@/lib/orNotFound';
 import { categoryMetadata } from '@/lib/categoryMeta';
 import { toLanguage } from '@/lib/catalogTree';
 import { categoryHref } from '@/lib/urls';
-import { getBrands, getCategoryById } from '@/utils/api/requests';
+import { getBlockProducts, getCategoryData } from '@/lib/catalogData';
+import { LinkedProductsSection } from '@/modules/product';
+import { getBrands } from '@/utils/api/requests';
 
 import { CategoryChips } from '../_components/CategoryChips';
 import { FilterPageLinks } from '../_components/FilterPageLinks';
@@ -41,7 +43,8 @@ interface Props {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { id } = await params;
   const page = parsePage((await searchParams)?.page);
-  const categoryResponse = await orNotFound(getCategoryById({ id }));
+  const language = toLanguage(await getLocale());
+  const categoryResponse = await orNotFound(getCategoryData(id, language));
   const category = categoryResponse.data.result;
 
   return categoryMetadata({ source: category, page });
@@ -52,7 +55,8 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
   const page = parsePage((await searchParams)?.page);
   const t = await getTranslations();
   // a category that does not exist is a real 404 (the API answers 4xx; it was a 500 before)
-  const categoryResponse = await orNotFound(getCategoryById({ id }));
+  const language = toLanguage(await getLocale());
+  const categoryResponse = await orNotFound(getCategoryData(id, language));
   const category = categoryResponse.data.result;
 
   // a category without a name must not be shown with an empty title and H1
@@ -62,12 +66,16 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
   const itemCategoryIds = category.sub_categories.flatMap((sub) =>
     (sub.product_item_categories ?? []).map((item) => item.id)
   );
-  const brands = itemCategoryIds.length
-    ? await getCachedBrandsOfCategory(itemCategoryIds, toLanguage(await getLocale()))
-    : ((await getBrands()).data.result ?? []);
-
   // the page of products (`?page=N`) is in the HTML: the crawler sees the products and their links
-  const initialProducts = await getInitialProducts({ category: +id }, page);
+  // the API has no sorting by sales: the ones with the best rating are the closest to it
+  const popularFilter = { category: +id, sort_by: 'rating', page_size: 12 };
+  const [brands, initialProducts, popular] = await Promise.all([
+    itemCategoryIds.length
+      ? getCachedBrandsOfCategory(itemCategoryIds, language)
+      : getBrands().then((response) => response.data.result ?? []),
+    getInitialProducts({ category: +id }, page),
+    getBlockProducts(popularFilter, language)
+  ]);
 
   return (
     <div>
@@ -113,6 +121,13 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
           queries={{ category: +id }}
           hideCategories
         />
+        {page === 1 && (
+          <LinkedProductsSection
+            filter={popularFilter}
+            initial={popular}
+            title={t('Popular products')}
+          />
+        )}
         <CategoryDescription html={category.description} />
       </BaseLayout>
     </div>

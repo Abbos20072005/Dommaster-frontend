@@ -52,6 +52,7 @@ interface News {
   id: number;
   image: string;
   title: string;
+  updated_at?: string;
 }
 
 type NewsListResponse = ApiResponse<Pagination<News>>;

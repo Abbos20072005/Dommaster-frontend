@@ -25,7 +25,8 @@ import {
 import { orNotFound } from '@/lib/orNotFound';
 import { categoryMetadata } from '@/lib/categoryMeta';
 import { categoryHref } from '@/lib/urls';
-import { getBrands, getItemCategoryById } from '@/utils/api/requests';
+import { getItemCategoryBrands, getItemCategoryData } from '@/lib/catalogData';
+import { toLanguage } from '@/lib/catalogTree';
 
 import { FilterPageLinks } from '../../../_components/FilterPageLinks';
 
@@ -38,7 +39,8 @@ interface Props {
 export async function generateMetadata({ params, searchParams }: Props): Promise<Metadata> {
   const { itemId } = await params;
   const page = parsePage((await searchParams)?.page);
-  const itemCategoryResponse = await orNotFound(getItemCategoryById({ id: itemId }));
+  const language = toLanguage(await getLocale());
+  const itemCategoryResponse = await orNotFound(getItemCategoryData(itemId, language));
   const itemCategory = itemCategoryResponse.data.result;
 
   return {
@@ -53,14 +55,18 @@ const ItemCategoryPage = async ({ params, searchParams }: Props) => {
   const page = parsePage((await searchParams)?.page);
   const t = await getTranslations();
   // the category first: one that does not exist is a 404, not a 500 of the brands request
-  const itemCategoryResponse = await orNotFound(getItemCategoryById({ id: itemId }));
+  const language = toLanguage(await getLocale());
+  const itemCategoryResponse = await orNotFound(getItemCategoryData(itemId, language));
   const itemCategory = itemCategoryResponse.data.result;
   // const salesResponse = await getSales();
   // const sales = salesResponse.data.result;
 
   if (!itemCategory) return notFound();
 
-  const brandsResponse = await getBrands({ config: { params: { item_category_id: itemId } } });
+  const [brandsResponse, initialProducts] = await Promise.all([
+    getItemCategoryBrands(itemId, language),
+    getInitialProducts({ item_category: +itemId }, page)
+  ]);
   const brands = brandsResponse.data.result || [];
 
   // [category, sub-category, item category]: the levels of the address
@@ -68,8 +74,6 @@ const ItemCategoryPage = async ({ params, searchParams }: Props) => {
     id: crumb.id,
     slug: crumb.slug
   }));
-
-  const initialProducts = await getInitialProducts({ item_category: +itemId }, page);
 
   const filters: Filter[] = [
     {

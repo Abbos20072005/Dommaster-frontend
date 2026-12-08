@@ -1,14 +1,47 @@
 import { BASE_URL } from '@/utils/constants';
 
+/** over these lengths the search engines cut the text (BLD-645) */
+export const TITLE_LIMIT = 60;
+export const DESCRIPTION_LIMIT = 155;
+
+/** The text cut at a whole word, with "…", so that it is no longer than `max`. */
+export const cutAtWord = (text: string, max: number) =>
+  text.length <= max
+    ? text
+    : `${text
+        .slice(0, max)
+        .replace(/\s+\S*$/, '')
+        .slice(0, max - 1)
+        .replace(/[\s,.;:—–(-]+$/, '')}…`;
+
+/**
+ * A long name is cut in the middle: its end (the colour after the last comma, else the last two
+ * words) tells the variants of a product apart, and a plain cut gave them the same title.
+ */
+export const cutName = (name: string, max: number) => {
+  if (name.length <= max) return name;
+  const comma = name.lastIndexOf(', ');
+  const end =
+    comma > 0 && name.length - comma <= 26
+      ? name.slice(comma)
+      : ` ${name.split(' ').slice(-2).join(' ')}`;
+  if (end.length > max / 2) return cutAtWord(name, max);
+  return `${cutAtWord(name.slice(0, name.length - end.length), max - end.length)}${end}`;
+};
+
+/** The first of the titles that fits; when none does, the last one cut by `cut`. */
+export const fitTitle = (titles: string[], max = TITLE_LIMIT, cut = cutAtWord) =>
+  titles.find((title) => title.length <= max) ?? cut(titles[titles.length - 1], max);
+
 /** Meta description uchun HTML'dan oddiy matn: teglarsiz, bo'shliqlari yig'ilgan, `max` belgigacha */
-export const htmlToText = (html: string | null | undefined, max = 160) => {
+export const htmlToText = (html: string | null | undefined, max = DESCRIPTION_LIMIT) => {
   const text = (html ?? '')
     .replace(/<[^>]*>/g, ' ')
     .replace(/&nbsp;/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  return text.length > max ? `${text.slice(0, max - 1).trimEnd()}…` : text;
+  return cutAtWord(text, max);
 };
 
 /**

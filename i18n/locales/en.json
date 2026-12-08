@@ -484,7 +484,8 @@
       "payments": "Payment methods at Buildex.uz: online by card."
     },
     "product": {
-      "description": "{name} at a price of {price} sum in the online store Buildex. Specifications, photos and delivery across Tashkent."
+      "description": "{name}: {price} UZS. Specifications, photos, delivery in Tashkent.",
+      "shortDescription": "{name}: {price} UZS. Delivery in Tashkent."
     },
     "user": {
       "title": {
@@ -725,7 +726,10 @@
   "FAQ not found text": "Call us or write in Telegram — we answer any question about an order, delivery and payment.",
   "FAQ empty": "No questions have been added yet. Call us or write in the chat — we will answer.",
   "Brands meta title": "Brands — Buildex",
-  "Brand meta title": "{brand} — buy in Tashkent | Buildex",
+  "Category meta title": "{name} — {parent}, prices in Tashkent | Buildex",
+  "Popular products": "Popular products",
+  "More products from the brand": "More products by {brand}",
+  "Price meta title": "{name} — prices in Tashkent | Buildex",
   "Brand meta description": "{brand} products: prices, availability and specifications. Buy in Tashkent with delivery.",
   "Linked to project": "Linked to the project",
   "Removed from project": "Removed from the project",

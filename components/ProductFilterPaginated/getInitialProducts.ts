@@ -1,11 +1,15 @@
+import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
+import { cached, toLanguage } from '@/lib/catalogTree';
 import { getProducts } from '@/utils/api/requests';
 
 import { resolveSortBy } from './constants';
 
 /** Page size of the lists: the same as the client's default (`useFilter`). */
 const PAGE_SIZE = 20;
+/** as the dates of `Last-Modified`: a price changed in 1C must show within a minute */
+const TTL = 30 * 1000;
 
 /** `?page=N` of the address as a page number: anything but a whole number above 1 is the first page. */
 export const parsePage = (value: string | string[] | undefined) => {
@@ -20,9 +24,13 @@ export const parsePage = (value: string | string[] | undefined) => {
  */
 export const getInitialProducts = async (queries: Partial<ProductRequest>, page = 1) => {
   try {
-    const response = await getProducts({
-      data: { sort_by: resolveSortBy(null, null), page, page_size: PAGE_SIZE, ...queries }
-    });
+    const language = toLanguage(await getLocale());
+    const data = { sort_by: resolveSortBy(null, null), page, page_size: PAGE_SIZE, ...queries };
+    const response = await cached(
+      `list:${language}:${JSON.stringify(data)}`,
+      () => getProducts({ data, config: { headers: { 'Accept-Language': language } } }),
+      TTL
+    );
     const result = response.data.result;
     const lastPage = Math.max(1, Math.ceil((result?.totalElements ?? 0) / PAGE_SIZE));
     // only a list that did answer can tell a missing page (a failed request must not become a 404)

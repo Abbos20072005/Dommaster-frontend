@@ -2,12 +2,14 @@ import type { Metadata } from 'next';
 
 import { isAxiosError } from 'axios';
 import { format } from 'date-fns';
-import { getTranslations } from 'next-intl/server';
+import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { withMainPhone } from '@/lib/phone';
-import { htmlToText, shareCards } from '@/lib/seo';
+import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
+import { fitTitle, htmlToText, shareCards } from '@/lib/seo';
+import { JsonLd } from '@/components/JsonLd';
 
 import { BaseLayout, MobileHeader } from '@/components/layout';
 import {
@@ -37,7 +39,7 @@ const getNews = async (id: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const news = await getNews(id);
-  const title = `${news.title} | Buildex`;
+  const title = fitTitle([`${news.title} | Buildex`, news.title]);
   const description = htmlToText(news.description) || undefined;
 
   return {
@@ -64,8 +66,23 @@ const NewsPage = async ({ params }: Props) => {
     }
   }
 
+  const locale = await getLocale();
+
   return (
     <div>
+      <JsonLd
+        data={[
+          articleJsonLd({ ...news, image }, locale),
+          breadcrumbJsonLd(
+            [
+              { name: t('Home'), path: '/' },
+              { name: t('News'), path: '/blogs' },
+              { name: news.title }
+            ],
+            locale
+          )
+        ]}
+      />
       <MobileHeader />
       <BaseLayout className='mt-2 max-w-4xl space-y-6 md:mt-4'>
         <Breadcrumb className='mb-2 md:mb-4'>
@@ -93,7 +110,10 @@ const NewsPage = async ({ params }: Props) => {
         )}
         <div
           className='prose prose-sm md:prose-base max-w-max'
-          dangerouslySetInnerHTML={{ __html: withMainPhone(news.description) }}
+          // the title above is the only H1 of the page: one written in the text becomes an H2
+          dangerouslySetInnerHTML={{
+            __html: withMainPhone(news.description).replace(/<(\/?)h1(?=[\s/>])/gi, '<$1h2')
+          }}
         />
       </BaseLayout>
       {/* a separate, full-width block: the article column above is narrow */}

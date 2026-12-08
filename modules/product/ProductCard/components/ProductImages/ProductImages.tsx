@@ -8,18 +8,19 @@ import { ProductImagesDesktop, ProductImagesMobile } from './components';
 
 interface Props {
   product: Product;
+  eager?: boolean;
 }
 
-export const ProductImages = ({ product }: Props) => {
+export const ProductImages = ({ product, eager }: Props) => {
   const isDesktop = useIsDesktop();
 
   // one variant only: the server picks it by the User-Agent, the browser by the screen width
   return (
     <div className='relative'>
       {isDesktop ? (
-        <ProductImagesDesktop product={product} />
+        <ProductImagesDesktop eager={eager} product={product} />
       ) : (
-        <ProductImagesMobile product={product} />
+        <ProductImagesMobile eager={eager} product={product} />
       )}
     </div>
   );

@@ -1,5 +1,7 @@
 import React from 'react';
 
+import { COOKIES } from '@/utils/constants';
+
 /**
  * BLD-575: the choice about the cookies. The tag manager (GA4, Yandex Metrika, PM Expert) is not
  * loaded until analytics or ads are allowed, so without it nothing is sent and no cookie is set.
@@ -17,6 +19,11 @@ const listeners = new Set<() => void>();
 /** `undefined`: not read yet; `null`: the visitor has not chosen */
 let current: Consent | null | undefined;
 
+/** for the server (BLD-645): the choice itself stays in the storage of the browser */
+const markChosen = () => {
+  document.cookie = `${COOKIES.CONSENT_CHOSEN}=1;path=/;max-age=31536000;samesite=lax`;
+};
+
 export const getConsent = (): Consent | null => {
   if (current !== undefined) return current;
   current = null;
@@ -24,6 +31,7 @@ export const getConsent = (): Consent | null => {
     const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
     if (typeof saved?.analytics === 'boolean' && typeof saved?.ads === 'boolean') {
       current = { analytics: saved.analytics, ads: saved.ads };
+      markChosen();
     }
   } catch {
     // no storage: asked again on the next visit
@@ -83,6 +91,7 @@ export const setConsent = (next: Consent) => {
   } catch {
     // kept for this page view only
   }
+  markChosen();
   removeCookies(next);
   announce(next);
   // a script that is already running cannot be stopped: a withdrawn consent reloads the page
@@ -100,7 +109,7 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** `undefined` on the server and during hydration: nothing of the banner is drawn then. */
+/** `undefined` on the server and during hydration: the choice is not known there. */
 export const useConsent = () => React.useSyncExternalStore(subscribe, getConsent, () => undefined);
 
 /** "Cookie settings" of the footer. */

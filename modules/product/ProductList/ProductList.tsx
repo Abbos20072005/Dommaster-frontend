@@ -55,8 +55,8 @@ export const ProductList = ({
         <div
           className={cn(
             // 2 columns on a phone, 3 on a tablet, 5 on a laptop and wider. With fewer (wider) columns the
-// 288px high photo is cropped, so 5 is used from `lg`
-'grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-5',
+            // 288px high photo is cropped, so 5 is used from `lg`
+            'grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 md:gap-x-4 lg:grid-cols-5',
             className
           )}
           {...props}
@@ -64,6 +64,8 @@ export const ProductList = ({
           {products.map((product, index) => (
             <React.Fragment key={product.id}>
               <ProductCard
+                // the first row is on the screen at once: its photo is the largest paint (BLD-645)
+                eager={index < 4}
                 hideCart={hideCart}
                 hideControl={hideControl}
                 onDark={onDark}
@@ -82,46 +84,46 @@ export const ProductList = ({
           {/* one layout only: the server picks it by the User-Agent, the browser by the screen
               width (both layouts in the markup doubled the DOM and the HTML, BLD-485) */}
           {!isDesktop && (
-          <div className={cn('relative overflow-y-auto py-4 md:hidden', className)} {...props}>
-            <div className='flex gap-3'>
-              {products.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  // two cards always fit the row (up to 170px each), so the second is never cut off
-                  className='w-[min(170px,calc(50%-6px))] shrink-0'
-                  hideCart={hideCart}
-                  hideControl={hideControl}
-                  onDark={onDark}
-                  product={product}
-                />
-              ))}
-            </div>
-          </div>
-          )}
-          {isDesktop && (
-          <Carousel className='hidden md:block' opts={{ align: 'start' }}>
-            <CarouselContent className={cn('py-4', className)} {...props}>
-              {products.map((product) => (
-                <CarouselItem
-                  key={product.id}
-                  className={cn(
-                    'basis-[230px] sm:basis-1/2 md:basis-1/3 lg:basis-1/6',
-                    itemClassName
-                  )}
-                >
+            <div className={cn('relative overflow-y-auto py-4 md:hidden', className)} {...props}>
+              <div className='flex gap-3'>
+                {products.map((product) => (
                   <ProductCard
-                    className='h-full'
+                    key={product.id}
+                    // two cards always fit the row (up to 170px each), so the second is never cut off
+                    className='w-[min(170px,calc(50%-6px))] shrink-0'
                     hideCart={hideCart}
                     hideControl={hideControl}
                     onDark={onDark}
                     product={product}
                   />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            <CarouselPrevious />
-            <CarouselNext />
-          </Carousel>
+                ))}
+              </div>
+            </div>
+          )}
+          {isDesktop && (
+            <Carousel className='hidden md:block' opts={{ align: 'start' }}>
+              <CarouselContent className={cn('py-4', className)} {...props}>
+                {products.map((product) => (
+                  <CarouselItem
+                    key={product.id}
+                    className={cn(
+                      'basis-[230px] sm:basis-1/2 md:basis-1/3 lg:basis-1/6',
+                      itemClassName
+                    )}
+                  >
+                    <ProductCard
+                      className='h-full'
+                      hideCart={hideCart}
+                      hideControl={hideControl}
+                      onDark={onDark}
+                      product={product}
+                    />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <CarouselPrevious />
+              <CarouselNext />
+            </Carousel>
           )}
         </>
       )}
