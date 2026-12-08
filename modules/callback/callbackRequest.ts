@@ -75,5 +75,10 @@ export const sendCallbackRequest = (
   } catch {
     // the tracker failed: the customer still gets his confirmation
   }
-  trackEvent('generate_lead', { lead_source: 'callback', form_location: location });
+  // `form_name` is what the trigger of GTM and the reports read (BLD-630)
+  trackEvent('generate_lead', {
+    form_name: 'callback',
+    lead_source: 'callback',
+    form_location: location
+  });
 };
