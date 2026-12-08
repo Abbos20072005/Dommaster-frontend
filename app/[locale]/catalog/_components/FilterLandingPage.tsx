@@ -1,25 +1,16 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 import React from 'react';
 
-import { JsonLd } from '@/components/JsonLd';
 import { BaseLayout, MobileHeader } from '@/components/layout';
 import { ProductFilterPaginated } from '@/components/ProductFilterPaginated';
 import {
   getInitialProducts,
   parsePage
 } from '@/components/ProductFilterPaginated/getInitialProducts';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { categoryMetadata } from '@/lib/categoryMeta';
-import { breadcrumbJsonLd } from '@/lib/jsonLd';
 import type { FilterPageDetail } from '@/lib/filterPages';
 import { filterPagePath } from '@/lib/filterPages';
 import { categoryHref } from '@/lib/urls';
@@ -78,37 +69,15 @@ const FilterLandingPage = async ({ page, searchParams }: Props) => {
 
   return (
     <div>
-      <JsonLd
-        data={breadcrumbJsonLd(
-          [
+      <MobileHeader />
+      <BaseLayout className='mt-2 space-y-4 md:mt-4 md:space-y-6'>
+        <Breadcrumbs
+          items={[
             { name: t('Catalog'), path: '/catalog' },
             ...crumbs,
             { name: page.title, path: filterPagePath(page) }
-          ],
-          await getLocale()
-        )}
-      />
-      <MobileHeader />
-      <BaseLayout className='mt-2 space-y-4 md:mt-4 md:space-y-6'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/catalog'>{t('Catalog')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            {crumbs.map((crumb) => (
-              <React.Fragment key={crumb.path}>
-                <BreadcrumbSeparator />
-                <BreadcrumbItem>
-                  <BreadcrumbLink href={crumb.path}>{crumb.name}</BreadcrumbLink>
-                </BreadcrumbItem>
-              </React.Fragment>
-            ))}
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{page.title}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+          ]}
+        />
         <h1 className='text-lg leading-8 font-bold md:text-2xl lg:text-3xl'>{page.title}</h1>
         <ProductFilterPaginated
           filters={[priceFilter]}

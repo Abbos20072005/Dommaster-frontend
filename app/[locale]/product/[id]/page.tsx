@@ -15,7 +15,7 @@ import { withLocale } from '@/lib/localePath';
 import { orNotFound } from '@/lib/orNotFound';
 import { formatPrice } from '@/lib/utils';
 import { cutName, DESCRIPTION_LIMIT, fitTitle, metaOverride, TITLE_LIMIT } from '@/lib/seo';
-import { brandHref, categoryHref, productIdFromParam } from '@/lib/urls';
+import { brandHref, categoryHref, hasBrand, productIdFromParam } from '@/lib/urls';
 import { getBlockProducts } from '@/lib/catalogData';
 import { LinkedProductsSection } from '@/modules/product';
 import { getProductById, getProducts } from '@/utils/api/requests';
@@ -123,7 +123,7 @@ const ProductPage = async ({ params }: Props) => {
   const [category, subCategory, itemCategory] = product.breadcrumbs ?? [];
   const locale = await getLocale();
   // a failed request must not break the product page: the block then loads in the browser
-  const brand = product.brand;
+  const brand = hasBrand(product.brand) ? product.brand : null;
   const brandFilter = brand ? { brand: brand.id, page_size: SAME_CATEGORY_SIZE } : null;
   const [sameCategory, sameBrand] = await Promise.all([
     itemCategory ? getSameCategory(itemCategory.id, toLanguage(locale)).catch(() => null) : null,
@@ -140,7 +140,8 @@ const ProductPage = async ({ params }: Props) => {
           productJsonLd(product, locale),
           breadcrumbJsonLd(
             [
-              { name: 'Buildex', path: '/' },
+              { name: t('Home'), path: '/' },
+              { name: t('Catalog'), path: '/catalog' },
               { name: category?.name, path: category && categoryHref(category) },
               {
                 name: subCategory?.name,

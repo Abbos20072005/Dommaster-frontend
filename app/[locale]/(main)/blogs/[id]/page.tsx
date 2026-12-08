@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { isAxiosError } from 'axios';
 import { format } from 'date-fns';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -7,18 +8,11 @@ import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import { withMainPhone } from '@/lib/phone';
-import { articleJsonLd, breadcrumbJsonLd } from '@/lib/jsonLd';
+import { articleJsonLd } from '@/lib/jsonLd';
 import { fitTitle, htmlToText, shareCards } from '@/lib/seo';
 import { JsonLd } from '@/components/JsonLd';
 
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { RecentlyViewedProducts } from '@/modules/product';
 import { getNewsById, getNewsList } from '@/utils/api/requests';
 
@@ -70,32 +64,15 @@ const NewsPage = async ({ params }: Props) => {
 
   return (
     <div>
-      <JsonLd
-        data={[
-          articleJsonLd({ ...news, image }, locale),
-          breadcrumbJsonLd(
-            [
-              { name: t('Home'), path: '/' },
-              { name: t('News'), path: '/blogs' },
-              { name: news.title }
-            ],
-            locale
-          )
-        ]}
-      />
+      <JsonLd data={[articleJsonLd({ ...news, image }, locale)]} />
       <MobileHeader />
       <BaseLayout className='mt-2 max-w-4xl space-y-6 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/blogs'>{t('News')}</BreadcrumbLink>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs
+          items={[
+            { name: t('News'), path: '/blogs' },
+            { name: news.title, hidden: true }
+          ]}
+        />
         <h1 className='text-lg font-bold md:text-3xl lg:text-4xl'>{news.title}</h1>
         <p className='text-muted-foreground text-sm'>{format(news.created_at, 'dd.MM.yyyy')}</p>
         {image && (

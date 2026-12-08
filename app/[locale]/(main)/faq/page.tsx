@@ -1,21 +1,14 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { FaqTopicNav } from '@/components/FaqTopicNav';
 import { FaqTopics } from '@/components/FaqTopics';
 import { JsonLd } from '@/components/JsonLd';
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { loadFaq, localizeFaqHtml } from '@/lib/faq';
-import { breadcrumbJsonLd, faqJsonLd } from '@/lib/jsonLd';
+import { faqJsonLd } from '@/lib/jsonLd';
 import { shareCards } from '@/lib/seo';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF, SOCIAL_LINKS } from '@/utils/constants';
 
@@ -49,28 +42,9 @@ const FaqPage = async () => {
   return (
     <div>
       {faqData && <JsonLd data={faqData} />}
-      <JsonLd
-        data={breadcrumbJsonLd(
-          [
-            { name: t('Home'), path: '/' },
-            { name: t('FAQ'), path: '/faq' }
-          ],
-          locale
-        )}
-      />
       <MobileHeader />
       <BaseLayout className='mt-2 max-w-4xl space-y-4 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t('FAQ')}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs items={[{ name: t('FAQ') }]} />
         <h1 className='text-lg font-bold md:text-3xl lg:text-4xl'>{t('FAQ')}</h1>
 
         {topics?.length ? (

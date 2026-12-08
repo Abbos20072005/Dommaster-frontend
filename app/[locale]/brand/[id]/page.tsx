@@ -1,25 +1,16 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
 
-import { JsonLd } from '@/components/JsonLd';
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import { breadcrumbJsonLd } from '@/lib/jsonLd';
 import { ProductFilterPaginated } from '@/components/ProductFilterPaginated';
 import {
   getInitialProducts,
   parsePage
 } from '@/components/ProductFilterPaginated/getInitialProducts';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { Link } from '@/i18n/navigation';
 import { orNotFound } from '@/lib/orNotFound';
 import { cached, matchBrandSlug, toLanguage, type Language } from '@/lib/catalogTree';
@@ -164,33 +155,9 @@ const SearchPage = async ({ params, searchParams }: Props) => {
 
   return (
     <div>
-      <JsonLd
-        data={breadcrumbJsonLd(
-          [
-            { name: t('Home'), path: '/' },
-            { name: t('Brands'), path: '/brands' },
-            { name: brand.name }
-          ],
-          await getLocale()
-        )}
-      />
       <MobileHeader />
       <BaseLayout className='mt-2 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/brands'>{t('Brands')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{brand.name}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs items={[{ name: t('Brands'), path: '/brands' }, { name: brand.name }]} />
         <h1 className='mb-4 font-bold sm:text-lg md:text-2xl'>{brand.name}</h1>
         {/* the short text of the brand (BLD-248): limited HTML like the category text, nothing when empty */}
         {hasText(description) && (

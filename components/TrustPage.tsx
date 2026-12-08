@@ -1,19 +1,12 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 import React from 'react';
 
 import type { TrustBlock, TrustPageContent, TrustPageSet } from '@/content/trust/types';
 
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { FaqTopics } from '@/components/FaqTopics';
 import { JsonLd } from '@/components/JsonLd';
 import { TrackedLink } from '@/components/TrackedLink';
@@ -260,17 +253,7 @@ export const TrustPage = async ({
       {faqData && <JsonLd data={faqData} />}
       <MobileHeader />
       <BaseLayout className='mt-2 max-w-4xl space-y-4 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>Buildex</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{content.h1}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs items={[{ name: content.h1 }]} />
         <h1 className='text-lg font-bold md:text-3xl lg:text-4xl'>{content.h1}</h1>
         {content.blocks.map((block, index) =>
           block.type === 'faq' && topics ? (

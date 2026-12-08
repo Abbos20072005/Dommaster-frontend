@@ -2,19 +2,47 @@ import { BASE_URL, CONTACT_PHONE, SOCIAL_LINKS } from '@/utils/constants';
 
 import { cutAtWord, htmlToText } from './seo';
 import { withLocale } from './localePath';
-import { productHref } from './urls';
+import { hasBrand, productHref } from './urls';
 
-/** the legal name and the address of the company (they must be the same everywhere) */
+/** the company (the same values as on /contacts) */
 const COMPANY = {
   name: 'Buildex',
-  // the seller and the operator of the personal data: «ENERGOSNAB» MChJ (Buildex is the brand)
-  legalName: '«ENERGOSNAB» MChJ',
   taxId: '308542198',
   logo: `${BASE_URL}/android-chrome-512x512.png`,
-  street: "Arnasoy ko'chasi, 10A",
-  city: 'Toshkent',
-  district: 'Chilonzor tumani'
+  email: 'buildexuz@gmail.com'
 };
+
+// the seller and the operator of the personal data is «ENERGOSNAB» MChJ (Buildex is the brand)
+const TEXTS = {
+  uz: {
+    legalName: '«ENERGOSNAB» MChJ',
+    street: "Chilonzor tumani, Arnasoy ko'chasi, 10A",
+    city: 'Toshkent'
+  },
+  ru: {
+    legalName: 'ООО «ENERGOSNAB»',
+    street: 'Чиланзарский район, ул. Арнасой, 10А',
+    city: 'Ташкент'
+  }
+};
+
+const companyTexts = (locale: string) => (locale === 'ru' ? TEXTS.ru : TEXTS.uz);
+
+const postalAddress = (street: string | null | undefined, locale: string) => ({
+  '@type': 'PostalAddress',
+  ...(street ? { streetAddress: street } : {}),
+  addressLocality: companyTexts(locale).city,
+  addressCountry: 'UZ'
+});
+
+const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+const everyDay = (opens: string, closes: string) => ({
+  '@type': 'OpeningHoursSpecification',
+  dayOfWeek: WEEKDAYS,
+  opens,
+  closes
+});
 
 const sameAs = Object.values(SOCIAL_LINKS).filter(Boolean);
 
@@ -31,11 +59,21 @@ export const siteJsonLd = (locale: string) => {
       '@type': 'Organization',
       '@id': `${BASE_URL}/#organization`,
       name: COMPANY.name,
-      legalName: COMPANY.legalName,
+      legalName: companyTexts(locale).legalName,
       taxID: COMPANY.taxId,
       url: home,
       logo: COMPANY.logo,
       telephone: phone,
+      email: COMPANY.email,
+      address: postalAddress(companyTexts(locale).street, locale),
+      // the hours of the phone and the chat, not of the shops
+      contactPoint: {
+        '@type': 'ContactPoint',
+        contactType: 'customer service',
+        telephone: phone,
+        email: COMPANY.email,
+        hoursAvailable: everyDay('07:00', '22:00')
+      },
       ...(sameAs.length ? { sameAs } : {})
     },
     {
@@ -46,18 +84,9 @@ export const siteJsonLd = (locale: string) => {
       url: home,
       image: COMPANY.logo,
       telephone: phone,
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: COMPANY.street,
-        addressLocality: COMPANY.city,
-        addressCountry: 'UZ'
-      },
-      openingHoursSpecification: {
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-        opens: '07:00',
-        closes: '22:00'
-      },
+      address: postalAddress(companyTexts(locale).street, locale),
+      // the hours of the shops, as in their schedule on /stores (BLD-427)
+      openingHoursSpecification: everyDay('09:00', '18:00'),
       parentOrganization: { '@id': `${BASE_URL}/#organization` }
     },
     {
@@ -78,8 +107,6 @@ export const siteJsonLd = (locale: string) => {
   ];
 };
 
-const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-
 /** schema.org Store for each shop of the "Stores" page (BLD-316): address, phone, place, hours. */
 export const storesJsonLd = (stores: Store[], locale: string) =>
   stores.map((store) => ({
@@ -90,12 +117,7 @@ export const storesJsonLd = (stores: Store[], locale: string) =>
     url: `${BASE_URL}${withLocale('/stores', locale)}`,
     ...(store.photo ? { image: store.photo } : {}),
     ...(store.phone ? { telephone: phone } : {}),
-    address: {
-      '@type': 'PostalAddress',
-      ...(store.address ? { streetAddress: store.address } : {}),
-      addressLocality: COMPANY.city,
-      addressCountry: 'UZ'
-    },
+    address: postalAddress(store.address, locale),
     geo: { '@type': 'GeoCoordinates', latitude: store.latitude, longitude: store.longitude },
     openingHoursSpecification: (store.schedule ?? [])
       .filter((day) => day.is_open && day.open_time && day.close_time)
@@ -181,6 +203,17 @@ export const articleJsonLd = (
   };
 };
 
+/** the UN/CEFACT codes of the units that are not a piece (the API also sends `pkg` and `set`) */
+const UNIT_CODES: Record<string, string> = {
+  g: 'GRM',
+  kg: 'KGM',
+  l: 'LTR',
+  m: 'MTR',
+  sm: 'CMT',
+  pkg: 'XPK',
+  set: 'SET'
+};
+
 /**
  * Product + Offer: the price in UZS and the availability are those of the page. The rating is
  * added only when there are real reviews.
@@ -189,6 +222,7 @@ export const productJsonLd = (product: Product, locale: string) => {
   const url = `${BASE_URL}${withLocale(productHref(product), locale)}`;
   const price = product.discount_price ?? product.price;
   const images = (product.images ?? []).map((image) => image.image).filter(Boolean);
+  const unitCode = UNIT_CODES[product.unit];
 
   return {
     '@context': 'https://schema.org',
@@ -198,7 +232,7 @@ export const productJsonLd = (product: Product, locale: string) => {
     url,
     ...(images.length ? { image: images } : {}),
     ...(product.description ? { description: htmlToText(product.description, 300) } : {}),
-    ...(product.brand?.name ? { brand: { '@type': 'Brand', name: product.brand.name } } : {}),
+    ...(hasBrand(product.brand) ? { brand: { '@type': 'Brand', name: product.brand.name } } : {}),
     offers: {
       '@type': 'Offer',
       url,
@@ -206,7 +240,18 @@ export const productJsonLd = (product: Product, locale: string) => {
       price,
       availability:
         product.quantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-      itemCondition: 'https://schema.org/NewCondition'
+      itemCondition: 'https://schema.org/NewCondition',
+      // the price is for a kilogram, a metre... and not for a piece
+      ...(unitCode
+        ? {
+            priceSpecification: {
+              '@type': 'UnitPriceSpecification',
+              price,
+              priceCurrency: 'UZS',
+              referenceQuantity: { '@type': 'QuantitativeValue', value: 1, unitCode }
+            }
+          }
+        : {})
     },
     ...(product.rating && product.comments_quantity > 0
       ? {

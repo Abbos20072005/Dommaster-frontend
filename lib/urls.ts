@@ -18,3 +18,7 @@ export const categoryHref = (...levels: WithSlug[]) =>
 
 /** The id at the end of a product address (`{slug}-{id}` or only `{id}`). */
 export const productIdFromParam = (param: string) => /(\d+)$/.exec(param)?.[1];
+
+/** the catalogue files the goods without a brand under a brand named «Без бренда» / «Brendsiz» */
+export const hasBrand = <T extends { name?: string | null }>(brand?: T | null): brand is T =>
+  !!brand?.name && !/^(без бренда|brendsiz)$/i.test(brand.name.trim());

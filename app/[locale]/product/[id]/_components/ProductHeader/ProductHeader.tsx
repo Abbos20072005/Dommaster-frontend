@@ -51,6 +51,10 @@ export const ProductHeader = () => {
           </BreadcrumbItem>
           <BreadcrumbSeparator />
           <BreadcrumbItem>
+            <BreadcrumbLink href='/catalog'>{t('Catalog')}</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
             <BreadcrumbLink href={categoryHref(product.breadcrumbs[0])}>
               {product.breadcrumbs[0].name}
             </BreadcrumbLink>

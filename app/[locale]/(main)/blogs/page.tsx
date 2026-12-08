@@ -1,17 +1,10 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { unstable_cache } from 'next/cache';
 
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { toLanguage } from '@/lib/catalogTree';
 import { shareCards } from '@/lib/seo';
 import { RecentlyViewedProducts } from '@/modules/product';
@@ -50,17 +43,7 @@ const NewsPage = async () => {
     <div>
       <MobileHeader />
       <BaseLayout className='mt-2 space-y-6 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t('News')}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs items={[{ name: t('News') }]} />
         <h1 className='text-lg font-bold md:text-3xl'>{t('News')}</h1>
         <NewsList initial={initial} />
         <RecentlyViewedProducts />

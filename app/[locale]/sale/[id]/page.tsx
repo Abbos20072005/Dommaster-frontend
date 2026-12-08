@@ -1,18 +1,11 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
 import { BaseLayout, MobileHeader } from '@/components/layout';
 import { ProductFilterPaginated } from '@/components/ProductFilterPaginated';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { orNotFound } from '@/lib/orNotFound';
 import { getBrands, getSaleById } from '@/utils/api/requests';
 
@@ -68,17 +61,7 @@ const SalePage = async ({ params, searchParams }: Props) => {
     <div>
       <MobileHeader />
       <BaseLayout className='mt-2 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{sale.name}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs items={[{ name: sale.name }]} />
         <h1 className='mb-4 font-bold sm:text-lg md:text-2xl'>{sale.name}</h1>
         <ProductFilterPaginated brandsOfResults filters={filters} queries={{ sale_id: sale.id }} />
       </BaseLayout>

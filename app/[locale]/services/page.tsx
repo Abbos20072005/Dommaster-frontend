@@ -1,15 +1,8 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { servicesIndexPage } from '@/content/services';
 import { Link } from '@/i18n/navigation';
 
@@ -28,17 +21,7 @@ const ServicesPage = async () => {
 
   return (
     <>
-      <Breadcrumb className='mb-2 md:mb-4'>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{h1}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Breadcrumbs items={[{ name: h1 }]} />
       <h1 className='mb-3 text-lg font-bold md:text-3xl'>{h1}</h1>
       <p className='mb-6 max-w-3xl text-[15px] leading-7'>{intro}</p>
       <ul className='grid gap-3 sm:grid-cols-2 xl:grid-cols-3'>

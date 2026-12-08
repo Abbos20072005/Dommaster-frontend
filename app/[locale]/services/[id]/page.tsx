@@ -1,16 +1,9 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { orNotFound } from '@/lib/orNotFound';
 import { withMainPhone } from '@/lib/phone';
 import { getServiceById } from '@/utils/api/requests';
@@ -48,21 +41,7 @@ const ServicePage = async ({ params }: Props) => {
 
   return (
     <>
-      <Breadcrumb className='mb-2 md:mb-4'>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href='/services'>{t('Services')}</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{service.name}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Breadcrumbs items={[{ name: t('Services'), path: '/services' }, { name: service.name }]} />
       <h1 className='mb-6 text-lg font-bold md:text-3xl lg:text-4xl'>{service.name}</h1>
       <div
         className='prose prose-sm md:prose-base max-w-max'

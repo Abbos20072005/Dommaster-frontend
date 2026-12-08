@@ -5,6 +5,7 @@ import Image from 'next/image';
 import React, { Suspense } from 'react';
 
 import { BannerCarousel } from '@/app/[locale]/(main)/_components/BannerCarousel';
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { BaseLayout, MobileHeader } from '@/components/layout';
 import { Link } from '@/i18n/navigation';
 import { getCategories } from '@/utils/api/requests';
@@ -30,6 +31,7 @@ const CategoryPage = async () => {
     <div>
       <MobileHeader />
       <BaseLayout className='mt-2 space-y-4 md:mt-4 md:space-y-8'>
+        <Breadcrumbs items={[{ name: t('Catalog') }]} />
         <h1 className='text-lg font-bold md:text-2xl lg:text-3xl'>{t('Catalog')}</h1>
         <Suspense>
           <BannerCarousel bare placement='catalog' />

@@ -1,17 +1,10 @@
 import type { Metadata } from 'next';
 
+import { Breadcrumbs } from '@/components/Breadcrumbs';
 import { getLocale, getTranslations } from 'next-intl/server';
 
 import { withCurrentCompany, withMainPhone } from '@/lib/phone';
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import {
-  Breadcrumb,
-  BreadcrumbItem,
-  BreadcrumbLink,
-  BreadcrumbList,
-  BreadcrumbPage,
-  BreadcrumbSeparator
-} from '@/components/ui/breadcrumb';
 import { shareCards } from '@/lib/seo';
 import { getAbout } from '@/utils/api/requests';
 
@@ -34,17 +27,7 @@ const ArticlesPage = async () => {
     <div>
       <MobileHeader />
       <BaseLayout className='mt-2 max-w-4xl space-y-6 md:mt-4'>
-        <Breadcrumb className='mb-2 md:mb-4'>
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink href='/'>{t('Home')}</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{t('About company')}</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <Breadcrumbs items={[{ name: t('About company') }]} />
         <h1 className='sr-only'>{t('About company')}</h1>
         <div
           className='prose prose-sm md:prose-base max-w-max'
