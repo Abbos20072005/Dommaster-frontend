@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import Cookies from 'js-cookie';
 
+import { removeAuthTokens } from '@/utils/api/authTokens';
 import { getMe } from '@/utils/api/requests';
 import { COOKIES } from '@/utils/constants';
 
@@ -16,8 +17,7 @@ export const useAuth = () => {
   const queryClient = useQueryClient();
 
   const reset = () => {
-    Cookies.remove(COOKIES.ACCESS_TOKEN);
-    Cookies.remove(COOKIES.REFRESH_TOKEN);
+    removeAuthTokens();
     queryClient.clear();
   };
 

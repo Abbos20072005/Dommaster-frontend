@@ -5,10 +5,16 @@ import React from 'react';
 
 import { trackEvent } from '@/lib/analytics';
 import { getConsent } from '@/lib/consent';
+import { setUserId } from '@/lib/userId';
+import { useAuth } from '@/modules/auth/hooks/useAuth';
 
-/** The clicks on the phone and Telegram links and the language of the visitor, for the dataLayer. */
+/**
+ * The clicks on the phone and Telegram links, the language of the visitor and, for a signed in
+ * customer, the `user_id` of the profile.
+ */
 export const Analytics = () => {
   const locale = useLocale();
+  const { user } = useAuth();
 
   React.useEffect(() => {
     // one handler for every phone / Telegram link of the site
@@ -33,6 +39,11 @@ export const Analytics = () => {
     document.addEventListener('click', onClick);
     return () => document.removeEventListener('click', onClick);
   }, []);
+
+  React.useEffect(() => {
+    // a session started before the id was kept, or on another page
+    if (user?.id) setUserId(user.id);
+  }, [user?.id]);
 
   React.useEffect(() => {
     // the language is a user parameter of every event after this one

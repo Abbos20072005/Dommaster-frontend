@@ -4,14 +4,13 @@ import type { QueryKey } from '@tanstack/react-query';
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import Cookies from 'js-cookie';
 import { useTranslations } from 'next-intl';
 import { NuqsAdapter } from 'nuqs/adapters/next/app';
 import React, { useState } from 'react';
 import { toast } from 'sonner';
 
+import { removeAuthTokens } from '@/utils/api/authTokens';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import { COOKIES } from '@/utils/constants';
 
 import { CartProvider } from './CartSync';
 import { FavoritesProvider } from './FavoritesSync';
@@ -39,8 +38,7 @@ export const Providers = ({ children }: React.PropsWithChildren) => {
         queryCache: new QueryCache({
           onError: (error) => {
             if (error instanceof AxiosError && error.status === 401) {
-              Cookies.remove(COOKIES.ACCESS_TOKEN);
-              Cookies.remove(COOKIES.REFRESH_TOKEN);
+              removeAuthTokens();
             }
           }
         }),

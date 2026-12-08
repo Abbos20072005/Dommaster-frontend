@@ -7,6 +7,8 @@ import { toast } from 'sonner';
 
 import { useTimer } from '@/hooks';
 import { useRouter } from '@/i18n/navigation';
+import { trackEvent } from '@/lib/analytics';
+import { setUserId } from '@/lib/userId';
 import { setAuthTokens } from '@/utils/api/authTokens';
 import { postResendCode, postTelegramOtp, postVerify } from '@/utils/api/requests';
 
@@ -47,7 +49,13 @@ export const useVerifyForm = ({ otpKey, setOtpKey, onSuccess }: Props) => {
   const postVerifyMutation = useMutation({
     mutationFn: postVerify,
     onSuccess: ({ data }) => {
-      setAuthTokens(data.result.access_token, data.result.refresh_token);
+      const { access_token, refresh_token, user_id, is_new_user } = data.result;
+      setAuthTokens(access_token, refresh_token);
+      // who it is first, then whether the account was made just now (BLD-627)
+      if (user_id) setUserId(user_id);
+      if (is_new_user !== undefined) {
+        trackEvent(is_new_user ? 'sign_up' : 'login', { method: 'phone' });
+      }
       onSuccess?.(data);
       queryClient.invalidateQueries();
       router.refresh();

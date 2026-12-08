@@ -29,6 +29,10 @@ interface VerifyRequest {
 type VerifyResponse = ApiResponse<{
   access_token: string;
   refresh_token: string;
+  /** the internal id of the customer */
+  user_id?: string;
+  /** the number was confirmed for the first time with this code */
+  is_new_user?: boolean;
 }>;
 
 interface ResendRequest {

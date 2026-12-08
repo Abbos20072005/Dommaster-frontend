@@ -2,6 +2,8 @@ import React from 'react';
 
 import { COOKIES } from '@/utils/constants';
 
+import { pushSavedUserId } from './userId';
+
 /**
  * BLD-575: the choice about the cookies. The tag manager is on every page (BLD-625, see
  * `components/GoogleTagManager`), so what runs and what sets a cookie is decided by the consent
@@ -119,9 +121,10 @@ export const onOpenCookieSettings = (listener: () => void) => {
   return () => window.removeEventListener(OPEN_EVENT, listener);
 };
 
-// before anything of the tag manager: all denied, then the saved choice
+// before anything of the tag manager: all denied, then who the customer is, then the saved choice
 if (typeof window !== 'undefined') {
   gtag('consent', 'default', signals({ analytics: false, ads: false }));
+  pushSavedUserId();
   const saved = getConsent();
   if (saved) announce(saved);
 }
