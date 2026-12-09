@@ -5,6 +5,8 @@
  * The slugs are written in the language of the request (`krepezh` in ru, `mahkamlagichlar` in uz).
  */
 
+import { hasSlug } from './urls';
+
 export type Slugged = { id: number; slug: string; name: string; updatedAt?: string };
 export type TreeSub = Slugged & { items: Slugged[] };
 export type TreeCategory = Slugged & { subs: TreeSub[] };
@@ -51,8 +53,14 @@ const named = (item: {
   name?: string | null;
   updated_at?: string | null;
 }): Slugged | null =>
-  item.slug
-    ? { id: item.id, slug: item.slug, name: item.name ?? '', updatedAt: item.updated_at ?? undefined }
+  // a level without a slug is left out of the tree: its address would be `…/null` (BLD-666)
+  hasSlug(item.slug)
+    ? {
+        id: item.id,
+        slug: item.slug,
+        name: item.name ?? '',
+        updatedAt: item.updated_at ?? undefined
+      }
     : null;
 
 export const getCatalogTree = (language: Language): Promise<TreeCategory[]> =>
@@ -207,9 +215,13 @@ export const matchBrandSlug = async (
   language: Language
 ): Promise<{ id: number; slug: string; updatedAt?: string } | null> => {
   for (const candidate of [language, ...LANGUAGES.filter((item) => item !== language)]) {
-    const found = (await getBrandList(candidate).catch(() => [])).find((brand) => brand.slug === slug);
+    const found = (await getBrandList(candidate).catch(() => [])).find(
+      (brand) => brand.slug === slug
+    );
     if (!found) continue;
-    const own = (await getBrandList(language).catch(() => [])).find((brand) => brand.id === found.id);
+    const own = (await getBrandList(language).catch(() => [])).find(
+      (brand) => brand.id === found.id
+    );
     return { id: found.id, slug: own?.slug ?? found.slug, updatedAt: found.updatedAt };
   }
   return null;
@@ -243,7 +255,10 @@ export const productUpdatedAt = (id: number, language: Language) =>
   cached(
     `product:${language}:${id}`,
     async () => {
-      const data = await fetchApi<{ result?: { updated_at?: string } }>(`products/${id}/`, language);
+      const data = await fetchApi<{ result?: { updated_at?: string } }>(
+        `products/${id}/`,
+        language
+      );
       return data?.result?.updated_at ?? null;
     },
     DATES_TTL

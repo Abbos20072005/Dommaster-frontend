@@ -5,6 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { toLanguage } from '@/lib/catalogTree';
 import type { FilterPageLevel } from '@/lib/filterPages';
 import { filterPagePath, getFilterPagesOf } from '@/lib/filterPages';
+import { hasSlug } from '@/lib/urls';
 
 /** the pages shown on a category page: the most searched first (the API sorts them so) */
 const MAX_LINKS = 12;
@@ -20,7 +21,10 @@ interface Props {
  * and a crawler reach them from the category (they are also in the sitemap). Nothing when it has none.
  */
 export const FilterPageLinks = async ({ level, id }: Props) => {
-  const pages = (await getFilterPagesOf(level, id, toLanguage(await getLocale()))).slice(0, MAX_LINKS);
+  // a page without a slug (or whose levels have none) has no address: no link instead of `…/null`
+  const pages = (await getFilterPagesOf(level, id, toLanguage(await getLocale())))
+    .filter((page) => hasSlug(page.slug) && page.breadcrumbs.every((crumb) => hasSlug(crumb.slug)))
+    .slice(0, MAX_LINKS);
   if (!pages.length) return null;
   const t = await getTranslations();
 

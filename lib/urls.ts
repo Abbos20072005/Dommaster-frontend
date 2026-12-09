@@ -6,13 +6,23 @@
 
 type WithSlug = { id: number; slug?: string | null };
 
-export const productHref = (product: WithSlug) => `/product/${product.slug || product.id}`;
+/**
+ * A slug that can stand in an address: not empty, and not the text `null` / `undefined` that a
+ * backend (or a template) writes for a missing one. An address with such a word in it is a 404
+ * (BLD-666: the bots asked for `/uz/catalog/{category}/null`).
+ */
+export const hasSlug = (slug?: string | null): slug is string =>
+  !!slug && !/^(null|undefined|nan|none)$/i.test(slug.trim());
 
-export const brandHref = (brand: WithSlug) => `/brand/${brand.slug || brand.id}`;
+export const productHref = (product: WithSlug) =>
+  `/product/${hasSlug(product.slug) ? product.slug : product.id}`;
+
+export const brandHref = (brand: WithSlug) =>
+  `/brand/${hasSlug(brand.slug) ? brand.slug : brand.id}`;
 
 /** The address of a category of any level: `categoryHref(category, sub, item)`. */
 export const categoryHref = (...levels: WithSlug[]) =>
-  levels.every((level) => level.slug)
+  levels.every((level) => hasSlug(level.slug))
     ? `/catalog/${levels.map((level) => level.slug).join('/')}`
     : `/category/${levels.map((level) => level.id).join('/')}`;
 
