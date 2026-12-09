@@ -34,7 +34,8 @@ export const AddsBrandsSection = () => {
           title={item.data.name ? <h2 className='text-lg font-bold md:text-2xl'>{item.data.name}</h2> : <div />}
         />
       ) : item.type === 'banners' ? (
-        <div className='overflow-hidden'>
+        // air above and below: the banner must not touch the cards before it or the title after it
+        <div className='overflow-hidden py-4 md:py-6'>
           <BannerSlider banners={item.data} />
         </div>
       ) : null}
