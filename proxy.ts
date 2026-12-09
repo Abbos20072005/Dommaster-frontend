@@ -5,6 +5,7 @@ import { NextRequest as Request, NextResponse } from 'next/server';
 
 import {
   nearestBrandPath,
+  goneProductPath,
   nearestCatalogPath,
   productSlugById,
   toLanguage
@@ -29,7 +30,8 @@ const moveTo = (request: NextRequest, pathname: string, search = request.nextUrl
  * /brand/14?brand=14 -> /brand/{slug}. The language of the address (`/uz/...`) is kept; without
  * one the cookie decides. A category or a brand that is gone leads to the nearest parent
  * (`/category/12/243` -> `/catalog/santehnika`, `/brand/9999` -> `/brands`). A product that is
- * gone, or an answer that failed, is left to the page (404).
+ * gone leads to the item category the backend names for it (BLD-645); a product without one, or
+ * an answer that failed, is left to the page (404).
  */
 const redirectOldAddress = async (request: NextRequest) => {
   const { pathname, searchParams } = request.nextUrl;
@@ -46,7 +48,10 @@ const redirectOldAddress = async (request: NextRequest) => {
 
   if (product) {
     const slug = await productSlugById(Number(product[1]), language);
-    if (slug) target = `/product/${slug}`;
+    // a product that is gone leads to its category at once: not a 301 to a page that is a 404
+    target = slug
+      ? `/product/${slug}`
+      : await goneProductPath(Number(product[1]), language);
   } else if (category) {
     const ids = category.slice(1).filter(Boolean).map(Number);
     target = await nearestCatalogPath(ids, language);

@@ -9,7 +9,7 @@ import React, { cache } from 'react';
 import { JsonLd } from '@/components/JsonLd';
 import { isPhoneUserAgent } from '@/lib/device';
 import { BaseLayout, MobileHeader } from '@/components/layout';
-import { toLanguage } from '@/lib/catalogTree';
+import { goneProductPath, toLanguage } from '@/lib/catalogTree';
 import { breadcrumbJsonLd, productJsonLd } from '@/lib/jsonLd';
 import { withLocale } from '@/lib/localePath';
 import { orNotFound } from '@/lib/orNotFound';
@@ -43,7 +43,14 @@ interface Props {
 const getProduct = cache(async (param: string) => {
   const id = productIdFromParam(param);
   if (!id) notFound();
-  const product = (await orNotFound(getProductById({ id }))).data.result;
+  const product = (
+    await orNotFound(getProductById({ id }), async () => {
+      // a product that is gone leads to its category, not to a 404 (BLD-645)
+      const locale = await getLocale();
+      const category = await goneProductPath(Number(id), toLanguage(locale));
+      if (category) permanentRedirect(withLocale(category, locale));
+    })
+  ).data.result;
   if (!product?.id) notFound();
   if (product.slug && product.slug !== param) {
     permanentRedirect(withLocale(`/product/${product.slug}`, await getLocale()));

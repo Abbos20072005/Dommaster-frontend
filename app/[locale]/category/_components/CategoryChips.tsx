@@ -18,13 +18,15 @@ export const CategoryChips = ({ items, hrefOf }: Props) => {
   if (!items.length) return null;
 
   return (
-    <nav className='flex flex-wrap gap-2'>
+    // a phone: one row that is swiped, so the height does not change when the font loads (BLD-645,
+    // CLS: 19 chips were 316px of wrapped rows); a wider screen wraps the chips as before
+    <nav className='flex gap-2 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden'>
       {items.map((item) => (
         <Link
           href={hrefOf(item)}
           key={item.id}
           prefetch={false}
-          className='bg-muted hover:bg-muted/60 rounded-full px-3 py-1.5 text-xs font-medium transition-colors md:text-sm'
+          className='bg-muted hover:bg-muted/60 shrink-0 rounded-full px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors md:text-sm'
         >
           {item.name}
         </Link>

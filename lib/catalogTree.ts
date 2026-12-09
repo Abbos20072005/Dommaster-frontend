@@ -224,6 +224,20 @@ export const productSlugById = async (id: number, language: Language) => {
   return data?.result?.slug ?? null;
 };
 
+/**
+ * Where a product that is gone leads (BLD-645): the item category the backend names in
+ * `seo/resolve` (`status: "gone"`), found in the tree. `null`: the product has no such place, or
+ * the answer did not come: the address stays a 404.
+ */
+export const goneProductPath = async (id: number, language: Language): Promise<string | null> => {
+  const data = await fetchApi<{
+    result?: { status?: string; redirect?: { type?: string; id?: number } | null };
+  }>(`seo/resolve/?type=product&slug=${id}`, language);
+  const { status, redirect } = data?.result ?? {};
+  if (status !== 'gone' || redirect?.type !== 'item_category' || !redirect.id) return null;
+  return catalogPathByLeaf('productitemcategory', redirect.id, language);
+};
+
 /** the last change of a product (API `updated_at`), for the `Last-Modified` header of its page */
 export const productUpdatedAt = (id: number, language: Language) =>
   cached(

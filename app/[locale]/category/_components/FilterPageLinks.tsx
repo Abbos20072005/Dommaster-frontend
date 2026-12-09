@@ -25,13 +25,18 @@ export const FilterPageLinks = async ({ level, id }: Props) => {
   const t = await getTranslations();
 
   return (
-    <nav aria-label={t('Popular selections')} className='flex flex-wrap gap-2'>
+    // a phone: one row that is swiped, so the height does not change when the font loads (BLD-645,
+    // CLS); a wider screen wraps the links as before
+    <nav
+      aria-label={t('Popular selections')}
+      className='flex gap-2 overflow-x-auto [scrollbar-width:none] md:flex-wrap md:overflow-visible [&::-webkit-scrollbar]:hidden'
+    >
       {pages.map((page) => (
         <Link
           href={filterPagePath(page)}
           key={page.slug}
           prefetch={false}
-          className='border-border hover:bg-muted rounded-full border bg-white px-3 py-1.5 text-xs md:text-sm'
+          className='border-border hover:bg-muted shrink-0 rounded-full border bg-white px-3 py-1.5 text-xs whitespace-nowrap md:text-sm'
         >
           {page.title}
         </Link>
