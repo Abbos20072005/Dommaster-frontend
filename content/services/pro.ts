@@ -1,4 +1,5 @@
 import type { TrustPageSet } from '@/content/trust/types';
+import { PRO_PUBLIC } from '@/lib/features';
 
 import {
   CONTACT_PHONE,
@@ -11,7 +12,8 @@ import {
  * (projects, expenses by project, delivery, stores) and how the PRO status is given. The terms
  * that are not confirmed yet (payment by invoice, a personal manager, an order by an estimate)
  * are NOT written here: they are added when the owner of the texts approves them (D25, OPS-13).
- * Until then the page is `noindex`, out of the sitemap and not linked from the footer.
+ * Until then the page is `noindex`, out of the sitemap and not linked from the footer; the switch
+ * is `PRO_PUBLIC` in `lib/features` (BLD-696).
  *
  * The buttons send `pro_landing_cta` (which button) so that the applications from this page are
  * seen in GA4 (the phone and Telegram clicks are counted by `Analytics` as well).
@@ -38,7 +40,7 @@ export const proPage: TrustPageSet = {
     description:
       "Buildex'da har bir obyekt uchun alohida loyiha oching, xaridlarni unga bog'lang va har bir obyektga qancha ketganini ko'ring.",
     h1: 'Ustalar va prorablar uchun',
-    noindex: true,
+    noindex: !PRO_PUBLIC,
     blocks: [
       {
         type: 'p',
@@ -84,7 +86,7 @@ export const proPage: TrustPageSet = {
     description:
       'В Buildex для каждого объекта заводится отдельный проект: привязывайте к нему покупки и смотрите, сколько ушло на каждый объект.',
     h1: 'Для мастеров и прорабов',
-    noindex: true,
+    noindex: !PRO_PUBLIC,
     blocks: [
       {
         type: 'p',

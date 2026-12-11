@@ -825,5 +825,6 @@
   "Pickup time is over text": "Contact the store staff.",
   "Opens next": "Opens: {date}, {time}",
   "Floor lifting": "Lifting to the floor",
-  "For legal entities": "For legal entities"
+  "For legal entities": "For legal entities",
+  "For masters": "For masters and foremen"
 }

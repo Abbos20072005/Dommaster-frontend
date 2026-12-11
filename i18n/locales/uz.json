@@ -851,5 +851,6 @@
   "Pickup time is over text": "Do'kon xodimlari bilan bog'laning.",
   "Opens next": "Ochiladi: {date}, {time}",
   "Floor lifting": "Qavatga ko'tarish",
-  "For legal entities": "Yuridik shaxslar uchun"
+  "For legal entities": "Yuridik shaxslar uchun",
+  "For masters": "Ustalar va prorablar uchun"
 }

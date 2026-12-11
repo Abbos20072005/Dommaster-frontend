@@ -6,7 +6,7 @@ import { useLocaleChange } from '@/components/layout/AppHeader/components/Header
 import { Link, usePathname } from '@/i18n/navigation';
 import { LOCALE_LABELS, routing, type Locale } from '@/i18n/routing';
 import { openCookieSettings } from '@/lib/consent';
-import { LIFTING_ENABLED } from '@/lib/features';
+import { LIFTING_ENABLED, PRO_PUBLIC } from '@/lib/features';
 
 const linkClass =
   'hover:text-secondary inline-block py-1 text-sm leading-[200%] whitespace-nowrap transition-colors md:py-0';
@@ -29,6 +29,7 @@ const COLUMNS = [
     links: [
       { href: '/faq', label: 'FAQ' },
       { href: '/legal-entities', label: 'For legal entities' },
+      ...(PRO_PUBLIC ? [{ href: '/pro', label: 'For masters' }] : []),
       { href: '/oferta', label: 'Public offer' },
       { href: '/privacy', label: 'Privacy policy' }
     ]

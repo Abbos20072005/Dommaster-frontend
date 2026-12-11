@@ -1,12 +1,12 @@
 import type { MetadataRoute } from 'next';
 
-import { LIFTING_ENABLED } from '@/lib/features';
+import { LIFTING_ENABLED, PRO_PUBLIC } from '@/lib/features';
 import { languagePair } from '@/lib/sitemap';
 
 /**
  * The fixed pages, each in Russian and Uzbek (`/uz/...`) with hreflang. `/requisites` (404) is not
  * listed: only the addresses that open are in the sitemap. `/pro` is not listed until it is opened
- * for the search engines (the launch day).
+ * for the search engines (the launch day, `PRO_PUBLIC` in `lib/features`).
  *
  * `lastmod` is the day the page (its code or its text in `content/trust`) was last changed in git,
  * not the day of the build: a date that moves with every deploy tells the search engine nothing.
@@ -25,6 +25,8 @@ const PAGES: [path: string, lastModified: string][] = [
   ['/pickup', '2026-10-27'],
   ...(LIFTING_ENABLED ? ([['/lifting', '2026-10-27']] as [string, string][]) : []),
   ['/legal-entities', '2026-10-27'],
+  // opened with the launch (BLD-696); put the day of the launch deploy as `lastmod` when it is set
+  ...(PRO_PUBLIC ? ([['/pro', '2026-12-25']] as [string, string][]) : []),
   ['/oferta', '2026-12-02'],
   ['/privacy', '2026-12-02'],
   ['/privacy/partners', '2026-10-20'],
