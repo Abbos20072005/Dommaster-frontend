@@ -20,13 +20,16 @@ export const productHref = (product: WithSlug) =>
 export const brandHref = (brand: WithSlug) =>
   `/brand/${hasSlug(brand.slug) ? brand.slug : brand.id}`;
 
+/** /blogs/{slug} ({title}-{id}, BLD-693); an article without a slug keeps the numeric address. */
+export const newsHref = (news: WithSlug) => `/blogs/${hasSlug(news.slug) ? news.slug : news.id}`;
+
 /** The address of a category of any level: `categoryHref(category, sub, item)`. */
 export const categoryHref = (...levels: WithSlug[]) =>
   levels.every((level) => hasSlug(level.slug))
     ? `/catalog/${levels.map((level) => level.slug).join('/')}`
     : `/category/${levels.map((level) => level.id).join('/')}`;
 
-/** The id at the end of a product address (`{slug}-{id}` or only `{id}`). */
+/** The id at the end of a product or blog address (`{slug}-{id}` or only `{id}`). */
 export const productIdFromParam = (param: string) => /(\d+)$/.exec(param)?.[1];
 
 /** the catalogue files the goods without a brand under a brand named «Без бренда» / «Brendsiz» */

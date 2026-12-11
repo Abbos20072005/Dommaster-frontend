@@ -5,11 +5,14 @@ import { isAxiosError } from 'axios';
 import { format } from 'date-fns';
 import { getLocale, getTranslations } from 'next-intl/server';
 import Image from 'next/image';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { cache } from 'react';
 
+import { withLocale } from '@/lib/localePath';
 import { withMainPhone } from '@/lib/phone';
 import { articleJsonLd } from '@/lib/jsonLd';
 import { fitTitle, htmlToText, shareCards } from '@/lib/seo';
+import { hasSlug, newsHref, productIdFromParam } from '@/lib/urls';
 import { JsonLd } from '@/components/JsonLd';
 
 import { BaseLayout, MobileHeader } from '@/components/layout';
@@ -17,22 +20,37 @@ import { RecentlyViewedProducts } from '@/modules/product';
 import { getNewsById, getNewsList } from '@/utils/api/requests';
 
 interface Props {
-  params: Promise<{ id: string }>;
+  params: Promise<{ slug: string }>;
 }
 
-/** A removed (or unknown) news item is a 404 page, not a 500 server error. */
-const getNews = async (id: string) => {
+/**
+ * The article of `/blogs/{title}-{id}` (BLD-693): the id is the number at the end of the address.
+ * The old numeric address (`/blogs/11`) and an old text slug lead to the current one with one 301;
+ * the slug is the one of the page's language. A removed (or unknown) article is a 404 page, not a
+ * 500 server error.
+ */
+const getNews = cache(async (param: string) => {
+  const slug = decodeURIComponent(param);
+  const id = productIdFromParam(slug);
+  if (!id) notFound();
+
+  let news: News;
   try {
-    return (await getNewsById({ id })).data.result;
+    news = (await getNewsById({ id })).data.result;
   } catch (error) {
     if (isAxiosError(error) && error.response && error.response.status < 500) notFound();
     throw error;
   }
-};
+
+  // the API gives no slug yet: the numeric address stays the address
+  if (hasSlug(news.slug) && news.slug !== slug) {
+    permanentRedirect(withLocale(newsHref(news), await getLocale()));
+  }
+  return news;
+});
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { id } = await params;
-  const news = await getNews(id);
+  const news = await getNews((await params).slug);
   const title = fitTitle([`${news.title} | Buildex`, news.title]);
   const description = htmlToText(news.description) || undefined;
 
@@ -50,8 +68,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const NewsPage = async ({ params }: Props) => {
   const t = await getTranslations();
-  const { id } = await params;
-  const news = await getNews(id);
+  const news = await getNews((await params).slug);
 
   // the detail endpoint has no `image` yet — take the banner from the list item
   let image: string | null = news.image || null;

@@ -49,10 +49,15 @@ type ChatMessagesResponse = ApiResponse<ChatMessage[]>;
 type ChatMessageResponse = ApiResponse<ChatMessage>;
 
 interface News {
+  /** who wrote it; 
+ull (or absent) when the admin panel has no author (BLD-693) */
+  author?: { name: string; position: string } | null;
   created_at: string;
   description: string;
   id: number;
   image: string;
+  /** the text address of the language, <title>-<id>; absent until the backend gives it (BLD-693) */
+  slug?: string;
   title: string;
   updated_at?: string;
 }

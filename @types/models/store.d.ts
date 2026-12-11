@@ -13,6 +13,8 @@ interface Store {
   address: string;
   /** the landmark ("near the bank") */
   landmark: string;
+  /** the email of the shop, if the admin panel has one (BLD-693) */
+  email?: string | null;
   phone: string | null;
   photo: string | null;
   latitude: number;

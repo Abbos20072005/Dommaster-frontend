@@ -10,6 +10,7 @@ import {
   CarouselPrevious
 } from '@/components/ui/carousel';
 import { Link } from '@/i18n/navigation';
+import { newsHref } from '@/lib/urls';
 import { getNewsList } from '@/utils/api/requests';
 
 export const NewsTab = async () => {
@@ -24,7 +25,7 @@ export const NewsTab = async () => {
       <CarouselContent>
         {news.map((item) => (
           <CarouselItem key={item.id} className='basis-[280px] md:basis-1/3 lg:basis-1/4'>
-            <Link href={`/blogs/${item.id}`}>
+            <Link href={newsHref(item)}>
               <Card
                 className='hover:bg-muted flex h-full flex-col transition-colors'
                 variant='outline'

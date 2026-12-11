@@ -12,5 +12,6 @@ export { MobileCategories } from './MobileCategories';
 export { MobileCategoriesLoading } from './MobileCategoriesLoading';
 export { MostSoldProducts } from './MostSoldProducts';
 export { MostSoldProductsSection, MostSoldProductsSkeleton } from './MostSoldProductsSection';
+export { SiteJsonLd } from './SiteJsonLd';
 export { UsefulContentSection } from './UsefulContentSection/UsefulContentSection';
 export { UsefulContentSectionLoading } from './UsefulContentSectionLoading';

@@ -1,9 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
-import { JsonLd } from '@/components/JsonLd';
 import { MobileHeader } from '@/components/layout';
-import { siteJsonLd } from '@/lib/jsonLd';
 
 import {
   AddsBrandsSection,
@@ -18,6 +16,7 @@ import {
   MobileCategoriesLoading,
   MostSoldProducts,
   MostSoldProductsSkeleton,
+  SiteJsonLd,
   UsefulContentSection,
   UsefulContentSectionLoading
 } from './_components';
@@ -28,7 +27,9 @@ const Home = () => {
 
   return (
     <>
-      <JsonLd data={siteJsonLd(locale)} />
+      <Suspense>
+        <SiteJsonLd />
+      </Suspense>
       {/* the only H1 of the home page: the page has no visible title of its own */}
       <h1 className='sr-only'>{t('Home h1')}</h1>
       <MobileHeader />

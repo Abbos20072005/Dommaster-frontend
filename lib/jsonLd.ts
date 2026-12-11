@@ -2,7 +2,7 @@ import { BASE_URL, CONTACT_PHONE, SOCIAL_LINKS } from '@/utils/constants';
 
 import { cutAtWord, htmlToText } from './seo';
 import { withLocale } from './localePath';
-import { hasBrand, productHref } from './urls';
+import { hasBrand, newsHref, productHref } from './urls';
 
 /** the company (the same values as on /contacts) */
 const COMPANY = {
@@ -12,18 +12,11 @@ const COMPANY = {
   email: 'buildexuz@gmail.com'
 };
 
-// the seller and the operator of the personal data is «ENERGOSNAB» MChJ (Buildex is the brand)
+// the seller and the operator of the personal data is «ENERGOSNAB» MChJ (Buildex is the brand).
+// The street of the shop is not here: it comes from `base/stores/` (BLD-693), the one source of it.
 const TEXTS = {
-  uz: {
-    legalName: '«ENERGOSNAB» MChJ',
-    street: "Chilonzor tumani, Arnasoy ko'chasi, 10A",
-    city: 'Toshkent'
-  },
-  ru: {
-    legalName: 'ООО «ENERGOSNAB»',
-    street: 'Чиланзарский район, ул. Арнасой, 10А',
-    city: 'Ташкент'
-  }
+  uz: { legalName: '«ENERGOSNAB» MChJ', city: 'Toshkent' },
+  ru: { legalName: 'ООО «ENERGOSNAB»', city: 'Ташкент' }
 };
 
 const companyTexts = (locale: string) => (locale === 'ru' ? TEXTS.ru : TEXTS.uz);
@@ -44,12 +37,31 @@ const everyDay = (opens: string, closes: string) => ({
   closes
 });
 
+/** the open days of a shop with their hours, as the schedule of the shop says */
+const storeHours = (store: Store) =>
+  (store.schedule ?? [])
+    .filter((day) => day.is_open && day.open_time && day.close_time)
+    .map((day) => ({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: WEEKDAYS[day.day],
+      opens: day.open_time,
+      closes: day.close_time
+    }));
+
+/** the first shop with an address: the one the home page names as the address of the company */
+const mainStore = (stores: Store[]) => stores.find((store) => store.address?.trim());
+
 const sameAs = Object.values(SOCIAL_LINKS).filter(Boolean);
 
 const phone = CONTACT_PHONE.replace(/\s/g, '');
 
-/** Organization + the store + the site search (the home page). */
-export const siteJsonLd = (locale: string) => {
+/**
+ * Organization + the store + the site search (the home page). The address, the coordinates and the
+ * hours of the store are those of the first shop of `base/stores/` (the same as on `/stores`,
+ * BLD-693); without shops the markup has only the city.
+ */
+export const siteJsonLd = (locale: string, stores: Store[] = []) => {
+  const main = mainStore(stores);
   // the address of the page's language (`/ru`, `/uz`); the `@id`s are only names and stay the same
   const home = `${BASE_URL}${withLocale('/', locale)}`;
 
@@ -65,7 +77,7 @@ export const siteJsonLd = (locale: string) => {
       logo: COMPANY.logo,
       telephone: phone,
       email: COMPANY.email,
-      address: postalAddress(companyTexts(locale).street, locale),
+      address: postalAddress(main?.address, locale),
       // the hours of the phone and the chat, not of the shops
       contactPoint: {
         '@type': 'ContactPoint',
@@ -84,9 +96,12 @@ export const siteJsonLd = (locale: string) => {
       url: home,
       image: COMPANY.logo,
       telephone: phone,
-      address: postalAddress(companyTexts(locale).street, locale),
-      // the hours of the shops, as in their schedule on /stores (BLD-427)
-      openingHoursSpecification: everyDay('09:00', '18:00'),
+      address: postalAddress(main?.address, locale),
+      ...(main
+        ? { geo: { '@type': 'GeoCoordinates', latitude: main.latitude, longitude: main.longitude } }
+        : {}),
+      // the hours of the shop, as in its schedule on /stores (BLD-427)
+      ...(main && storeHours(main).length ? { openingHoursSpecification: storeHours(main) } : {}),
       parentOrganization: { '@id': `${BASE_URL}/#organization` }
     },
     {
@@ -116,17 +131,12 @@ export const storesJsonLd = (stores: Store[], locale: string) =>
     name: `${COMPANY.name} — ${store.name}`,
     url: `${BASE_URL}${withLocale('/stores', locale)}`,
     ...(store.photo ? { image: store.photo } : {}),
-    ...(store.phone ? { telephone: phone } : {}),
+    // the phone and the email of this shop, not the ones of the company (BLD-693)
+    ...(store.phone ? { telephone: store.phone.replace(/\s/g, '') } : {}),
+    ...(store.email?.trim() ? { email: store.email.trim() } : {}),
     address: postalAddress(store.address, locale),
     geo: { '@type': 'GeoCoordinates', latitude: store.latitude, longitude: store.longitude },
-    openingHoursSpecification: (store.schedule ?? [])
-      .filter((day) => day.is_open && day.open_time && day.close_time)
-      .map((day) => ({
-        '@type': 'OpeningHoursSpecification',
-        dayOfWeek: WEEKDAYS[day.day],
-        opens: day.open_time,
-        closes: day.close_time
-      })),
+    openingHoursSpecification: storeHours(store),
     parentOrganization: { '@id': `${BASE_URL}/#organization` }
   }));
 
@@ -194,10 +204,15 @@ export const faqJsonLd = (topics: FaqTopic[], answerHtml: (html: string) => stri
   };
 };
 
-/** Article of a blog page. The company is the author: the articles are not signed. */
+/**
+ * Article of a blog page. The author is the person the admin panel names (BLD-693); an article
+ * without one is by the company, not by an invented name.
+ */
 export const articleJsonLd = (
   news: {
     id: number;
+    slug?: string;
+    author?: { name: string; position: string } | null;
     title: string;
     description: string;
     created_at: string;
@@ -206,7 +221,7 @@ export const articleJsonLd = (
   },
   locale: string
 ) => {
-  const url = `${BASE_URL}${withLocale(`/blogs/${news.id}`, locale)}`;
+  const url = `${BASE_URL}${withLocale(newsHref(news), locale)}`;
   const company = { '@type': 'Organization', name: COMPANY.name, url: BASE_URL };
   // the API gives the time of Tashkent without a zone
   const date = (value: string) => `${value.slice(0, 19)}+05:00`;
@@ -222,7 +237,13 @@ export const articleJsonLd = (
     image: [news.image || COMPANY.logo],
     datePublished: date(news.created_at),
     dateModified: date(news.updated_at ?? news.created_at),
-    author: company,
+    author: news.author?.name?.trim()
+      ? {
+          '@type': 'Person',
+          name: news.author.name.trim(),
+          ...(news.author.position?.trim() ? { jobTitle: news.author.position.trim() } : {})
+        }
+      : company,
     publisher: { ...company, logo: { '@type': 'ImageObject', url: COMPANY.logo } }
   };
 };

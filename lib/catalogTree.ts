@@ -260,6 +260,13 @@ export const productSlugById = async (id: number, language: Language) => {
   return data?.result?.slug ?? null;
 };
 
+/** the text address of an article in a language (
+ull while the API gives no slug): for hreflang */
+export const newsSlugById = async (id: number, language: Language) => {
+  const data = await fetchApi<{ result?: { slug?: string | null } }>(`base/news/${id}/`, language);
+  return hasSlug(data?.result?.slug) ? data.result.slug : null;
+};
+
 /**
  * Where a product that is gone leads (BLD-645): the item category the backend names in
  * `seo/resolve` (`status: "gone"`), found in the tree. `null`: the product has no such place, or

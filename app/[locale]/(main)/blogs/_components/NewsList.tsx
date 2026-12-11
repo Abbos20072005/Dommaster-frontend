@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardFooter, CardHeader } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Link } from '@/i18n/navigation';
+import { newsHref } from '@/lib/urls';
 import { getNewsList } from '@/utils/api/requests';
 
 interface Props {
@@ -66,7 +67,7 @@ export const NewsList = ({ initial }: Props) => {
     <div className='space-y-4'>
       <div className='grid grid-cols-[repeat(auto-fill,minmax(300px,1fr))] gap-4'>
         {news?.map((item) => (
-          <Link href={`/blogs/${item.id}`} key={item.id}>
+          <Link href={newsHref(item)} key={item.id}>
             <Card
               className='hover:bg-muted flex h-full flex-col transition-colors'
               variant='outline'

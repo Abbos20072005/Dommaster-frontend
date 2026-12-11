@@ -5,6 +5,7 @@ import {
   catalogPathByIds,
   matchBrandSlug,
   matchCatalogSlugs,
+  newsSlugById,
   productSlugById
 } from '@/lib/catalogTree';
 import { matchFilterPage } from '@/lib/filterPages';
@@ -55,6 +56,16 @@ const pathsOf = async (
     if (!id) return null;
     const [ru, uz] = await Promise.all(LANGUAGES.map((lang) => productSlugById(Number(id), lang)));
     return ru && uz ? { ru: `/product/${ru}`, uz: `/product/${uz}` } : null;
+  }
+
+  // an article has a text address of its own in each language (BLD-693); without them (the API gives
+  // no slug yet) the address is the same in both
+  const blog = /^\/blogs\/([^/]+)$/.exec(path);
+  if (blog) {
+    const id = productIdFromParam(decodeURIComponent(blog[1]));
+    if (!id) return null;
+    const [ru, uz] = await Promise.all(LANGUAGES.map((lang) => newsSlugById(Number(id), lang)));
+    return ru && uz ? { ru: `/blogs/${ru}`, uz: `/blogs/${uz}` } : { ru: path, uz: path };
   }
 
   return { ru: path, uz: path };
