@@ -215,8 +215,25 @@ const UNIT_CODES: Record<string, string> = {
 };
 
 /**
+ * The return policy of the shop, one for every product (BLD-685). Only what /returns says (the
+ * public offer, section 8): a product of good quality is exchanged within 10 days of the purchase.
+ * The return method and the fees are not in it as one value (they depend on the reason), so they
+ * are left out, not guessed. Keep the days in step with `content/trust/returns.ts`.
+ */
+const RETURN_DAYS = 10;
+
+const returnPolicy = (locale: string) => ({
+  '@type': 'MerchantReturnPolicy',
+  applicableCountry: 'UZ',
+  returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+  merchantReturnDays: RETURN_DAYS,
+  merchantReturnLink: `${BASE_URL}${withLocale('/returns', locale)}`
+});
+
+/**
  * Product + Offer: the price in UZS and the availability are those of the page. The rating is
- * added only when there are real reviews.
+ * added only when there are real reviews. There is no `shippingDetails`: the delivery is paid by the
+ * address (Yandex courier) and Google needs a fixed rate for it, which we do not have (BLD-685).
  */
 export const productJsonLd = (product: Product, locale: string) => {
   const url = `${BASE_URL}${withLocale(productHref(product), locale)}`;
@@ -241,6 +258,7 @@ export const productJsonLd = (product: Product, locale: string) => {
       availability:
         product.quantity > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       itemCondition: 'https://schema.org/NewCondition',
+      hasMerchantReturnPolicy: returnPolicy(locale),
       // the price is for a kilogram, a metre... and not for a piece
       ...(unitCode
         ? {
