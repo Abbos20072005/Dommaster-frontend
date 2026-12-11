@@ -38,7 +38,6 @@ const COLUMNS = [
     title: 'About us',
     links: [
       { href: '/about', label: 'About company' },
-      { href: '/stores', label: 'Stores' },
       { href: '/contacts', label: 'Contacts' }
     ]
   }

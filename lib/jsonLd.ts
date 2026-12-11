@@ -13,28 +13,31 @@ const COMPANY = {
 };
 
 // the seller and the operator of the personal data is «ENERGOSNAB» MChJ (Buildex is the brand).
-// The street of the shop is not here: it comes from `base/stores/` (BLD-693), the one source of it.
+// The company sells online and delivers: it has no shop to visit (BLD-698), so the address is the
+// one of the office and the legal address, as the owner confirmed it on 11.12.
 const TEXTS = {
   uz: {
     legalName: '«ENERGOSNAB» MChJ',
     city: 'Toshkent',
+    street: "Arnasoy ko'chasi, 10A, Chilonzor tumani",
     // tells the shop from the BuildEX Training Centre, a school of building trades (BLD-697)
     disambiguating:
-      "Toshkentdagi qurilish materiallari do'koni va internet-do'koni. Qurilish kasblari o'quv markazlari bilan bog'liq emas."
+      "Toshkentdagi qurilish materiallari va asboblar internet-do'koni, yetkazib berish bilan. Qurilish kasblari o'quv markazlari bilan bog'liq emas."
   },
   ru: {
     legalName: 'ООО «ENERGOSNAB»',
     city: 'Ташкент',
+    street: 'ул. Арнасой, 10А, Чиланзарский район',
     disambiguating:
-      'Магазин и интернет-магазин строительных материалов в Ташкенте. Не связан с учебными центрами строительных профессий.'
+      'Интернет-магазин строительных материалов и инструмента в Ташкенте с доставкой. Не связан с учебными центрами строительных профессий.'
   }
 };
 
 const companyTexts = (locale: string) => (locale === 'ru' ? TEXTS.ru : TEXTS.uz);
 
-const postalAddress = (street: string | null | undefined, locale: string) => ({
+const postalAddress = (locale: string) => ({
   '@type': 'PostalAddress',
-  ...(street ? { streetAddress: street } : {}),
+  streetAddress: companyTexts(locale).street,
   addressLocality: companyTexts(locale).city,
   addressCountry: 'UZ'
 });
@@ -47,32 +50,16 @@ const everyDay = (opens: string, closes: string) => ({
   opens,
   closes
 });
-
-/** the open days of a shop with their hours, as the schedule of the shop says */
-const storeHours = (store: Store) =>
-  (store.schedule ?? [])
-    .filter((day) => day.is_open && day.open_time && day.close_time)
-    .map((day) => ({
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: WEEKDAYS[day.day],
-      opens: day.open_time,
-      closes: day.close_time
-    }));
-
-/** the first shop with an address: the one the home page names as the address of the company */
-const mainStore = (stores: Store[]) => stores.find((store) => store.address?.trim());
-
 const sameAs = Object.values(SOCIAL_LINKS).filter(Boolean);
 
 const phone = CONTACT_PHONE.replace(/\s/g, '');
 
 /**
- * Organization + the store + the site search (the home page). The address, the coordinates and the
- * hours of the store are those of the first shop of `base/stores/` (the same as on `/stores`,
- * BLD-693); without shops the markup has only the city.
+ * Organization + the site search (the home page). The company is an online shop with delivery and
+ * has no store to visit, so there is no `Store` markup (BLD-698); the address is the office, the
+ * phone and the chat work every day 09:00–18:00.
  */
-export const siteJsonLd = (locale: string, stores: Store[] = []) => {
-  const main = mainStore(stores);
+export const siteJsonLd = (locale: string) => {
   // the address of the page's language (`/ru`, `/uz`); the `@id`s are only names and stay the same
   const home = `${BASE_URL}${withLocale('/', locale)}`;
 
@@ -89,32 +76,15 @@ export const siteJsonLd = (locale: string, stores: Store[] = []) => {
       logo: COMPANY.logo,
       telephone: phone,
       email: COMPANY.email,
-      address: postalAddress(main?.address, locale),
-      // the hours of the phone and the chat, not of the shops
+      address: postalAddress(locale),
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer service',
         telephone: phone,
         email: COMPANY.email,
-        hoursAvailable: everyDay('07:00', '22:00')
+        hoursAvailable: everyDay('09:00', '18:00')
       },
       ...(sameAs.length ? { sameAs } : {})
-    },
-    {
-      '@context': 'https://schema.org',
-      '@type': 'Store',
-      '@id': `${BASE_URL}/#store`,
-      name: COMPANY.name,
-      url: home,
-      image: COMPANY.logo,
-      telephone: phone,
-      address: postalAddress(main?.address, locale),
-      ...(main
-        ? { geo: { '@type': 'GeoCoordinates', latitude: main.latitude, longitude: main.longitude } }
-        : {}),
-      // the hours of the shop, as in its schedule on /stores (BLD-427)
-      ...(main && storeHours(main).length ? { openingHoursSpecification: storeHours(main) } : {}),
-      parentOrganization: { '@id': `${BASE_URL}/#organization` }
     },
     {
       '@context': 'https://schema.org',
@@ -133,25 +103,6 @@ export const siteJsonLd = (locale: string, stores: Store[] = []) => {
     }
   ];
 };
-
-/** schema.org Store for each shop of the "Stores" page (BLD-316): address, phone, place, hours. */
-export const storesJsonLd = (stores: Store[], locale: string) =>
-  stores.map((store) => ({
-    '@context': 'https://schema.org',
-    '@type': 'Store',
-    '@id': `${BASE_URL}/stores#store-${store.id}`,
-    name: `${COMPANY.name} — ${store.name}`,
-    url: `${BASE_URL}${withLocale('/stores', locale)}`,
-    ...(store.photo ? { image: store.photo } : {}),
-    // the phone and the email of this shop, not the ones of the company (BLD-693)
-    ...(store.phone ? { telephone: store.phone.replace(/\s/g, '') } : {}),
-    ...(store.email?.trim() ? { email: store.email.trim() } : {}),
-    address: postalAddress(store.address, locale),
-    geo: { '@type': 'GeoCoordinates', latitude: store.latitude, longitude: store.longitude },
-    openingHoursSpecification: storeHours(store),
-    parentOrganization: { '@id': `${BASE_URL}/#organization` }
-  }));
-
 /**
  * Only the items with a name and a link: an empty item makes the markup invalid. The paths come
  * without the language (`/catalog`); the address of the page's language is made here.

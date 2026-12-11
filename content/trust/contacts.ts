@@ -8,7 +8,7 @@ export const contactsPage: TrustPageSet = {
   uz: {
     title: 'Buildex aloqa — Toshkentdagi manzil va telefon',
     description:
-      "Manzil: Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A. Telefon: +998 77 240 09 09. Ish vaqti: har kuni 07:00–22:00.",
+      "Manzil: Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A. Telefon: +998 77 240 09 09. Ish vaqti: har kuni 09:00–18:00.",
     h1: 'Kontaktlar',
     blocks: [
       { type: 'h2', text: "Biz bilan bog'lanish" },
@@ -16,7 +16,7 @@ export const contactsPage: TrustPageSet = {
         type: 'kv',
         rows: [
           { key: 'Telefon', value: '+998 77 240 09 09', href: 'tel:+998772400909' },
-          { key: 'Ish vaqti', value: 'Har kuni 07:00–22:00' },
+          { key: 'Ish vaqti', value: 'Har kuni 09:00–18:00' },
           {
             key: 'Elektron pochta',
             value: 'buildexuz@gmail.com',
@@ -63,7 +63,7 @@ export const contactsPage: TrustPageSet = {
   ru: {
     title: 'Контакты Buildex — адрес и телефон в Ташкенте',
     description:
-      'Адрес: Ташкент, Чиланзарский район, ул. Арнасой, 10А. Телефон: +998 77 240 09 09. Время работы: ежедневно 07:00–22:00.',
+      'Адрес: Ташкент, Чиланзарский район, ул. Арнасой, 10А. Телефон: +998 77 240 09 09. Время работы: ежедневно 09:00–18:00.',
     h1: 'Контакты',
     blocks: [
       { type: 'h2', text: 'Связаться с нами' },
@@ -71,7 +71,7 @@ export const contactsPage: TrustPageSet = {
         type: 'kv',
         rows: [
           { key: 'Телефон', value: '+998 77 240 09 09', href: 'tel:+998772400909' },
-          { key: 'Время работы', value: 'Ежедневно 07:00–22:00' },
+          { key: 'Время работы', value: 'Ежедневно 09:00–18:00' },
           {
             key: 'Электронная почта',
             value: 'buildexuz@gmail.com',
@@ -93,7 +93,7 @@ export const contactsPage: TrustPageSet = {
           {
             key: 'Юридический адрес',
             value:
-              'г. Ташкент, Чиланзарский р-н, МФЙ Катта Чиланзар-1, ул. Арнасой, дом 10-A'
+              'г. Ташкент, Чиланзарский р-н, МФЙ Катта Чиланзар-1, ул. Арнасой, дом 10А'
           },
           {
             key: 'Банк',

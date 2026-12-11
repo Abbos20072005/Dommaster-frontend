@@ -80,6 +80,14 @@ export default async function proxy(request: NextRequest) {
     return moveTo(request, /^\/(ru|uz)(\/|$)/.test(lower) ? clean : withLocale(clean, 'ru'));
   }
 
+  // BLD-698: there are no shops to visit (the company sells online and delivers), so the old page
+  // of the shops leads to the contacts with ONE 301; the language of the address is kept
+  const shops = splitLocale(request.nextUrl.pathname);
+  if (/^\/stores\/?$/.test(shops.path)) {
+    const prefixed = request.nextUrl.pathname !== shops.path;
+    return moveTo(request, withLocale('/contacts', prefixed ? shops.locale : 'ru'), '');
+  }
+
   const redirect = await redirectOldAddress(request);
   if (redirect) return redirect;
 

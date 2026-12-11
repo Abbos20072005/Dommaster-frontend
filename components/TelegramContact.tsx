@@ -78,7 +78,7 @@ export const TelegramContact = ({ variant, location }: Props) => {
             <span className='text-sm leading-5 font-medium text-[#17699A]'>
               {t('Write to us in Telegram')}
             </span>
-            <span className='text-xs leading-4 text-[#6B7685]'>07:00–22:00</span>
+            <span className='text-xs leading-4 text-[#6B7685]'>09:00–18:00</span>
           </span>
           <ChevronRightIcon className='size-4 text-[#17699A]' />
         </>

@@ -12,7 +12,6 @@ import {
   MapPinIcon,
   MessageSquareIcon,
   PackageIcon,
-  StoreIcon,
   TicketIcon,
   UserIcon
 } from 'lucide-react';
@@ -150,8 +149,7 @@ export const MobileCards = () => {
       badge: favorites.length,
       muted: true
     },
-    { href: '/user/products-history', label: t('Viewed products'), icon: EyeIcon },
-    { href: '/stores', label: t('Stores'), icon: StoreIcon }
+    { href: '/user/products-history', label: t('Viewed products'), icon: EyeIcon }
   ];
 
   return (

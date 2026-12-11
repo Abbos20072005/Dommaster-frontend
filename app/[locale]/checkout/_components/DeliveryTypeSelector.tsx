@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { AxiosError } from 'axios';
-import { RotateCwIcon, StoreIcon, TruckIcon } from 'lucide-react';
+import { RotateCwIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
@@ -17,24 +17,8 @@ import { DELIVERY_TYPE, STORE_LOCATION } from '@/utils/constants';
 import { useCheckoutStore } from '@/utils/stores';
 
 import { DeliveryAddress } from './DeliveryCard';
-import { StoreSelector } from './StoreSelector';
 
 const PRICE_REFRESH_INTERVAL = 20 * 1000;
-
-const deliveryOptions = [
-  {
-    value: DELIVERY_TYPE.Delivery,
-    icon: TruckIcon,
-    titleKey: 'Delivery',
-    descKey: 'Delivery by courier'
-  },
-  {
-    value: DELIVERY_TYPE.Pickup,
-    icon: StoreIcon,
-    titleKey: 'Pickup',
-    descKey: 'From the store'
-  }
-];
 
 const getErrorMessage = (error: unknown) => {
   if (error instanceof AxiosError && typeof error.response?.data?.detail === 'string') {
@@ -42,11 +26,11 @@ const getErrorMessage = (error: unknown) => {
   }
 };
 
-// Yetkazib berish usuli + manzil (yoki olib ketish punkti) + narx — bitta ixcham kartada
+// The delivery address + the price in one compact card. Delivery is the only way (BLD-698).
 export const DeliveryTypeSelector = () => {
   const t = useTranslations();
   const { availableCartItems } = useCart();
-  const { deliveryType, setDeliveryType, setDeliveryPrice } = useCheckoutStore();
+  const { deliveryType, setDeliveryPrice } = useCheckoutStore();
   const getAddressesQuery = useQuery({
     queryKey: ['customerAddresses'],
     queryFn: () => getCustomerAddresses()
@@ -91,6 +75,15 @@ export const DeliveryTypeSelector = () => {
   const checkPriceResult = checkPriceQuery.data?.data.result;
   const normalizedPrice = checkPriceResult ? limitDecimalPlaces(checkPriceResult.price) : null;
 
+  // `add_shipping_info` was sent when the customer chose a delivery method; with one method left it
+  // is sent once, when the checkout opens with the cart items
+  const shippingTracked = React.useRef(false);
+  React.useEffect(() => {
+    if (shippingTracked.current || !availableCartItems.length) return;
+    shippingTracked.current = true;
+    void trackShippingInfo(DELIVERY_TYPE.Delivery, availableCartItems);
+  }, [availableCartItems]);
+
   React.useEffect(() => {
     setDeliveryPrice(isDelivery ? normalizedPrice : null);
   }, [isDelivery, normalizedPrice, setDeliveryPrice]);
@@ -101,37 +94,8 @@ export const DeliveryTypeSelector = () => {
         <CardTitle className='md:text-xl'>{t('Delivery method')}</CardTitle>
       </CardHeader>
       <CardContent className='space-y-2'>
-        {/* Ixcham almashtirgich: Yetkazib berish | Olib ketish */}
-        <div className='bg-background grid grid-cols-2 gap-1 rounded-xl p-1' role='radiogroup'>
-          {deliveryOptions.map(({ value, icon: Icon, titleKey, descKey }) => {
-            const isSelected = deliveryType === value;
-            return (
-              <button
-                key={value}
-                className={cn(
-                  'flex cursor-pointer items-center justify-center gap-2 rounded-lg px-3 py-2 text-left transition-colors',
-                  isSelected
-                    ? 'bg-primary text-primary-foreground shadow-sm'
-                    : 'text-foreground hover:bg-muted'
-                )}
-                aria-checked={isSelected}
-                title={t(descKey)}
-                type='button'
-                onClick={() => {
-                  setDeliveryType(value);
-                  void trackShippingInfo(value, availableCartItems);
-                }}
-                role='radio'
-              >
-                <Icon className='size-5 shrink-0' />
-                <span className='text-sm font-medium'>{t(titleKey)}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Manzil yoki olib ketish do'koni */}
-        {isDelivery ? <DeliveryAddress /> : <StoreSelector />}
+        {/* only delivery: the company sells online and delivers, there is no pickup (BLD-698) */}
+        <DeliveryAddress />
 
         {/* Yetkazib berish narxi (manzil tanlangandan keyin) */}
         {isDelivery && defaultAddress && (

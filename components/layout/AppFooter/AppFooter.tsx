@@ -25,11 +25,14 @@ export const AppFooter = ({ className, children, ...props }: Props) => {
       <BaseLayout className='text-foreground md:hidden'>
         <div className='space-y-5 border-t pt-6'>
           <div>
-            <div className='text-muted-foreground mb-1 text-sm'>{t('Have a question? Call us')}</div>
+            <div className='text-muted-foreground mb-1 text-sm'>
+              {t('Have a question? Call us')}
+            </div>
             <a href={CONTACT_PHONE_HREF} className='inline-block py-1 text-lg font-semibold'>
               {CONTACT_PHONE}
             </a>
-            <p className='text-muted-foreground text-sm'>{t('Mon – Sun: from 07:00 – 22:00')}</p>
+            <p className='text-muted-foreground text-sm'>{t('Mon – Sun: from 09:00 – 18:00')}</p>
+            <p className='text-muted-foreground text-sm'>{t('Footer address')}</p>
           </div>
           <Links />
           <p className='text-muted-foreground text-xs'>
@@ -49,7 +52,8 @@ export const AppFooter = ({ className, children, ...props }: Props) => {
               </a>
             </div>
             <div>
-              <p>{t('Mon – Sun: from 07:00 – 22:00')}</p>
+              <p>{t('Mon – Sun: from 09:00 – 18:00')}</p>
+              <p>{t('Footer address')}</p>
             </div>
 
             <Socials />

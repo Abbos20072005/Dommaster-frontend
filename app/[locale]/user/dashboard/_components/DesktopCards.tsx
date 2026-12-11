@@ -449,7 +449,7 @@ export const DesktopCards = () => {
           </span>
           <span className='grid'>
             <span className='text-muted-foreground text-xs'>{t('Working hours')}</span>
-            <span className='text-sm font-bold'>07:00 – 22:00</span>
+            <span className='text-sm font-bold'>09:00 – 18:00</span>
           </span>
         </div>
       </section>

@@ -57,7 +57,7 @@ export const deliveryPage: TrustPageSet = {
       { type: 'h2', text: 'Aloqa' },
       {
         type: 'p',
-        text: "Savol bo'lsa: +998 77 240 09 09, har kuni 07:00–22:00. Elektron pochta: buildexuz@gmail.com."
+        text: "Savol bo'lsa: +998 77 240 09 09, har kuni 09:00–18:00. Elektron pochta: buildexuz@gmail.com."
       },
       {
         type: 'links',
@@ -120,7 +120,7 @@ export const deliveryPage: TrustPageSet = {
       { type: 'h2', text: 'Контакты' },
       {
         type: 'p',
-        text: 'Вопросы: +998 77 240 09 09, ежедневно 07:00–22:00. Электронная почта: buildexuz@gmail.com.'
+        text: 'Вопросы: +998 77 240 09 09, ежедневно 09:00–18:00. Электронная почта: buildexuz@gmail.com.'
       },
       {
         type: 'links',

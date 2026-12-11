@@ -82,7 +82,7 @@ export const returnsPage: TrustPageSet = {
       { type: 'h2', text: 'Aloqa' },
       {
         type: 'p',
-        text: "+998 77 240 09 09, har kuni 07:00–22:00 · buildexuz@gmail.com · Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A"
+        text: "+998 77 240 09 09, har kuni 09:00–18:00 · buildexuz@gmail.com · Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A"
       },
       {
         type: 'links',
@@ -172,7 +172,7 @@ export const returnsPage: TrustPageSet = {
       { type: 'h2', text: 'Контакты' },
       {
         type: 'p',
-        text: '+998 77 240 09 09, ежедневно 07:00–22:00 · buildexuz@gmail.com · Ташкент, Чиланзарский район, ул. Арнасой, 10А'
+        text: '+998 77 240 09 09, ежедневно 09:00–18:00 · buildexuz@gmail.com · Ташкент, Чиланзарский район, ул. Арнасой, 10А'
       },
       {
         type: 'links',

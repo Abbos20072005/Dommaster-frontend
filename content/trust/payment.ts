@@ -71,7 +71,7 @@ export const paymentPage: TrustPageSet = {
       },
       { type: 'faq', title: 'Savol-javob' },
       { type: 'h2', text: 'Aloqa' },
-      { type: 'p', text: '+998 77 240 09 09, har kuni 07:00–22:00 · buildexuz@gmail.com' },
+      { type: 'p', text: '+998 77 240 09 09, har kuni 09:00–18:00 · buildexuz@gmail.com' },
       {
         type: 'links',
         label: 'Havolalar',
@@ -151,7 +151,7 @@ export const paymentPage: TrustPageSet = {
       },
       { type: 'faq', title: 'Вопросы и ответы' },
       { type: 'h2', text: 'Контакты' },
-      { type: 'p', text: '+998 77 240 09 09, ежедневно 07:00–22:00 · buildexuz@gmail.com' },
+      { type: 'p', text: '+998 77 240 09 09, ежедневно 09:00–18:00 · buildexuz@gmail.com' },
       {
         type: 'links',
         label: 'Ссылки',

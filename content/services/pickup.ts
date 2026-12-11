@@ -69,7 +69,7 @@ export const pickupPage: TrustPageSet = {
         buttons: contactButtons(
           'service_cta',
           { call: "Qo'ng'iroq qilish", write: 'Telegram' },
-          { text: "Do'konlarni ko'rish", href: '/stores' }
+          { text: "Do'konlarni ko'rish", href: '/contacts' }
         )
       },
       {
@@ -144,7 +144,7 @@ export const pickupPage: TrustPageSet = {
         buttons: contactButtons(
           'service_cta',
           { call: 'Позвонить', write: 'Telegram' },
-          { text: 'Смотреть магазины', href: '/stores' }
+          { text: 'Смотреть магазины', href: '/contacts' }
         )
       },
       {
