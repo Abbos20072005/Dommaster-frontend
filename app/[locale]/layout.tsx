@@ -89,7 +89,7 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     verification: {
       google: 'lv09WTXqHseTIi7QrNrGB3JgW9XDVKrt0NA0BjOQe6o',
-      yandex: 'cf2ea6baab395be9'
+      yandex: '1d7cee3af458d9fb'
     },
     openGraph: {
       title: t('metadata.title.default'),
