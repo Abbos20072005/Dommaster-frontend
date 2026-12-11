@@ -209,6 +209,30 @@ export const catalogPathByLeaf = async (
   return null;
 };
 
+/** The name of a category known by its own id only (the `alt` of a banner, BLD-675). */
+export const catalogNameByLeaf = async (
+  model: string,
+  id: number,
+  language: Language
+): Promise<string | null> => {
+  const tree = await getCatalogTree(language).catch(() => []);
+
+  for (const category of tree) {
+    if (model === 'productcategory' && category.id === id) return category.name || null;
+    for (const sub of category.subs) {
+      if (model === 'productsubcategory' && sub.id === id) return sub.name || null;
+      for (const item of sub.items) {
+        if (model === 'productitemcategory' && item.id === id) return item.name || null;
+      }
+    }
+  }
+
+  return null;
+};
+
+export const brandNameById = async (id: number, language: Language) =>
+  (await getBrandList(language).catch(() => [])).find((brand) => brand.id === id)?.name || null;
+
 /** `/brand/{slug}`: the slug of any language leads to the brand; `slug` is the one of the language. */
 export const matchBrandSlug = async (
   slug: string,

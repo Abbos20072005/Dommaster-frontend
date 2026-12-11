@@ -39,7 +39,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
-    ...shareCards({ title, description: description ?? title, image: news.image || undefined })
+    ...shareCards({
+      title,
+      description: description ?? title,
+      image: news.image || undefined,
+      type: 'article'
+    })
   };
 }
 

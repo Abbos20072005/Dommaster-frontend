@@ -1,5 +1,3 @@
-import { useTranslations } from 'next-intl';
-
 import { BaseLayout } from '@/components/layout';
 import {
   Carousel,
@@ -10,15 +8,17 @@ import {
 } from '@/components/ui/carousel';
 import { Skeleton } from '@/components/ui/skeleton';
 
-/** The title, "view all" and the row of logos, as in `BrandsSection`. */
+/**
+ * The title, "view all" and the row of logos, as in `BrandsSection`. The title is a block of the
+ * same height, not the word: the placeholder stays in the page HTML, and a second "Brands" heading
+ * there was found by the audit (BLD-675).
+ */
 export const BrandsSectionLoading = () => {
-  const t = useTranslations();
-
   return (
     <section>
       <BaseLayout>
         <div className='mb-4 flex items-center justify-between gap-3'>
-          <h2 className='text-lg font-bold md:text-2xl'>{t('Brands')}</h2>
+          <Skeleton className='h-7 w-24 rounded-md md:h-8' />
           <Skeleton className='h-8 w-28 rounded-md' />
         </div>
 

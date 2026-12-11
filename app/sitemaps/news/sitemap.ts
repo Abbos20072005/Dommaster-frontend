@@ -12,6 +12,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return news.flatMap((item) => {
     const path = `/blogs/${item.id}`;
     // the creation date: the API gives no date of the last change
-    return languagePair({ ru: path, uz: path }, { lastModified: item.created_at });
+    // the API gives the time of Tashkent without a zone; a date with a time needs one (BLD-675)
+    return languagePair(
+      { ru: path, uz: path },
+      { lastModified: `${item.created_at.slice(0, 19)}+05:00` }
+    );
   });
 }

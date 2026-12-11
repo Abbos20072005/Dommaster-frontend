@@ -116,7 +116,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      type: 'website',
+      // no `type` here: Next.js has no `product` type; the tag is in the page (BLD-675)
       ...(image ? { images: [{ url: image, alt: product.name }] } : {})
     },
     twitter: {
@@ -147,6 +147,13 @@ const ProductPage = async ({ params }: Props) => {
     <>
       {/* first: the page is rendered with this product in the HTML (name, price, description) */}
       <ProductHydrate id={id} product={product} />
+      {/* React puts these into <head>; `og:type` of a product is not in the Next.js metadata types */}
+      <meta property='og:type' content='product' />
+      <meta
+        property='product:price:amount'
+        content={String(product.discount_price ?? product.price)}
+      />
+      <meta property='product:price:currency' content='UZS' />
       <JsonLd
         data={[
           productJsonLd(product, locale),

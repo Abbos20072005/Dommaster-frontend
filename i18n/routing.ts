@@ -20,6 +20,8 @@ export const routing = defineRouting({
   // so a crawl recorded the Uzbek title and canonical for a Russian URL.
   localeDetection: false,
 
+  // no Link: rel=alternate header: it named / as x-default while the page (the <head>) names /ru, and\n  // the root is a redirect (BLD-675). The hreflang links of the <head> stay.\n  alternateLinks: false,
+
   // Tanlangan til cookie'da 1 yil saqlanadi (standart holatda brauzer yopilganda o'chib ketadi)
   localeCookie: {
     maxAge: 60 * 60 * 24 * 365

@@ -4,7 +4,9 @@ import { unstable_cache } from 'next/cache';
 import { BannerSlider } from '@/components/BannerSlider/BannerSlider';
 import { BaseLayout } from '@/components/layout';
 import {
+  brandNameById,
   brandSlugById,
+  catalogNameByLeaf,
   catalogPathByLeaf,
   productSlugById,
   toLanguage
@@ -48,6 +50,26 @@ const resolveHref = async (banner: Banner, language: 'ru' | 'uz'): Promise<strin
 };
 
 /**
+ * What a banner opens, by name, for its `alt` (BLD-675): the admin names the banners `Home 1`,
+ * `Home 2`, which tells a visitor who cannot see the picture nothing. `null`: the title stays.
+ */
+const resolveAlt = async (banner: Banner, language: 'ru' | 'uz'): Promise<string | null> => {
+  const info = banner.content_type_info;
+
+  if (!info) return null;
+
+  try {
+    if (banner.link_type === 'brand') return await brandNameById(info.id, language);
+    if (banner.link_type === 'category')
+      return await catalogNameByLeaf(info.model, info.id, language);
+  } catch {
+    // a failed lookup must not hide the banner
+  }
+
+  return null;
+};
+
+/**
  * The banners of a place with the readable address of each, kept for two minutes per place and
  * language: the page does not wait for the API on every visit (the first picture is the LCP of the
  * home page, BLD-395). The language goes in as a header, so nothing in here reads the request.
@@ -64,7 +86,8 @@ const getCachedBanners = unstable_cache(
     return Promise.all(
       response.data.result.map(async (banner) => ({
         ...banner,
-        resolved_href: await resolveHref(banner, language)
+        resolved_href: await resolveHref(banner, language),
+        resolved_alt: await resolveAlt(banner, language)
       }))
     );
   },

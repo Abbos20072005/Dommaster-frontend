@@ -125,18 +125,21 @@ export const htmlToText = (html: string | null | undefined, max = DESCRIPTION_LI
 export const shareCards = ({
   title,
   description,
-  image
+  image,
+  type = 'website'
 }: {
   title: string;
   description?: string;
   image?: string | null;
+  /** `article` for a blog page (BLD-675) */
+  type?: 'website' | 'article';
 }) => {
   const picture = image
     ? { url: image, alt: title }
     : { url: `${BASE_URL}/og.jpg`, width: 900, height: 600, alt: title };
 
   return {
-    openGraph: { title, description, images: [picture], type: 'website' as const },
+    openGraph: { title, description, images: [picture], type },
     twitter: {
       card: 'summary_large_image' as const,
       title,

@@ -17,7 +17,10 @@ interface Props {
  */
 export const BannerView = ({ banner, className, priority }: Props) => {
   const link = getBannerLink(banner);
-  const alt = banner.title || 'Buildex';
+  // the title is the name the admin gave the banner (`Home 1`): it says nothing about the picture,
+  // so the name of the category or brand it opens is used instead (BLD-675)
+  const internal = /^(?:home|catalog|banner|баннер)[\s_-]*\d*$/i.test((banner.title ?? '').trim());
+  const alt = (internal ? banner.resolved_alt : banner.title) || banner.resolved_alt || 'Buildex';
   const boxClassName = cn('block aspect-[3/1] md:aspect-[6/1]', className);
 
   // one <picture>: the browser takes the phone or the wide picture and loads only that one (two
