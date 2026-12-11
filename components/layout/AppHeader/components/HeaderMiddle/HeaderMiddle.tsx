@@ -70,15 +70,16 @@ export const HeaderMiddle = () => {
           <Link className={cn(HEADER_FOCUS, 'flex shrink-0 items-center gap-2')} href='/'>
             {/* no `priority`: this header is hidden on a phone, and a preload of its logo there
                 competed with the photo of the product for the bandwidth (LCP, BLD-499) */}
+            {/* the mark is decorative: the name of the shop is the alt of the lettering (BLD-697) */}
             <Image
-              alt='buildex'
+              alt=''
               className='animate-spin-y size-9 duration-[5s]'
               height={36}
               src='/logo.png'
               width={36}
             />
             <Image
-              alt='buildex'
+              alt={t('Logo alt')}
               className='h-auto w-30'
               height={28}
               src='/logo-text.png'

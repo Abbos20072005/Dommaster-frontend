@@ -15,8 +15,19 @@ const COMPANY = {
 // the seller and the operator of the personal data is «ENERGOSNAB» MChJ (Buildex is the brand).
 // The street of the shop is not here: it comes from `base/stores/` (BLD-693), the one source of it.
 const TEXTS = {
-  uz: { legalName: '«ENERGOSNAB» MChJ', city: 'Toshkent' },
-  ru: { legalName: 'ООО «ENERGOSNAB»', city: 'Ташкент' }
+  uz: {
+    legalName: '«ENERGOSNAB» MChJ',
+    city: 'Toshkent',
+    // tells the shop from the BuildEX Training Centre, a school of building trades (BLD-697)
+    disambiguating:
+      "Toshkentdagi qurilish materiallari do'koni va internet-do'koni. Qurilish kasblari o'quv markazlari bilan bog'liq emas."
+  },
+  ru: {
+    legalName: 'ООО «ENERGOSNAB»',
+    city: 'Ташкент',
+    disambiguating:
+      'Магазин и интернет-магазин строительных материалов в Ташкенте. Не связан с учебными центрами строительных профессий.'
+  }
 };
 
 const companyTexts = (locale: string) => (locale === 'ru' ? TEXTS.ru : TEXTS.uz);
@@ -72,6 +83,7 @@ export const siteJsonLd = (locale: string, stores: Store[] = []) => {
       '@id': `${BASE_URL}/#organization`,
       name: COMPANY.name,
       legalName: companyTexts(locale).legalName,
+      disambiguatingDescription: companyTexts(locale).disambiguating,
       taxID: COMPANY.taxId,
       url: home,
       logo: COMPANY.logo,
@@ -285,6 +297,14 @@ export const productJsonLd = (product: Product, locale: string) => {
   const price = product.discount_price ?? product.price;
   const images = (product.images ?? []).map((image) => image.image).filter(Boolean);
   const unitCode = UNIT_CODES[product.unit];
+  const properties = (product.characteristics ?? [])
+    .filter((item) => item.name?.trim() && item.value?.trim())
+    .map((item) => ({
+      '@type': 'PropertyValue',
+      name: item.name.trim(),
+      value: item.value.trim(),
+      ...(item.unit?.trim() ? { unitText: item.unit.trim() } : {})
+    }));
 
   return {
     '@context': 'https://schema.org',
@@ -295,6 +315,9 @@ export const productJsonLd = (product: Product, locale: string) => {
     ...(images.length ? { image: images } : {}),
     ...(product.description ? { description: htmlToText(product.description, 300) } : {}),
     ...(hasBrand(product.brand) ? { brand: { '@type': 'Brand', name: product.brand.name } } : {}),
+    // the characteristics of the page (the "Characteristics" section), with the unit only when the
+    // API gives one (BLD-697)
+    ...(properties.length ? { additionalProperty: properties } : {}),
     offers: {
       '@type': 'Offer',
       url,

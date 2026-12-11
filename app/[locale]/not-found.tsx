@@ -1,7 +1,16 @@
+import type { Metadata } from 'next';
+
 import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
+
+/** The answer stays 404; only the title is its own, not the one of the home page (BLD-697). */
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: { absolute: t('Page not found | Buildex') } };
+}
 
 const NotFound = () => {
   const t = useTranslations();

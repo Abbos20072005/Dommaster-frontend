@@ -49,9 +49,7 @@ const redirectOldAddress = async (request: NextRequest) => {
   if (product) {
     const slug = await productSlugById(Number(product[1]), language);
     // a product that is gone leads to its category at once: not a 301 to a page that is a 404
-    target = slug
-      ? `/product/${slug}`
-      : await goneProductPath(Number(product[1]), language);
+    target = slug ? `/product/${slug}` : await goneProductPath(Number(product[1]), language);
   } else if (category) {
     const ids = category.slice(1).filter(Boolean).map(Number);
     target = await nearestCatalogPath(ids, language);
@@ -65,7 +63,23 @@ const redirectOldAddress = async (request: NextRequest) => {
   return moveTo(request, withLocale(target, language), searchParams.toString());
 };
 
+/**
+ * Capitals in the address (`/RU`, `/Catalog`) lead to the lower case, with ONE 301 that also puts
+ * the language and cuts the trailing slash (BLD-697). Only the letters change: `%D0` stays as it is,
+ * or the browser would write it back in capitals and the address would redirect to itself.
+ */
+const lowerCasePath = (pathname: string) =>
+  pathname.replace(/%[0-9A-Fa-f]{2}|[A-Z]+/g, (part) =>
+    part[0] === '%' ? part : part.toLowerCase()
+  );
+
 export default async function proxy(request: NextRequest) {
+  const lower = lowerCasePath(request.nextUrl.pathname);
+  if (lower !== request.nextUrl.pathname) {
+    const clean = lower.replace(/\/+$/, '') || '/';
+    return moveTo(request, /^\/(ru|uz)(\/|$)/.test(lower) ? clean : withLocale(clean, 'ru'));
+  }
+
   const redirect = await redirectOldAddress(request);
   if (redirect) return redirect;
 
