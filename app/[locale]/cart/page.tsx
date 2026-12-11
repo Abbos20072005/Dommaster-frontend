@@ -23,7 +23,8 @@ import {
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  // a private page: out of the search index (BLD-579); robots.txt closes it for the bots too (BLD-665)
+  // a private page: out of the search index (BLD-579). robots.txt must NOT close it: Google reads
+  // `noindex` only on a page it may open (BLD-665 follow-up); `?_rsc=` is closed there instead.
   return { title: t('Cart'), robots: { index: false, follow: false } };
 }
 
