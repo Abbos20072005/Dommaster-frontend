@@ -472,6 +472,7 @@
       "template": "Toshkentda xarid qiling, eng yaxshi narxlar Buildex internet-do'konida"
     },
     "description": "Buildex'da qurilish materiallari: asboblar, elektr, santexnika, mahkamlagichlar va uskunalar. Toshkent bo'ylab yetkazib berish.",
+    "catalogDescription": "Buildex katalogi: qurilish materiallari, asboblar, elektr, santexnika, mahkamlagichlar va uskunalar bo'limlari. Bo'limni tanlang va Toshkent bo'ylab yetkazib beriladigan tovarlarni toping.",
     "page": "{page}-sahifa",
     "pages": {
       "about": "Buildex.uz haqida: kompaniya, qurilish materiallari va asboblarni Toshkentda yetkazib berish bilan sotish.",

@@ -16,7 +16,8 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
   const title = t('Catalog meta title');
-  const description = t('metadata.description');
+  // its own text: the home page has `metadata.description` (BLD-688)
+  const description = t('metadata.catalogDescription');
 
   // `absolute`: the title already ends with the site name; the global suffix is not added (BLD-424)
   return { title: { absolute: title }, description, ...shareCards({ title, description }) };

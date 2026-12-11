@@ -14,7 +14,7 @@ import { breadcrumbJsonLd, productJsonLd } from '@/lib/jsonLd';
 import { withLocale } from '@/lib/localePath';
 import { orNotFound } from '@/lib/orNotFound';
 import { formatPrice } from '@/lib/utils';
-import { cutName, DESCRIPTION_LIMIT, fitTitle, metaOverride, TITLE_LIMIT } from '@/lib/seo';
+import { DESCRIPTION_LIMIT, metaOverride, productTitle, shortName, TITLE_LIMIT } from '@/lib/seo';
 import { brandHref, categoryHref, hasBrand, productIdFromParam } from '@/lib/urls';
 import { getBlockProducts } from '@/lib/catalogData';
 import { LinkedProductsSection } from '@/modules/product';
@@ -82,15 +82,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id: param } = await params;
   const product = await getProduct(param);
   const override = metaOverride(product);
-  // up to 60 characters (BLD-645): the suffix gets shorter, then goes, then the name is cut
-  // a long meta title that only repeats the name was filled in by the database, not written
+  // up to 60 characters (BLD-645): the suffix gets shorter, then goes, then the name is shortened
+  // (BLD-688). A meta title that is a long copy of the name, or the beginning of it (the database
+  // cut the name and lost the size), was filled in by the database, not written: it is not used
   const own = override.title?.absolute;
+  const generated =
+    !!own &&
+    ((own === product.name && own.length > TITLE_LIMIT) ||
+      (own.length < product.name.length && product.name.startsWith(own.replace(/[…\s]+$/, ''))));
   const title =
-    (own && !(own === product.name && own.length > TITLE_LIMIT) ? own : null) ??
-    fitTitle(
-      [t('Product meta title', { name: product.name }), `${product.name} | Buildex`, product.name],
-      undefined,
-      cutName
+    (own && !generated ? own : null) ??
+    productTitle(
+      product.name,
+      t('Product meta title', { name: product.name }),
+      hasBrand(product.brand) ? product.brand.name : undefined
     );
   const price = formatPrice(product.discount_price ?? product.price);
   const full = t('metadata.product.description', { name: product.name, price });
@@ -99,7 +104,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (full.length <= DESCRIPTION_LIMIT
       ? full
       : t('metadata.product.shortDescription', {
-          name: cutName(product.name, 100),
+          name: shortName(product.name, 100),
           price
         }));
   const image = product.images[0]?.image;

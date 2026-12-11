@@ -472,6 +472,7 @@
       "template": "buy in Tashkent, best prices in the Buildex online store"
     },
     "description": "Buy building materials at Buildex: tools, electrical, plumbing, fasteners and equipment. Delivery in Tashkent: the price and time are calculated by address.",
+    "catalogDescription": "Buildex catalog: sections of building materials, tools, electrical, plumbing, fasteners and equipment. Pick a section and find products with delivery in Tashkent.",
     "page": "page {page}",
     "pages": {
       "about": "About Buildex.uz: the company, building materials and tools with delivery in Tashkent.",
