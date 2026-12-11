@@ -151,6 +151,30 @@ export const breadcrumbJsonLd = (
 });
 
 /**
+ * ItemList of the products of a category, brand or filter page (BLD-687): their position and the
+ * address of each product (the canonical one, of the page's language). No price or rating, only
+ * the list. `offset` is the number of products on the pages before this one (`?page=N`), so the
+ * positions go on from page to page. Nothing when there are no products.
+ */
+export const itemListJsonLd = (
+  products: Pick<Product, 'id' | 'slug'>[],
+  locale: string,
+  offset = 0
+) => {
+  if (!products.length) return null;
+
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    itemListElement: products.map((product, index) => ({
+      '@type': 'ListItem',
+      position: offset + index + 1,
+      url: `${BASE_URL}${withLocale(productHref(product), locale)}`
+    }))
+  };
+};
+
+/**
  * FAQPage: every active question of the FAQ with its answer (limited HTML is allowed in `text`).
  * Nothing when there are no questions: an empty `mainEntity` makes the markup invalid.
  */

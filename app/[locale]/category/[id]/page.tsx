@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { ProductListJsonLd } from '@/components/ProductListJsonLd';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import React, { Suspense } from 'react';
@@ -85,6 +86,7 @@ const CategoryPage = async ({ params, searchParams }: Props) => {
         />
         <FilterPageLinks id={+id} level='category' />
         {/* all products of the category, with the price and brand filters */}
+        <ProductListJsonLd page={page} products={initialProducts} />
         <ProductFilterPaginated
           banner={
             <Suspense>

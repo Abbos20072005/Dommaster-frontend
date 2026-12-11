@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { ProductListJsonLd } from '@/components/ProductListJsonLd';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { cache } from 'react';
@@ -179,6 +180,7 @@ const SearchPage = async ({ params, searchParams }: Props) => {
             ))}
           </nav>
         )}
+        <ProductListJsonLd page={page} products={initialProducts} />
         <ProductFilterPaginated
           filterDefaultValues={{ brand: brand.id }}
           filters={filters}

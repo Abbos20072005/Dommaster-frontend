@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { Breadcrumbs } from '@/components/Breadcrumbs';
+import { ProductListJsonLd } from '@/components/ProductListJsonLd';
 import { getLocale, getTranslations } from 'next-intl/server';
 import React from 'react';
 
@@ -79,6 +80,7 @@ const FilterLandingPage = async ({ page, searchParams }: Props) => {
           ]}
         />
         <h1 className='text-lg leading-8 font-bold md:text-2xl lg:text-3xl'>{page.title}</h1>
+        <ProductListJsonLd page={pageNumber} products={initialProducts} />
         <ProductFilterPaginated
           filters={[priceFilter]}
           initialPage={pageNumber}
