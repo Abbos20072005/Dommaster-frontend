@@ -1,0 +1,53 @@
+# BUILDEX
+
+> BUILDEX — магазин строительных и отделочных материалов, инструментов и товаров для ремонта в Ташкенте. На сайте могут оформлять заказы частные покупатели и юридические лица.
+
+Продавец товаров и владелец платформы — ООО «ENERGOSNAB», ИНН 308542198. Реквизиты и полные условия продажи опубликованы в публичной оферте.
+
+В каталоге представлены крепёж, ручной и электроинструмент, строительные и отделочные материалы, электрооборудование, сантехника, инженерные системы и товары для сада.
+
+## Основные разделы на русском языке
+
+- [Главная](https://buildex.uz/ru): русская версия сайта BUILDEX.
+- [Каталог](https://buildex.uz/ru/catalog): категории товаров, характеристики, цены и наличие в карточках товаров.
+- [Бренды](https://buildex.uz/ru/brands): список представленных брендов и переход к их товарам.
+- [О компании](https://buildex.uz/ru/about): информация о BUILDEX и его работе в Ташкенте.
+- [Курьерская доставка](https://buildex.uz/ru/courier-delivery): доставка по Ташкенту через Яндекс. Возможность доставки по указанному адресу, стоимость и ориентировочный срок показываются при оформлении заказа.
+- [Самовывоз](https://buildex.uz/ru/pickup): выбор магазина для получения заказа и информация о его готовности.
+- [Способы оплаты](https://buildex.uz/ru/payment-methods): онлайн-оплата UZCARD и HUMO через Atmos; банковский перевод для юридических лиц. Доступные для заказа способы показываются при оформлении.
+- [Возврат и обмен](https://buildex.uz/ru/returns): условия обмена, возврата и обращений по недостаткам товара, требования и исключения.
+- [Для юридических лиц](https://buildex.uz/ru/legal-entities): оформление заказов от имени организации, безналичная оплата и реквизиты.
+- [Магазины](https://buildex.uz/ru/stores): адреса, карта и часы работы магазинов.
+- [Контакты](https://buildex.uz/ru/contacts): каналы связи с BUILDEX. Телефон: +998 77 240 09 09.
+- [Публичная оферта](https://buildex.uz/ru/oferta): сведения о продавце и полные условия использования платформы и покупки товаров.
+
+## Товары и условия заказа
+
+Цены, наличие и характеристики конкретного товара уточняются по его актуальной карточке. Стоимость доставки и итоговые условия заказа проверяются при оформлении. Подробные правила оплаты, обмена и возврата опубликованы на соответствующих страницах сайта.
+
+## O‘zbekcha
+
+BUILDEX — Toshkentdagi qurilish va pardozlash materiallari, asbob-uskunalar va ta’mirlash uchun mahsulotlar do‘koni. Saytda jismoniy va yuridik shaxslar buyurtma rasmiylashtirishi mumkin.
+
+Sotuvchi va platforma egasi — «ENERGOSNAB» MChJ, STIR 308542198. Rekvizitlar va savdoning to‘liq shartlari ommaviy ofertada keltirilgan.
+
+Katalogda mahkamlagichlar, qo‘l va elektr asboblar, qurilish va pardozlash materiallari, elektr jihozlari, santexnika, muhandislik tizimlari hamda bog‘ uchun mahsulotlar mavjud.
+
+## O‘zbek tilidagi asosiy bo‘limlar
+
+- [Bosh sahifa](https://buildex.uz/uz): BUILDEX saytining o‘zbekcha versiyasi.
+- [Katalog](https://buildex.uz/uz/catalog): mahsulot toifalari; xususiyatlar, narx va mavjudlik mahsulot kartochkalarida ko‘rsatiladi.
+- [Brendlar](https://buildex.uz/uz/brands): saytda taqdim etilgan brendlar va ularning mahsulotlari.
+- [Kompaniya haqida](https://buildex.uz/uz/about): BUILDEX va uning Toshkentdagi faoliyati haqida ma’lumot.
+- [Yetkazib berish](https://buildex.uz/uz/courier-delivery): Toshkent bo‘ylab Yandex kuryer orqali yetkazish. Kiritilgan manzilga yetkazish imkoniyati, narxi va taxminiy muddati buyurtmani rasmiylashtirishda ko‘rsatiladi.
+- [Do‘kondan olib ketish](https://buildex.uz/uz/pickup): buyurtmani olish uchun do‘kon tanlash va tayyorligi haqida ma’lumot.
+- [To‘lov usullari](https://buildex.uz/uz/payment-methods): Atmos orqali UZCARD va HUMO kartalari bilan onlayn to‘lov; yuridik shaxslar uchun bank o‘tkazmasi. Buyurtma uchun mavjud usullar rasmiylashtirishda ko‘rsatiladi.
+- [Qaytarish va almashtirish](https://buildex.uz/uz/returns): almashtirish, qaytarish va mahsulot kamchiliklari bo‘yicha murojaat qilish shartlari, talablar va istisnolar.
+- [Yuridik shaxslar uchun](https://buildex.uz/uz/legal-entities): tashkilot nomidan buyurtma berish, pul o‘tkazish yo‘li bilan to‘lov va rekvizitlar.
+- [Do‘konlar](https://buildex.uz/uz/stores): do‘konlar manzillari, xarita va ish vaqti.
+- [Kontaktlar](https://buildex.uz/uz/contacts): BUILDEX bilan bog‘lanish kanallari. Telefon: +998 77 240 09 09.
+- [Ommaviy oferta](https://buildex.uz/uz/oferta): sotuvchi haqidagi ma’lumotlar, platformadan foydalanish va mahsulot xarid qilishning to‘liq shartlari.
+
+## Mahsulotlar va buyurtma shartlari
+
+Muayyan mahsulotning narxi, mavjudligi va xususiyatlari uning joriy kartochkasidan tekshiriladi. Yetkazish narxi va buyurtmaning yakuniy shartlari rasmiylashtirishda ko‘rsatiladi. To‘lov, almashtirish va qaytarishning batafsil qoidalari saytdagi tegishli sahifalarda berilgan.
