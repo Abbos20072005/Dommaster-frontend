@@ -3,14 +3,8 @@ import type { NextRequest } from 'next/server';
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest as Request, NextResponse } from 'next/server';
 
-import {
-  nearestBrandPath,
-  goneProductPath,
-  nearestCatalogPath,
-  productSlugById,
-  toLanguage
-} from './lib/catalogTree';
 import { pageLastModified } from './lib/lastModified';
+import { findOldAddress, goneHtml } from './lib/oldAddress';
 import { splitLocale, withLocale } from './lib/localePath';
 import { routing } from './i18n/routing';
 
@@ -22,45 +16,6 @@ const moveTo = (request: NextRequest, pathname: string, search = request.nextUrl
   url.pathname = pathname;
   url.search = search;
   return NextResponse.redirect(url, 301);
-};
-
-/**
- * The old numeric addresses lead to the readable ones with ONE 301 (BLD-243):
- * /product/2294 -> /product/{slug}-2294, /category/1/191/699 -> /catalog/{a}/{b}/{c},
- * /brand/14?brand=14 -> /brand/{slug}. The language of the address (`/uz/...`) is kept; without
- * one the cookie decides. A category or a brand that is gone leads to the nearest parent
- * (`/category/12/243` -> `/catalog/santehnika`, `/brand/9999` -> `/brands`). A product that is
- * gone leads to the item category the backend names for it (BLD-645); a product without one, or
- * an answer that failed, is left to the page (404).
- */
-const redirectOldAddress = async (request: NextRequest) => {
-  const { pathname, searchParams } = request.nextUrl;
-  const { locale: pathLocale, path } = splitLocale(pathname);
-  const prefixed = pathname !== path;
-  // an address without `/uz` is Russian whatever the cookie says (BLD-488)
-  const language = prefixed ? toLanguage(pathLocale) : toLanguage('ru');
-
-  let target: string | null = null;
-
-  const product = /^\/product\/(\d+)\/?$/.exec(path);
-  const category = /^\/category\/(\d+)(?:\/(\d+))?(?:\/(\d+))?\/?$/.exec(path);
-  const brand = /^\/brand\/(\d+)\/?$/.exec(path);
-
-  if (product) {
-    const slug = await productSlugById(Number(product[1]), language);
-    // a product that is gone leads to its category at once: not a 301 to a page that is a 404
-    target = slug ? `/product/${slug}` : await goneProductPath(Number(product[1]), language);
-  } else if (category) {
-    const ids = category.slice(1).filter(Boolean).map(Number);
-    target = await nearestCatalogPath(ids, language);
-  } else if (brand) {
-    target = await nearestBrandPath(Number(brand[1]), language);
-  }
-  if (!target) return null;
-
-  // `?brand=` repeated the id of the brand: the readable address does not need it
-  searchParams.delete('brand');
-  return moveTo(request, withLocale(target, language), searchParams.toString());
 };
 
 /**
@@ -88,8 +43,18 @@ export default async function proxy(request: NextRequest) {
     return moveTo(request, withLocale('/contacts', prefixed ? shops.locale : 'ru'), '');
   }
 
-  const redirect = await redirectOldAddress(request);
-  if (redirect) return redirect;
+  // BLD-683: an old address goes to the final page with ONE redirect (the language and the current
+  // slug together); a product or an article that is gone for good is a 410
+  const old = await findOldAddress(request.nextUrl.pathname, request.nextUrl.search);
+  if (old) {
+    if ('gone' in old) {
+      return new NextResponse(goneHtml(old.gone), {
+        status: 410,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      });
+    }
+    return moveTo(request, old.pathname, old.search);
+  }
 
   // the Russian site used to be at the root: `/catalog/x` → `/ru/catalog/x`, and a trailing slash is
   // cut, both with ONE 301; the query is kept (the old address of Google, the links of the letters

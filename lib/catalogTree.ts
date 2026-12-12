@@ -281,6 +281,54 @@ export const goneProductPath = async (id: number, language: Language): Promise<s
   return catalogPathByLeaf('productitemcategory', redirect.id, language);
 };
 
+export interface ResolvedAddress {
+  status: 'current' | 'moved' | 'gone' | 'not_found';
+  id: number | null;
+  slug: string | null;
+  redirect?: { type?: string; id?: number } | null;
+}
+
+/** `moved` changes only when the admin changes a slug, so the answer is kept for five minutes */
+const RESOLVE_TTL = 5 * 60 * 1000;
+
+/** `seo/resolve`: what any form of an address is now (`null`: no answer). */
+export const resolveAddress = (
+  type: 'product' | 'news' | 'brand' | 'category' | 'sub_category' | 'item_category',
+  slug: string,
+  language: Language
+): Promise<ResolvedAddress | null> =>
+  cached(
+    `resolve:${type}:${language}:${slug}`,
+    async () => {
+      const data = await fetchApi<{ result?: ResolvedAddress }>(
+        `seo/resolve/?type=${type}&slug=${encodeURIComponent(slug)}`,
+        language
+      );
+      if (!data?.result?.status) throw new Error('the address is not resolved');
+      return data.result;
+    },
+    RESOLVE_TTL
+  ).catch(() => null);
+
+/** the number of pages of a brand's list, as the page counts them (`null`: no answer) */
+export const brandLastPage = (id: number, language: Language): Promise<number | null> =>
+  cached(
+    `brand-pages:${language}:${id}`,
+    async () => {
+      const res = await fetch(`${process.env.API_URL}product/filter/`, {
+        method: 'POST',
+        headers: { 'Accept-Language': language, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ brand: id, page: 1, page_size: 20 })
+      });
+      const data = res.ok
+        ? ((await res.json()) as { result?: { totalElements?: number } })
+        : undefined;
+      if (data?.result?.totalElements === undefined) throw new Error('products are not available');
+      return Math.max(1, Math.ceil(data.result.totalElements / 20));
+    },
+    DATES_TTL
+  ).catch(() => null);
+
 /** the last change of a product (API `updated_at`), for the `Last-Modified` header of its page */
 export const productUpdatedAt = (id: number, language: Language) =>
   cached(
