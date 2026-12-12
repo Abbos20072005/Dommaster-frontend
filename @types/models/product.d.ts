@@ -12,6 +12,10 @@ interface Product {
   is_checked: boolean;
   is_commented: boolean;
   is_favourite: boolean;
+  /** the article of the manufacturer (1C); `null` when there is none */
+  mpn?: string | null;
+  /** the barcode (EAN/UPC); `null` when there is none */
+  gtin?: string | null;
   name: string;
   /** the readable address of the product: `{name}-{id}` (the language of the request) */
   slug?: string;

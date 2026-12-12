@@ -262,6 +262,9 @@ export const productJsonLd = (product: Product, locale: string) => {
     '@type': 'Product',
     name: product.name,
     sku: String(product.id),
+    // only what the API gives (BLD-705): no value is made up, the id of the shop is not an `mpn`
+    ...(product.mpn?.trim() ? { mpn: product.mpn.trim() } : {}),
+    ...(product.gtin?.trim() ? { gtin: product.gtin.trim() } : {}),
     url,
     ...(images.length ? { image: images } : {}),
     ...(product.description ? { description: htmlToText(product.description, 300) } : {}),
