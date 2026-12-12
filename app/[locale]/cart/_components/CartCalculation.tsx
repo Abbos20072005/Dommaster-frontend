@@ -11,12 +11,14 @@ import { formatPrice } from '@/lib/utils';
 import { AuthDialog, useAuth } from '@/modules/auth';
 import { CallbackDialog } from '@/modules/callback';
 import { useCart } from '@/modules/cart';
+import { useFreeDelivery } from '@/modules/cart/useFreeDelivery';
 
 export const CartCalculation = () => {
   const t = useTranslations();
   const { user } = useAuth();
   const { cart, availableCartItems, isFetching } = useCart();
   const router = useRouter();
+  const { isFree, left } = useFreeDelivery(cart?.total_price);
 
   return (
     <Card className='sticky top-20' variant='outline'>
@@ -41,6 +43,17 @@ export const CartCalculation = () => {
               -{formatPrice(cart.saved_price)} {t('sum')}
             </p>
           </div>
+        )}
+        {isFree && (
+          <div className='align-center flex justify-between gap-1 text-sm'>
+            <p>{t('Delivery price')}</p>
+            <p className='text-primary'>{t('Free')}</p>
+          </div>
+        )}
+        {left !== null && (
+          <p className='text-muted-foreground text-xs'>
+            {t('Free delivery left', { amount: formatPrice(left) })}
+          </p>
         )}
         <div className='align-center flex justify-between gap-1 text-xl font-bold'>
           <p>{t('Total')}</p>

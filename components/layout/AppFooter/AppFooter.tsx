@@ -1,8 +1,10 @@
-import { useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import React from 'react';
 
 import { BaseLayout } from '@/components/layout/BaseLayout';
 import { Separator } from '@/components/ui/separator';
+import { toLanguage } from '@/lib/catalogTree';
+import { getCompanyInfo, phoneHref } from '@/lib/companyInfo';
 import { cn } from '@/lib/utils';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 
@@ -10,8 +12,14 @@ import { Links, MobileAppLinks, Socials } from './components';
 
 interface Props extends React.ComponentProps<'footer'> {}
 
-export const AppFooter = ({ className, children, ...props }: Props) => {
-  const t = useTranslations();
+export const AppFooter = async ({ className, children, ...props }: Props) => {
+  const t = await getTranslations();
+  // the contacts of the admin panel (BLD-699); the site's own while a field is empty there
+  const info = await getCompanyInfo(toLanguage(await getLocale()));
+  const phone = info.phone ?? CONTACT_PHONE;
+  const href = info.phone ? phoneHref(info.phone) : CONTACT_PHONE_HREF;
+  const hours = info.workingHours ?? t('Mon – Sun: from 09:00 – 18:00');
+  const address = info.address ?? t('Footer address');
   return (
     <footer
       className={cn(
@@ -28,11 +36,11 @@ export const AppFooter = ({ className, children, ...props }: Props) => {
             <div className='text-muted-foreground mb-1 text-sm'>
               {t('Have a question? Call us')}
             </div>
-            <a href={CONTACT_PHONE_HREF} className='inline-block py-1 text-lg font-semibold'>
-              {CONTACT_PHONE}
+            <a href={href} className='inline-block py-1 text-lg font-semibold'>
+              {phone}
             </a>
-            <p className='text-muted-foreground text-sm'>{t('Mon – Sun: from 09:00 – 18:00')}</p>
-            <p className='text-muted-foreground text-sm'>{t('Footer address')}</p>
+            <p className='text-muted-foreground text-sm'>{hours}</p>
+            <p className='text-muted-foreground text-sm'>{address}</p>
           </div>
           <Links />
           <p className='text-muted-foreground text-xs'>
@@ -47,13 +55,13 @@ export const AppFooter = ({ className, children, ...props }: Props) => {
           <div className='shrink-0'>
             <div className='mb-5'>
               <div className='mb-3 text-sm font-medium'>{t('Have a question? Call us')}</div>
-              <a href={CONTACT_PHONE_HREF} className='text-2xl font-semibold whitespace-nowrap'>
-                {CONTACT_PHONE}
+              <a href={href} className='text-2xl font-semibold whitespace-nowrap'>
+                {phone}
               </a>
             </div>
             <div>
-              <p>{t('Mon – Sun: from 09:00 – 18:00')}</p>
-              <p>{t('Footer address')}</p>
+              <p>{hours}</p>
+              <p>{address}</p>
             </div>
 
             <Socials />

@@ -12,6 +12,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { trackShippingInfo } from '@/lib/analytics';
 import { cn, formatPrice, limitDecimalPlaces } from '@/lib/utils';
 import { useCart } from '@/modules/cart';
+import { useFreeDelivery } from '@/modules/cart/useFreeDelivery';
 import { getCustomerAddresses, postDeliveryCheckPrice } from '@/utils/api/requests';
 import { DELIVERY_TYPE, STORE_LOCATION } from '@/utils/constants';
 import { useCheckoutStore } from '@/utils/stores';
@@ -29,7 +30,8 @@ const getErrorMessage = (error: unknown) => {
 // The delivery address + the price in one compact card. Delivery is the only way (BLD-698).
 export const DeliveryTypeSelector = () => {
   const t = useTranslations();
-  const { availableCartItems } = useCart();
+  const { availableCartItems, cart } = useCart();
+  const { isFree } = useFreeDelivery(cart?.total_price);
   const { deliveryType, setDeliveryPrice } = useCheckoutStore();
   const getAddressesQuery = useQuery({
     queryKey: ['customerAddresses'],
@@ -68,7 +70,7 @@ export const DeliveryTypeSelector = () => {
           ]
         }
       }),
-    enabled: isDelivery && !!defaultAddress && !!availableCartItems.length,
+    enabled: isDelivery && !isFree && !!defaultAddress && !!availableCartItems.length,
     refetchInterval: (query) => (query.state.data ? PRICE_REFRESH_INTERVAL : false)
   });
 
@@ -85,8 +87,9 @@ export const DeliveryTypeSelector = () => {
   }, [availableCartItems]);
 
   React.useEffect(() => {
-    setDeliveryPrice(isDelivery ? normalizedPrice : null);
-  }, [isDelivery, normalizedPrice, setDeliveryPrice]);
+    // a free delivery (BLD-699) is 0; the server saves 0 whatever is sent
+    setDeliveryPrice(isDelivery ? (isFree ? '0' : normalizedPrice) : null);
+  }, [isDelivery, isFree, normalizedPrice, setDeliveryPrice]);
 
   return (
     <Card variant='subtle'>
@@ -100,7 +103,17 @@ export const DeliveryTypeSelector = () => {
         {/* Yetkazib berish narxi (manzil tanlangandan keyin) */}
         {isDelivery && defaultAddress && (
           <div className='bg-background flex items-center rounded-xl px-3 py-2.5'>
-            {checkPriceResult ? (
+            {isFree ? (
+              <div className='flex w-full items-center justify-between gap-2'>
+                <div className='min-w-0'>
+                  <p className='text-sm'>{t('Delivery price')}</p>
+                  <p className='text-muted-foreground text-xs'>
+                    {t('Delivery time operator will confirm')}
+                  </p>
+                </div>
+                <p className='text-primary font-bold md:text-lg'>{t('Free')}</p>
+              </div>
+            ) : checkPriceResult ? (
               <div className='flex w-full items-center justify-between gap-2'>
                 <div className='min-w-0'>
                   <p className='text-sm'>{t('Delivery price')}</p>

@@ -21,6 +21,7 @@ import {
 import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/modules/auth';
 import { useCart } from '@/modules/cart';
+import { useFreeDelivery } from '@/modules/cart/useFreeDelivery';
 import {
   getCustomerAddresses,
   getCustomerCards,
@@ -70,6 +71,7 @@ export const PriceCalculationCard = () => {
   const isDeliveryPriceSelected = isDelivery ? !!deliveryPrice : true;
   const deliveryTotal = isDelivery && deliveryPrice ? Number(deliveryPrice) : 0;
   const totalPrice = (promo?.total_price ?? cart?.total_price ?? 0) + deliveryTotal;
+  const { left } = useFreeDelivery(cart?.total_price);
 
   const selectedPaymentMethod = getCheckoutPaymentMethod(paymentMethod);
   const isAtmos = paymentMethod === 'atmos';
@@ -226,9 +228,7 @@ export const PriceCalculationCard = () => {
         {isDelivery && !!deliveryPrice && (
           <div className='align-center flex justify-between gap-1 text-sm'>
             <p>{t('Delivery price')}</p>
-            <span>
-              {formatPrice(deliveryPrice)} {t('sum')}
-            </span>
+            <span>{Number(deliveryPrice) ? ` ${t('sum')}` : t('Free')}</span>
           </div>
         )}
         {/* pickup costs nothing to deliver */}
@@ -237,6 +237,11 @@ export const PriceCalculationCard = () => {
             <p>{t('Delivery price')}</p>
             <span>0 {t('sum')}</span>
           </div>
+        )}
+        {left !== null && (
+          <p className='text-muted-foreground text-xs'>
+            {t('Free delivery left', { amount: formatPrice(left) })}
+          </p>
         )}
         <div className='align-center flex justify-between gap-1 text-xl font-bold'>
           <p>{t('Total')}</p>

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-import { LIFTING_ENABLED, PRO_PUBLIC } from '@/lib/features';
+import { LIFTING_ENABLED, PICKUP_ENABLED, PRO_PUBLIC } from '@/lib/features';
 import { languagePair } from '@/lib/sitemap';
 
 /**
@@ -21,7 +21,7 @@ const PAGES: [path: string, lastModified: string][] = [
   ['/faq', '2026-11-24'],
   ['/contacts', '2026-12-11'],
   ['/services', '2026-10-28'],
-  ['/pickup', '2026-10-27'],
+  ...(PICKUP_ENABLED ? ([['/pickup', '2026-10-27']] as [string, string][]) : []),
   ...(LIFTING_ENABLED ? ([['/lifting', '2026-10-27']] as [string, string][]) : []),
   ['/legal-entities', '2026-10-27'],
   // opened with the launch (BLD-696); put the day of the launch deploy as `lastmod` when it is set

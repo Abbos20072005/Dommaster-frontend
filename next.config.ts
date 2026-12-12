@@ -2,7 +2,7 @@ import type { NextConfig } from 'next';
 
 import createNextIntlPlugin from 'next-intl/plugin';
 
-import { LIFTING_ENABLED } from './lib/features';
+import { LIFTING_ENABLED, PICKUP_ENABLED } from './lib/features';
 
 const withNextIntl = createNextIntlPlugin();
 
@@ -58,6 +58,14 @@ const nextConfig: NextConfig = {
         { source: `${prefix}/news`, destination: '/ru/blogs', permanent: true },
         { source: `${prefix}/news/:id`, destination: '/ru/blogs/:id', permanent: true }
       ]),
+      // there is no pickup (BLD-699): its page leads to the delivery
+      ...(PICKUP_ENABLED
+        ? []
+        : [
+            { source: '/pickup', destination: '/ru/courier-delivery', permanent: false },
+            { source: '/ru/pickup', destination: '/ru/courier-delivery', permanent: false },
+            { source: '/uz/pickup', destination: '/uz/courier-delivery', permanent: false }
+          ]),
       // the lifting to a floor is not offered yet (BLD-458): its page leads to the delivery
       // (temporary, until `LIFTING_ENABLED` is turned on)
       ...(LIFTING_ENABLED

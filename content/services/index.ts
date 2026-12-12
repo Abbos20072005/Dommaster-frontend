@@ -2,7 +2,7 @@
  * /services (BLD-252): the entrance to the service pages. A short intro and one card for each
  * page; the texts only name what the pages already say (no prices, terms or promises).
  */
-import { LIFTING_ENABLED } from '@/lib/features';
+import { LIFTING_ENABLED, PICKUP_ENABLED } from '@/lib/features';
 
 export interface ServicesIndexContent {
   /** `<title>` with the site suffix (30–65 characters) */
@@ -27,11 +27,15 @@ export const servicesIndexPage: Record<'uz' | 'ru', ServicesIndexContent> = {
         text: "Toshkent bo'ylab Yandex kuryer orqali yetkazish: shartlar va tartib.",
         href: '/courier-delivery'
       },
-      {
-        title: "Do'kondan olib ketish",
-        text: "Buyurtmani do'kondan olib ketish: manzillar va olish tartibi.",
-        href: '/pickup'
-      },
+      ...(PICKUP_ENABLED
+        ? [
+            {
+              title: "Do'kondan olib ketish",
+              text: "Buyurtmani do'kondan olib ketish: manzillar va olish tartibi.",
+              href: '/pickup'
+            }
+          ]
+        : []),
       ...(LIFTING_ENABLED
         ? [
             {
@@ -43,7 +47,7 @@ export const servicesIndexPage: Record<'uz' | 'ru', ServicesIndexContent> = {
         : []),
       {
         title: 'Yuridik shaxslar uchun',
-        text: "Tashkilot nomidan buyurtma: rekvizitlar va rasmiylashtirish.",
+        text: 'Tashkilot nomidan buyurtma: rekvizitlar va rasmiylashtirish.',
         href: '/legal-entities'
       },
       {
@@ -66,11 +70,15 @@ export const servicesIndexPage: Record<'uz' | 'ru', ServicesIndexContent> = {
         text: 'Доставка по Ташкенту курьером Яндекс: условия и порядок.',
         href: '/courier-delivery'
       },
-      {
-        title: 'Самовывоз',
-        text: 'Заберите заказ в магазине: адреса и порядок получения.',
-        href: '/pickup'
-      },
+      ...(PICKUP_ENABLED
+        ? [
+            {
+              title: 'Самовывоз',
+              text: 'Заберите заказ в магазине: адреса и порядок получения.',
+              href: '/pickup'
+            }
+          ]
+        : []),
       ...(LIFTING_ENABLED
         ? [
             {

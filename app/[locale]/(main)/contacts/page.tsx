@@ -1,8 +1,17 @@
+import { getLocale } from 'next-intl/server';
+
 import { getTrustMetadata, TrustPage } from '@/components/TrustPage';
-import { contactsPage } from '@/content/trust/contacts';
+import { contactsWithInfo } from '@/content/trust/contacts';
+import { toLanguage } from '@/lib/catalogTree';
+import { getCompanyInfo } from '@/lib/companyInfo';
 
-export const generateMetadata = () => getTrustMetadata(contactsPage);
+const getContent = async () => {
+  const language = toLanguage(await getLocale());
+  return contactsWithInfo(language, await getCompanyInfo(language));
+};
 
-const ContactsPage = () => <TrustPage content={contactsPage} />;
+export const generateMetadata = async () => getTrustMetadata(await getContent());
+
+const ContactsPage = async () => <TrustPage content={await getContent()} />;
 
 export default ContactsPage;

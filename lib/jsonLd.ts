@@ -1,5 +1,6 @@
 import { BASE_URL, CONTACT_PHONE, SOCIAL_LINKS } from '@/utils/constants';
 
+import type { CompanyInfo } from './companyInfo';
 import { cutAtWord, htmlToText } from './seo';
 import { withLocale } from './localePath';
 import { hasBrand, newsHref, productHref } from './urls';
@@ -35,9 +36,9 @@ const TEXTS = {
 
 const companyTexts = (locale: string) => (locale === 'ru' ? TEXTS.ru : TEXTS.uz);
 
-const postalAddress = (locale: string) => ({
+const postalAddress = (locale: string, street?: string) => ({
   '@type': 'PostalAddress',
-  streetAddress: companyTexts(locale).street,
+  streetAddress: street ?? companyTexts(locale).street,
   addressLocality: companyTexts(locale).city,
   addressCountry: 'UZ'
 });
@@ -59,7 +60,10 @@ const phone = CONTACT_PHONE.replace(/\s/g, '');
  * has no store to visit, so there is no `Store` markup (BLD-698); the address is the office, the
  * phone and the chat work every day 09:00–18:00.
  */
-export const siteJsonLd = (locale: string) => {
+export const siteJsonLd = (locale: string, info: CompanyInfo = {}) => {
+  // the admin panel first (BLD-699), the confirmed values while a field is empty there
+  const telephone = info.phone?.replace(/\s/g, '') ?? phone;
+  const email = info.email ?? COMPANY.email;
   // the address of the page's language (`/ru`, `/uz`); the `@id`s are only names and stay the same
   const home = `${BASE_URL}${withLocale('/', locale)}`;
 
@@ -69,19 +73,19 @@ export const siteJsonLd = (locale: string) => {
       '@type': 'Organization',
       '@id': `${BASE_URL}/#organization`,
       name: COMPANY.name,
-      legalName: companyTexts(locale).legalName,
+      legalName: info.legalName ?? companyTexts(locale).legalName,
       disambiguatingDescription: companyTexts(locale).disambiguating,
-      taxID: COMPANY.taxId,
+      taxID: info.inn ?? COMPANY.taxId,
       url: home,
       logo: COMPANY.logo,
-      telephone: phone,
-      email: COMPANY.email,
-      address: postalAddress(locale),
+      telephone,
+      email,
+      address: postalAddress(locale, info.address),
       contactPoint: {
         '@type': 'ContactPoint',
         contactType: 'customer service',
-        telephone: phone,
-        email: COMPANY.email,
+        telephone,
+        email,
         hoursAvailable: everyDay('09:00', '18:00')
       },
       ...(sameAs.length ? { sameAs } : {})

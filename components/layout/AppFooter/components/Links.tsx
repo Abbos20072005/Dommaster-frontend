@@ -6,7 +6,7 @@ import { useLocaleChange } from '@/components/layout/AppHeader/components/Header
 import { Link, usePathname } from '@/i18n/navigation';
 import { LOCALE_LABELS, routing, type Locale } from '@/i18n/routing';
 import { openCookieSettings } from '@/lib/consent';
-import { LIFTING_ENABLED, PRO_PUBLIC } from '@/lib/features';
+import { LIFTING_ENABLED, PICKUP_ENABLED, PRO_PUBLIC } from '@/lib/features';
 
 const linkClass =
   'hover:text-secondary inline-block py-1 text-sm leading-[200%] whitespace-nowrap transition-colors md:py-0';
@@ -18,7 +18,7 @@ const COLUMNS = [
     links: [
       { href: '/courier-delivery', label: 'Delivery by courier' },
       { href: '/payment-methods', label: 'Payment methods' },
-      { href: '/pickup', label: 'Pickup' },
+      ...(PICKUP_ENABLED ? [{ href: '/pickup', label: 'Pickup' }] : []),
       ...(LIFTING_ENABLED ? [{ href: '/lifting', label: 'Floor lifting' }] : []),
       { href: '/returns', label: 'Returns' },
       { href: '/returns#kafolat', label: 'Warranty' }

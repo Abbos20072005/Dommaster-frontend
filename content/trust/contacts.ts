@@ -1,5 +1,8 @@
 import type { TrustPageSet } from './types';
 
+import { phoneHref, type CompanyInfo } from '@/lib/companyInfo';
+import { CONTACT_PHONE } from '@/utils/constants/contacts';
+
 /**
  * /contacts (BLD-103). One phone number. The map point is not decided yet (Yandex or Google,
  * the exact coordinates), so the page has no map.
@@ -33,7 +36,7 @@ export const contactsPage: TrustPageSet = {
       {
         type: 'kv',
         rows: [
-          { key: 'Sotuvchi', value: "«ENERGOSNAB» MChJ (Buildex brendi)" },
+          { key: 'Sotuvchi', value: '«ENERGOSNAB» MChJ (Buildex brendi)' },
           { key: 'STIR', value: '308542198' },
           {
             key: 'Yuridik manzil',
@@ -43,7 +46,7 @@ export const contactsPage: TrustPageSet = {
           {
             key: 'Bank',
             value:
-              "H/r: 20208000705400780001 · MFO: 01158 · «Kapitalbank» ATB Yagona filiali, Toshkent"
+              'H/r: 20208000705400780001 · MFO: 01158 · «Kapitalbank» ATB Yagona filiali, Toshkent'
           }
         ]
       },
@@ -92,12 +95,12 @@ export const contactsPage: TrustPageSet = {
           { key: 'ИНН', value: '308542198' },
           {
             key: 'Юридический адрес',
-            value:
-              'г. Ташкент, Чиланзарский р-н, МФЙ Катта Чиланзар-1, ул. Арнасой, дом 10А'
+            value: 'г. Ташкент, Чиланзарский р-н, МФЙ Катта Чиланзар-1, ул. Арнасой, дом 10А'
           },
           {
             key: 'Банк',
-            value: 'Р/с: 20208000705400780001 · МФО: 01158 · АКБ «КапиталБанк», Ягона филиал, г. Ташкент'
+            value:
+              'Р/с: 20208000705400780001 · МФО: 01158 · АКБ «КапиталБанк», Ягона филиал, г. Ташкент'
           }
         ]
       },
@@ -114,4 +117,55 @@ export const contactsPage: TrustPageSet = {
       }
     ]
   }
+};
+
+/** the rows of the page that the admin panel holds (BLD-699), by their key in each language */
+const INFO_KEYS = {
+  uz: {
+    Telefon: 'phone',
+    'Ish vaqti': 'workingHours',
+    'Elektron pochta': 'email',
+    Manzil: 'address',
+    Sotuvchi: 'legalName',
+    STIR: 'inn'
+  },
+  ru: {
+    Телефон: 'phone',
+    'Время работы': 'workingHours',
+    'Электронная почта': 'email',
+    Адрес: 'address',
+    Продавец: 'legalName',
+    ИНН: 'inn'
+  }
+} as const;
+
+/** The page with the values of `base/info/`; a field that is empty there keeps the text above. */
+export const contactsWithInfo = (language: 'uz' | 'ru', info: CompanyInfo): TrustPageSet => {
+  const content = contactsPage[language];
+  const keys: Record<string, keyof CompanyInfo> = INFO_KEYS[language];
+
+  return {
+    ...contactsPage,
+    [language]: {
+      ...content,
+      description: info.phone
+        ? content.description.replace(CONTACT_PHONE, info.phone)
+        : content.description,
+      blocks: content.blocks.map((block) =>
+        block.type !== 'kv'
+          ? block
+          : {
+              ...block,
+              rows: block.rows.map((row) => {
+                const field = keys[row.key];
+                const value = field ? info[field] : undefined;
+                if (!value) return row;
+                if (field === 'phone') return { ...row, value, href: phoneHref(value) };
+                if (field === 'email') return { ...row, value, href: `mailto:${value}` };
+                return { ...row, value };
+              })
+            }
+      )
+    }
+  };
 };
