@@ -1,7 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
-import { MobileHeader } from '@/components/layout';
+import { BaseLayout, MobileHeader } from '@/components/layout';
 
 import {
   AddsBrandsSection,
@@ -34,6 +34,11 @@ const Home = () => {
       <h1 className='sr-only'>{t('Home h1')}</h1>
       <MobileHeader />
       <div className='mt-2 space-y-6 md:mt-4 lg:space-y-8 xl:space-y-10'>
+        {/* the short text of the home page, approved on 12.12 (BLD-707): word for word, in the HTML
+            of the server, never folded */}
+        <BaseLayout>
+          <p className='text-muted-foreground text-sm md:text-base'>{t('Home intro')}</p>
+        </BaseLayout>
         <div className='space-y-4 md:space-y-6'>
           {/* Vaqtincha o'chirilgan (afzalliklar kartalari):
           <BenefitsCards />
