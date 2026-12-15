@@ -43,15 +43,51 @@ const COLUMNS = [
   }
 ];
 
-export const Links = () => {
+interface LinksProps {
+  /** the footer of a computer puts the language apart, on the right; by default all in one */
+  part?: 'columns' | 'language';
+}
+
+export const Links = ({ part }: LinksProps) => {
   const t = useTranslations();
   const currentLocale = useLocale() as Locale;
   const pathname = usePathname();
   const { changeLocale } = useLocaleChange();
 
+  const language = (
+    <div>
+      <p className='mb-2 text-base font-semibold whitespace-nowrap md:mb-3 md:text-lg'>
+        {t('Language')}
+      </p>
+      <ul>
+        {routing.locales.map((locale) => (
+          <li key={locale}>
+            <Link
+              aria-current={locale === currentLocale ? 'true' : undefined}
+              className={linkClass}
+              href={pathname}
+              locale={locale}
+              onClick={(event) => {
+                // the same change as in the menu: the cookie, then the page in the other language
+                event.preventDefault();
+                changeLocale(locale);
+              }}
+            >
+              {LOCALE_LABELS[locale].full}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+
+  // the language as plain links (`<a href="/uz/...">`): the switcher of the header is a menu
+  // that a crawler does not open (BLD-675)
+  if (part === 'language') return language;
+
   return (
     // on a larger screen the three columns stand in one row (the third one fell to a second row)
-    <div className='flex flex-wrap gap-x-10 gap-y-6 md:flex-nowrap'>
+    <div className='flex flex-wrap gap-x-10 gap-y-6 md:flex-nowrap md:gap-x-6'>
       {COLUMNS.map((column) => (
         <div key={column.title}>
           <p className='mb-2 text-base font-semibold whitespace-nowrap md:mb-3 md:text-lg'>
@@ -75,32 +111,7 @@ export const Links = () => {
           </ul>
         </div>
       ))}
-      {/* the language as plain links (`<a href="/uz/...">`): the switcher of the header is a menu
-          that a crawler does not open (BLD-675) */}
-      <div>
-        <p className='mb-2 text-base font-semibold whitespace-nowrap md:mb-3 md:text-lg'>
-          {t('Language')}
-        </p>
-        <ul>
-          {routing.locales.map((locale) => (
-            <li key={locale}>
-              <Link
-                aria-current={locale === currentLocale ? 'true' : undefined}
-                className={linkClass}
-                href={pathname}
-                locale={locale}
-                onClick={(event) => {
-                  // the same change as in the menu: the cookie, then the page in the other language
-                  event.preventDefault();
-                  changeLocale(locale);
-                }}
-              >
-                {LOCALE_LABELS[locale].full}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </div>
+      {part !== 'columns' && language}
     </div>
   );
 };

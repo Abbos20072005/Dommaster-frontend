@@ -27,24 +27,24 @@ export const MobileAppLinks = () => {
             {t('Point your camera at the QR to download the app')}
           </p>
           <div className='flex shrink-0 gap-3'>
-          {STORES.map((store) => (
-            <a key={store.name} className='block w-[100px] text-center' href={store.href}>
-              <Image
-                alt={`${store.name} QR`}
-                className='size-[100px] rounded-lg bg-white object-contain'
-                height={100}
-                src={store.qr}
-                width={100}
-              />
-              <Image
-                alt={store.name}
-                className='mt-2 h-auto w-[100px]'
-                height={30}
-                src={store.badge}
-                width={100}
-              />
-            </a>
-          ))}
+            {STORES.map((store) => (
+              <a key={store.name} className='block w-[100px] text-center' href={store.href}>
+                <Image
+                  alt={`${store.name} QR`}
+                  className='size-[100px] rounded-lg bg-white object-contain'
+                  height={100}
+                  src={store.qr}
+                  width={100}
+                />
+                <Image
+                  alt={store.name}
+                  className='mt-2 h-auto w-[100px]'
+                  height={30}
+                  src={store.badge}
+                  width={100}
+                />
+              </a>
+            ))}
           </div>
         </div>
         {/* Telefon karta ichida, pastki qismi karta chetida kesilgan */}

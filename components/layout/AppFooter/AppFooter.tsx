@@ -51,8 +51,8 @@ export const AppFooter = async ({ className, children, ...props }: Props) => {
       <BaseLayout className='hidden md:block'>
         {/* one row while it fits (the phone, the three columns of links, the app card); when it
             does not, the last block goes to the next row instead of squeezing the others */}
-        <div className='flex flex-wrap items-start justify-between gap-x-10 gap-y-8'>
-          <div className='shrink-0'>
+        <div className='flex flex-wrap items-start gap-x-6 gap-y-8'>
+          <div className='max-w-[260px] shrink-0'>
             <div className='mb-5'>
               <div className='mb-3 text-sm font-medium'>{t('Have a question? Call us')}</div>
               <a href={href} className='text-2xl font-semibold whitespace-nowrap'>
@@ -67,7 +67,12 @@ export const AppFooter = async ({ className, children, ...props }: Props) => {
             <Socials />
           </div>
 
-          <Links />
+          <Links part='columns' />
+
+          {/* the language on the right, next to the app card */}
+          <div className='ml-auto'>
+            <Links part='language' />
+          </div>
 
           <MobileAppLinks />
         </div>
