@@ -5,14 +5,14 @@ import React from 'react';
 const STORES = [
   {
     name: 'Google Play',
-    href: 'https://play.google.com/store/apps/details?id=uz.buildex.go',
-    qr: '/footer/qr-google-play.webp',
+    href: 'https://play.google.com/store/apps/details?id=uz.buildex.app',
+    qr: '/footer/qr-buildex-go-play.webp',
     badge: '/footer/badge-google-play.png'
   },
   {
     name: 'App Store',
-    href: 'https://apps.apple.com/uz/app/buildex-go/id6755352149',
-    qr: '/footer/qr-app-store.webp',
+    href: 'https://apps.apple.com/uz/app/buildex-go-qurilish-bozori/id6843895737',
+    qr: '/footer/qr-buildex-go-appstore.webp',
     badge: '/footer/badge-app-store.png'
   }
 ];
