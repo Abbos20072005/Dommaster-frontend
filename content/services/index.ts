@@ -15,12 +15,12 @@ export interface ServicesIndexContent {
 
 export const servicesIndexPage: Record<'uz' | 'ru', ServicesIndexContent> = {
   uz: {
-    title: "Buildex xizmatlari: yetkazish, do'kondan olib ketish",
+    title: 'Buildex xizmatlari: yetkazib berish va buyurtma',
     description:
-      "Buildex xizmatlari: Toshkent bo'ylab Yandex kuryer orqali yetkazish, do'kondan olib ketish, yuridik shaxslar va prorablar uchun buyurtma.",
+      "Buildex xizmatlari: Toshkent bo'ylab Yandex kuryer orqali yetkazish, yuridik shaxslar va prorablar uchun buyurtma.",
     h1: 'Xizmatlar',
     intro:
-      "Buyurtmani qanday olish va rasmiylashtirishni tanlang: Yandex kuryer orqali yetkazish, do'kondan olib ketish, tashkilotlar va usta-prorablar uchun alohida sahifalar.",
+      'Buyurtmani qanday olish va rasmiylashtirishni tanlang: Yandex kuryer orqali yetkazish, tashkilotlar va usta-prorablar uchun alohida sahifalar.',
     cards: [
       {
         title: 'Kuryer yetkazish',
@@ -58,12 +58,12 @@ export const servicesIndexPage: Record<'uz' | 'ru', ServicesIndexContent> = {
     ]
   },
   ru: {
-    title: 'Услуги Buildex: доставка, самовывоз из магазина',
+    title: 'Услуги Buildex: доставка по Ташкенту и заказы',
     description:
-      'Услуги Buildex: доставка по Ташкенту курьером Яндекс, самовывоз из магазинов, заказ для юридических лиц и прорабов.',
+      'Услуги Buildex: доставка по Ташкенту курьером Яндекс, заказ для юридических лиц и прорабов.',
     h1: 'Услуги',
     intro:
-      'Выберите, как получить и оформить заказ: доставка курьером Яндекс, самовывоз из магазина, отдельные страницы для организаций и мастеров-прорабов.',
+      'Выберите, как получить и оформить заказ: доставка курьером Яндекс, отдельные страницы для организаций и мастеров-прорабов.',
     cards: [
       {
         title: 'Доставка',

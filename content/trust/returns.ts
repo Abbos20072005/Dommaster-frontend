@@ -52,7 +52,7 @@ export const returnsPage: TrustPageSet = {
           },
           {
             title: 'Tovarni topshiring.',
-            text: "Manzil: Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A-uy, yoki buyurtmada ko'rsatilgan Buildex olib ketish nuqtasi. Yirik tovarni o'zimiz olib ketishni siz bilan kelishamiz."
+            text: "Manzil: Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A-uy. Yirik tovarni qaytarib olish tartibini siz bilan kelishamiz."
           },
           {
             title: 'Pulni qaytaramiz.',
@@ -142,7 +142,7 @@ export const returnsPage: TrustPageSet = {
           },
           {
             title: 'Передайте товар.',
-            text: 'Адрес: Ташкент, Чиланзарский район, ул. Арнасой, 10А, или пункт выдачи Buildex, указанный в заказе. Вывоз крупного товара согласуем с вами.'
+            text: 'Адрес: Ташкент, Чиланзарский район, ул. Арнасой, 10А. Вывоз крупного товара согласуем с вами.'
           },
           {
             title: 'Вернём деньги',
