@@ -1,7 +1,8 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { format } from 'date-fns';
+import { CheckCheckIcon, CheckIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React from 'react';
@@ -9,7 +10,7 @@ import React from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/spinner';
 import { cn } from '@/lib/utils';
-import { getChatMessages } from '@/utils/api/requests';
+import { getChatMessages, readChatMessages } from '@/utils/api/requests';
 
 export const MessageList = () => {
   const t = useTranslations();
@@ -21,6 +22,18 @@ export const MessageList = () => {
   });
 
   const messages = getChatMessagesQuery.data?.data.result;
+
+  // the list lives only while the window is open: opening it (and every new message) tells the
+  // server the customer has seen everything up to the last one
+  const lastId = messages?.at(-1)?.id;
+  const queryClient = useQueryClient();
+  const { mutate: markRead } = useMutation({
+    mutationFn: readChatMessages,
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['chat-unread'] })
+  });
+  React.useEffect(() => {
+    if (lastId) markRead(lastId);
+  }, [lastId, markRead]);
 
   React.useEffect(() => {
     const chatMessageList = document.getElementById('chat-message-list');
@@ -86,8 +99,17 @@ export const MessageList = () => {
                   />
                 )}
                 <p className='text-sm'>{message.message}</p>
-                <p className='text-muted-foreground mt-1 text-end text-xs'>
+                <p className='text-muted-foreground mt-1 flex items-center justify-end gap-1 text-xs'>
                   {format(message.created_at, 'HH:mm')}
+                  {!message.is_answer &&
+                    (message.is_read ? (
+                      <CheckCheckIcon
+                        aria-label={t('Message read')}
+                        className='text-primary size-3.5'
+                      />
+                    ) : (
+                      <CheckIcon aria-label={t('Message sent')} className='size-3.5' />
+                    ))}
                 </p>
               </div>
             </li>

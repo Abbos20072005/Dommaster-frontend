@@ -7,7 +7,7 @@ import React from 'react';
 
 import { TelegramLink } from '@/components/TelegramLink';
 import { Button } from '@/components/ui/button';
-import { ChatDialog } from '@/modules/chat';
+import { ChatDialog, ChatUnreadBadge } from '@/modules/chat';
 
 export const FloatingActions = () => {
   const t = useTranslations();
@@ -21,8 +21,14 @@ export const FloatingActions = () => {
         </TelegramLink>
       </Button>
       <ChatDialog asChild>
-        <Button aria-label={t('Chat')} className='rounded-full' size='iconLg' variant='secondary'>
+        <Button
+          aria-label={t('Chat')}
+          className='relative rounded-full'
+          size='iconLg'
+          variant='secondary'
+        >
           <MessageSquareTextIcon className='size-6' />
+          <ChatUnreadBadge className='absolute -top-1 -right-1' />
         </Button>
       </ChatDialog>
     </div>

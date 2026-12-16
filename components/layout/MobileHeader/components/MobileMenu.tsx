@@ -32,7 +32,7 @@ import { LOCALE_LABELS, routing } from '@/i18n/routing';
 import { categoryHref } from '@/lib/urls';
 import { cn } from '@/lib/utils';
 import { CallbackDialog } from '@/modules/callback';
-import { ChatDialog } from '@/modules/chat';
+import { ChatDialog, ChatUnreadBadge } from '@/modules/chat';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 
 import { useMainCategories } from './CategoryChips';
@@ -126,6 +126,7 @@ export const MobileMenu = () => {
               <button className={ROW} type='button'>
                 <MessageSquareTextIcon className='size-4 text-[#6B7685]' />
                 {t('Chat')}
+                <ChatUnreadBadge className='ml-auto' />
               </button>
             </ChatDialog>
             <CallbackDialog location='header'>

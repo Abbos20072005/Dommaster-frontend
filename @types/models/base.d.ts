@@ -42,7 +42,10 @@ interface ChatMessage {
   id: number;
   image: string | null;
   is_answer: boolean;
+  /** the other side has seen it: the operator the customer's, the customer an answer */
+  is_read?: boolean;
   message: string;
+  read_at?: string | null;
 }
 
 type ChatMessagesResponse = ApiResponse<ChatMessage[]>;
