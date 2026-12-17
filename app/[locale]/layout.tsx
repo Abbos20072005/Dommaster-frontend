@@ -25,6 +25,7 @@ import { routing } from '@/i18n/routing';
 import { getCanonicalMetadata } from '@/lib/canonical';
 import { getBrandListingCanonical } from '@/lib/filterPages';
 import { getHreflang } from '@/lib/hreflang';
+import { splitLocale } from '@/lib/localePath';
 import { cn } from '@/lib/utils';
 import { AssistantLauncher } from '@/modules/assistant';
 import { BASE_URL, COOKIES } from '@/utils/constants';
@@ -145,6 +146,18 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
       ? null
       : appOs(userAgent);
 
+  // a catalog, brand or product has its own address in each language: without it the language
+  // link of the footer led a crawler to a redirect (BLD-734)
+  const pathname = (await headers()).get('x-pathname');
+  const languages = (await getHreflang(pathname, null))?.languages as
+    | Record<'ru' | 'uz', string>
+    | undefined;
+  const pathOf = (url: string) => splitLocale(new URL(url).pathname).path;
+  const alternates =
+    pathname && languages
+      ? { from: splitLocale(pathname).path, ru: pathOf(languages.ru), uz: pathOf(languages.uz) }
+      : undefined;
+
   return (
     <html
       className={cn(fontSans.variable, fontMono.variable, 'antialiased')}
@@ -163,7 +176,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <AppHeader />
               <CrawlerNav />
               <main className='flex-1'>{children}</main>
-              <AppFooter />
+              <AppFooter alternates={alternates} />
               <BottomNav />
               <Toaster />
               <FloatingActions />

@@ -44,11 +44,13 @@ const COLUMNS = [
 ];
 
 interface LinksProps {
+  /** the addresses of the page `from` in each language, made by the server */
+  alternates?: Record<Locale | 'from', string>;
   /** the footer of a computer puts the language apart, on the right; by default all in one */
   part?: 'columns' | 'language';
 }
 
-export const Links = ({ part }: LinksProps) => {
+export const Links = ({ alternates, part }: LinksProps) => {
   const t = useTranslations();
   const currentLocale = useLocale() as Locale;
   const pathname = usePathname();
@@ -65,7 +67,8 @@ export const Links = ({ part }: LinksProps) => {
             <Link
               aria-current={locale === currentLocale ? 'true' : undefined}
               className={linkClass}
-              href={pathname}
+              // the footer stays on a client navigation: its addresses hold for one page only
+              href={alternates?.from === pathname ? alternates[locale] : pathname}
               locale={locale}
               onClick={(event) => {
                 // the same change as in the menu: the cookie, then the page in the other language

@@ -11,9 +11,12 @@ import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 import { Links, MobileAppLinks, Socials } from './components';
 import { StoreButtons } from './components/StoreButtons';
 
-interface Props extends React.ComponentProps<'footer'> {}
+interface Props extends React.ComponentProps<'footer'> {
+  /** the addresses of the page `from` in each language (BLD-734) */
+  alternates?: Record<'from' | 'ru' | 'uz', string>;
+}
 
-export const AppFooter = async ({ className, children, ...props }: Props) => {
+export const AppFooter = async ({ alternates, className, children, ...props }: Props) => {
   const t = await getTranslations();
   // the contacts of the admin panel (BLD-699); the site's own while a field is empty there
   const info = await getCompanyInfo(toLanguage(await getLocale()));
@@ -43,7 +46,7 @@ export const AppFooter = async ({ className, children, ...props }: Props) => {
             <p className='text-muted-foreground text-sm'>{hours}</p>
             <p className='text-muted-foreground text-sm'>{address}</p>
           </div>
-          <Links />
+          <Links alternates={alternates} />
           <StoreButtons />
           <p className='text-muted-foreground text-xs'>
             {new Date().getFullYear()} ©buildex.uz. {t('Footer copyright')}
@@ -73,7 +76,7 @@ export const AppFooter = async ({ className, children, ...props }: Props) => {
 
           {/* the language on the right, next to the app card */}
           <div className='ml-auto'>
-            <Links part='language' />
+            <Links alternates={alternates} part='language' />
           </div>
 
           <MobileAppLinks />
