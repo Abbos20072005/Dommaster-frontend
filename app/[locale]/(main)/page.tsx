@@ -1,8 +1,7 @@
-import { StoreIcon } from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Suspense } from 'react';
 
-import { MobileHeader } from '@/components/layout';
+import { BaseLayout, MobileHeader } from '@/components/layout';
 
 import {
   AddsBrandsSection,
@@ -73,18 +72,14 @@ const Home = () => {
         </div>
         {/* the approved short text of the home page (BLD-707): word for word, in the HTML of the
             server, never folded; before the footer, not on top of the page */}
-        <section className='border-primary/15 from-primary/[0.06] relative overflow-hidden rounded-3xl border bg-gradient-to-br to-transparent p-5 md:flex md:items-start md:gap-8 md:p-8 lg:p-10'>
-          <div className='mb-4 flex items-center gap-3 md:mb-0 md:w-64 md:shrink-0 md:flex-col md:items-start md:gap-4'>
-            <span className='bg-primary text-primary-foreground flex size-11 items-center justify-center rounded-2xl md:size-14'>
-              <StoreIcon className='size-5 md:size-7' />
-            </span>
-            <h2 className='text-xl font-semibold md:text-2xl'>{t('Home about title')}</h2>
-          </div>
-          <p className='text-foreground/80 border-primary/30 max-w-[70ch] text-[15px] leading-relaxed md:border-l-2 md:pl-8 md:text-lg md:leading-8'>
-            <span className='text-primary font-semibold'>{aboutText.slice(0, aboutCut)}</span>
-            {aboutText.slice(aboutCut)}
-          </p>
-        </section>
+        <BaseLayout>
+          <section className='border-primary/15 from-primary/[0.06] overflow-hidden rounded-3xl border bg-gradient-to-br to-transparent p-5 md:p-8 lg:p-10'>
+            <p className='text-foreground/80 text-[15px] leading-relaxed md:text-lg md:leading-8'>
+              <span className='text-primary font-semibold'>{aboutText.slice(0, aboutCut)}</span>
+              {aboutText.slice(aboutCut)}
+            </p>
+          </section>
+        </BaseLayout>
       </div>
     </>
   );
