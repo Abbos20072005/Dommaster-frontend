@@ -6,13 +6,13 @@ const STORES = [
   {
     name: 'Google Play',
     href: 'https://play.google.com/store/apps/details?id=uz.buildex.app',
-    qr: '/footer/qr-buildex-go-play.webp',
+    qr: '/footer/qr-buildex-go-play.svg',
     badge: '/footer/badge-google-play.png'
   },
   {
     name: 'App Store',
     href: 'https://apps.apple.com/uz/app/buildex-go-qurilish-bozori/id6843895737',
-    qr: '/footer/qr-buildex-go-appstore.webp',
+    qr: '/footer/qr-buildex-go-appstore.svg',
     badge: '/footer/badge-app-store.png'
   }
 ];
