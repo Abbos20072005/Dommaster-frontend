@@ -193,3 +193,10 @@
     contain-intrinsic-size: auto 600px;
   }
 }
+
+/* the app banner of a phone (BLD-727): the sticky headers stick below it */
+@media (width < 48rem) {
+  body:has([data-app-banner]) {
+    --app-banner: 4rem;
+  }
+}

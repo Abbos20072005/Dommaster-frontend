@@ -14,7 +14,7 @@ interface Props {
 
 /** The title bar of a cabinet page on a phone: a back arrow and the title. */
 export const MobilePageHeader = ({ title, subtitle, backHref = '/user/dashboard' }: Props) => (
-  <div className='sticky top-0 z-10 mb-3 flex h-14 items-center gap-1 border-b border-[#E1E5EB] bg-white px-2 md:hidden'>
+  <div className='sticky top-[var(--app-banner,0px)] z-10 mb-3 flex h-14 items-center gap-1 border-b border-[#E1E5EB] bg-white px-2 md:hidden'>
     <Link
       aria-label='Back'
       className='flex size-11 items-center justify-center rounded-full active:bg-[#EDF0F5]'

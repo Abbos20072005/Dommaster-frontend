@@ -10,13 +10,14 @@ import React from 'react';
 
 import type { Locale } from '@/i18n/routing';
 
-import { AppFooter, AppHeader, BottomNav, FloatingActions } from '@/components/layout';
+import { AppBanner, AppFooter, AppHeader, BottomNav, FloatingActions } from '@/components/layout';
 import { CrawlerNav } from '@/components/layout/CrawlerNav';
 import { Providers } from '@/components/Providers';
 import { Analytics } from '@/components/Analytics';
 import { CookieBanner } from '@/components/CookieBanner';
 import { DeviceProvider } from '@/components/DeviceProvider';
 import { isPhoneUserAgent } from '@/lib/device';
+import { APP_BANNER_CLOSED_COOKIE, appOs } from '@/lib/appStores';
 import { GoogleTagManager } from '@/components/GoogleTagManager';
 import { TelegramWebAppInit } from '@/components/TelegramWebAppInit';
 import { Toaster } from '@/components/ui/sonner';
@@ -135,7 +136,9 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
   if (!hasLocale(routing.locales, locale)) {
     notFound();
   }
-  const phone = isPhoneUserAgent((await headers()).get('user-agent'));
+  const userAgent = (await headers()).get('user-agent');
+  const phone = isPhoneUserAgent(userAgent);
+  const bannerOs = (await cookies()).has(APP_BANNER_CLOSED_COOKIE) ? null : appOs(userAgent);
 
   return (
     <html
@@ -151,6 +154,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <TelegramWebAppInit />
               <Analytics />
               <GoogleTagManager />
+              {bannerOs && <AppBanner os={bannerOs} />}
               <AppHeader />
               <CrawlerNav />
               <main className='flex-1'>{children}</main>

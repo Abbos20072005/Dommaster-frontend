@@ -2,16 +2,18 @@ import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import React from 'react';
 
+import { APP_STORE_LINKS } from '@/lib/appStores';
+
 const STORES = [
   {
     name: 'Google Play',
-    href: 'https://play.google.com/store/apps/details?id=uz.buildex.app',
+    href: APP_STORE_LINKS.android,
     qr: '/footer/qr-buildex-go-play.svg',
     badge: '/footer/badge-google-play.png'
   },
   {
     name: 'App Store',
-    href: 'https://apps.apple.com/uz/app/buildex-go-qurilish-bozori/id6843895737',
+    href: APP_STORE_LINKS.ios,
     qr: '/footer/qr-buildex-go-appstore.svg',
     badge: '/footer/badge-app-store.png'
   }

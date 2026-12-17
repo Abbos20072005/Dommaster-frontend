@@ -23,7 +23,7 @@ export const MobileHeader = () => {
 
   return (
     <>
-      <header className='bg-background sticky inset-x-0 top-0 z-50 md:hidden'>
+      <header className='bg-background sticky inset-x-0 top-[var(--app-banner,0px)] z-50 md:hidden'>
         <div className='flex h-14 items-center gap-2 px-4'>
           <MobileMenu />
           <MobileLogo />

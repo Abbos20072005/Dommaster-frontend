@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants';
 
 import { Links, MobileAppLinks, Socials } from './components';
+import { StoreButtons } from './components/StoreButtons';
 
 interface Props extends React.ComponentProps<'footer'> {}
 
@@ -43,6 +44,7 @@ export const AppFooter = async ({ className, children, ...props }: Props) => {
             <p className='text-muted-foreground text-sm'>{address}</p>
           </div>
           <Links />
+          <StoreButtons />
           <p className='text-muted-foreground text-xs'>
             {new Date().getFullYear()} ©buildex.uz. {t('Footer copyright')}
           </p>
