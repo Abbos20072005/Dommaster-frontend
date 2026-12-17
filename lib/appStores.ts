@@ -5,6 +5,16 @@ export const APP_STORE_LINKS: Record<AppOs, string> = {
   ios: 'https://apps.apple.com/uz/app/buildex-go-qurilish-bozori/id6843895737'
 };
 
+/**
+ * Safari on an iPhone gets Apple's own Smart App Banner instead of ours: only its «Open» reaches the
+ * installed app. Other iOS browsers do not show it, so they keep our banner.
+ */
+export const IOS_APP_ID = '6843895737';
+export const isIosSafari = (userAgent: string | null) =>
+  appOs(userAgent) === 'ios' &&
+  /Version\/.*Safari\//.test(userAgent!) &&
+  !/CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser/.test(userAgent!);
+
 export const APP_BANNER_CLOSED_COOKIE = 'app_banner_closed';
 
 /** The store of a phone; `null` when unknown or inside an app's own browser (a WebView). */

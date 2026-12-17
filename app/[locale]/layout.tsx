@@ -17,7 +17,7 @@ import { Analytics } from '@/components/Analytics';
 import { CookieBanner } from '@/components/CookieBanner';
 import { DeviceProvider } from '@/components/DeviceProvider';
 import { isPhoneUserAgent } from '@/lib/device';
-import { APP_BANNER_CLOSED_COOKIE, appOs } from '@/lib/appStores';
+import { APP_BANNER_CLOSED_COOKIE, IOS_APP_ID, appOs, isIosSafari } from '@/lib/appStores';
 import { GoogleTagManager } from '@/components/GoogleTagManager';
 import { TelegramWebAppInit } from '@/components/TelegramWebAppInit';
 import { Toaster } from '@/components/ui/sonner';
@@ -62,6 +62,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     ...canonical,
+    ...(isIosSafari(requestHeaders.get('user-agent')) ? { itunes: { appId: IOS_APP_ID } } : {}),
     ...(brandListing && !brandListing.canonical ? { robots: { index: false, follow: true } } : {}),
     alternates: {
       ...canonical.alternates,
@@ -138,7 +139,11 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
   }
   const userAgent = (await headers()).get('user-agent');
   const phone = isPhoneUserAgent(userAgent);
-  const bannerOs = (await cookies()).has(APP_BANNER_CLOSED_COOKIE) ? null : appOs(userAgent);
+  // iPhone Safari shows Apple's banner (see generateMetadata), never both
+  const bannerOs =
+    isIosSafari(userAgent) || (await cookies()).has(APP_BANNER_CLOSED_COOKIE)
+      ? null
+      : appOs(userAgent);
 
   return (
     <html
