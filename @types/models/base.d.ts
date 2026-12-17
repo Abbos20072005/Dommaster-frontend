@@ -1,5 +1,7 @@
 interface About {
   description: string;
+  meta_title?: string | null;
+  meta_description?: string | null;
   id: number;
 }
 

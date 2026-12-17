@@ -11,8 +11,12 @@ import { getAbout } from '@/utils/api/requests';
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations();
 
-  const title = t('About meta title');
-  const description = t('metadata.pages.about');
+  // edited in the admin panel; our own texts stand in while a field is empty or the API is down
+  const about = await getAbout()
+    .then((response) => response.data.result)
+    .catch(() => null);
+  const title = about?.meta_title || t('About meta title');
+  const description = about?.meta_description || t('metadata.pages.about');
 
   return { title: { absolute: title }, description, ...shareCards({ title, description }) };
 }
