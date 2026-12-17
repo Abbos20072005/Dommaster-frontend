@@ -58,6 +58,8 @@ export const ChatDialogContent = ({ open, onOpenChange }: Props) => {
     if (image) fd.append('image', image);
     if (message.trim()) fd.append('message', message);
 
+    // which platform the message came from (the chat answers it back)
+    fd.append('platform', 'site');
     postChatMessageMutation.mutate({ data: fd });
   };
 
