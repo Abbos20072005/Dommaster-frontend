@@ -25,12 +25,35 @@ export const appOs = (userAgent: string | null): AppOs | null => {
   return null;
 };
 
+/** The screen of the app for a page of the site (`/product/{slug}-{id}`), the home screen otherwise. */
+const appPath = (pathname: string) => {
+  const id = pathname.match(/\/product\/[^/]*?(\d+)\/?$/)?.[1];
+  return id ? `product/${id}` : 'home';
+};
+
 /**
- * Where a phone's button leads: the app when it is installed. Android: an `intent://` link opens the
- * same page in the app and falls back to Google Play. iOS: Safari never opens a Universal Link of the
- * domain it is on and the app's URL scheme is not known, so the App Store page («Open» is there).
+ * Where a phone's button leads: the app when it is installed (`buildex://`). Android: `intent://`
+ * falls back to Google Play by itself. iOS: the App Store address, `openIosApp` tries the app first.
  */
-export const appLink = (os: AppOs, path: string) =>
+export const appLink = (os: AppOs, pathname: string) =>
   os === 'ios'
     ? APP_STORE_LINKS.ios
-    : `intent://buildex.uz${path}#Intent;scheme=https;package=uz.buildex.app;S.browser_fallback_url=${encodeURIComponent(APP_STORE_LINKS.android)};end`;
+    : `intent://${appPath(pathname)}#Intent;scheme=buildex;package=uz.buildex.app;S.browser_fallback_url=${encodeURIComponent(APP_STORE_LINKS.android)};end`;
+
+/** Opens the app on an iPhone; the page still in sight 2 s later means there is none. */
+export const openIosApp = (pathname: string) => {
+  let opened = false;
+  const mark = () => {
+    opened = true;
+  };
+  window.addEventListener('blur', mark);
+  document.addEventListener('visibilitychange', mark);
+
+  window.location.href = `buildex://${appPath(pathname)}`;
+
+  setTimeout(() => {
+    window.removeEventListener('blur', mark);
+    document.removeEventListener('visibilitychange', mark);
+    if (!opened) window.location.href = APP_STORE_LINKS.ios;
+  }, 2000);
+};

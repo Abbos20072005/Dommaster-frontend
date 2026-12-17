@@ -10,7 +10,7 @@ import React from 'react';
 import type { AppOs } from '@/lib/appStores';
 
 import { trackEvent } from '@/lib/analytics';
-import { APP_BANNER_CLOSED_COOKIE, appLink } from '@/lib/appStores';
+import { APP_BANNER_CLOSED_COOKIE, appLink, openIosApp } from '@/lib/appStores';
 
 /** «Download the app» on top of a phone's screen (BLD-727). The server decides whether it is shown,
  * so the page does not jump; `data-app-banner` moves the sticky headers below it (globals.css). */
@@ -49,7 +49,13 @@ export const AppBanner = ({ os }: { os: AppOs }) => {
       <a
         className='shrink-0 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white'
         href={appLink(os, pathname)}
-        onClick={() => trackEvent('app_banner_click', { os, placement: 'top_banner' })}
+        onClick={(e) => {
+          trackEvent('app_banner_click', { os, placement: 'top_banner' });
+          if (os === 'ios') {
+            e.preventDefault();
+            openIosApp(pathname);
+          }
+        }}
       >
         {t('App banner button')}
       </a>
