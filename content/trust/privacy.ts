@@ -123,7 +123,7 @@ const uz: TrustPageContent = {
     },
     {
       type: 'p',
-      text: "5.4. Yetkazib berish yoki olib ketish xizmatlari oluvchining aloqa va topshirish uchun zarur ma'lumotlarini oladi. Amaldagi hamkorlar: BUILDEXning o'z yetkazib berish xizmati hamda shartnoma asosida jalb qilingan kuryer hamkorlari; to'liq ro'yxat: https://buildex.uz/privacy/partners. Har bir hamkorning ishlov berish vazifasi, ma'lumot toifasi va aloqa kanali rasmiy ro'yxatda ko'rsatiladi."
+      text: "5.4. Yetkazib berish xizmatlari oluvchining aloqa va topshirish uchun zarur ma'lumotlarini oladi. Amaldagi hamkorlar: BUILDEXning o'z yetkazib berish xizmati hamda shartnoma asosida jalb qilingan kuryer hamkorlari; to'liq ro'yxat: https://buildex.uz/privacy/partners. Har bir hamkorning ishlov berish vazifasi, ma'lumot toifasi va aloqa kanali rasmiy ro'yxatda ko'rsatiladi."
     },
     {
       type: 'p',
@@ -442,7 +442,7 @@ const ru: TrustPageContent = {
     },
     {
       type: 'p',
-      text: '5.4. Службы доставки или самовывоза получают контактные данные получателя и данные, необходимые для передачи. Действующие партнёры: собственная служба доставки BUILDEX и курьерские партнёры, привлечённые по договору; полный список: https://buildex.uz/privacy/partners. Функция обработки, категория данных и канал связи каждого партнёра указаны в официальном списке.'
+      text: '5.4. Службы доставки получают контактные данные получателя и данные, необходимые для передачи. Действующие партнёры: собственная служба доставки BUILDEX и курьерские партнёры, привлечённые по договору; полный список: https://buildex.uz/privacy/partners. Функция обработки, категория данных и канал связи каждого партнёра указаны в официальном списке.'
     },
     {
       type: 'p',

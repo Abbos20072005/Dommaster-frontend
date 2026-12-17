@@ -87,7 +87,7 @@ export const privacyPartnersPage: TrustPageSet = {
         rows: [
           [
             "BUILDEX yetkazib berish xizmati va shartnoma asosidagi kuryer hamkorlari",
-            'Buyurtmani yetkazish yoki olib ketishni tashkil etish',
+            'Buyurtmani yetkazishni tashkil etish',
             "Oluvchining aloqa va topshirish uchun zarur ma'lumotlari"
           ],
           [
@@ -125,7 +125,7 @@ export const privacyPartnersPage: TrustPageSet = {
         rows: [
           [
             'Собственная служба доставки BUILDEX и курьерские партнёры по договору',
-            'Организация доставки или самовывоза заказа',
+            'Организация доставки заказа',
             'Контактные данные получателя и данные, необходимые для передачи заказа'
           ],
           ['Хостинг', 'Работа сайта и приложений', 'Дата-центр в Узбекистане'],

@@ -167,7 +167,7 @@ const uz: TrustPageContent = {
     { type: 'h2', text: '7. Yetkazib berish va qabul qilish' },
     {
       type: 'p',
-      text: "7.1. Yetkazib berish hududi, narxi, kutilayotgan muddati yoki vaqt oralig'i va mavjud olib ketish nuqtasi buyurtmadan oldin ko'rsatiladi. Xaridor shu buyurtma uchun taklif etilgan usulni tanlaydi."
+      text: "7.1. Yetkazib berish hududi, narxi, kutilayotgan muddati yoki vaqt oralig'i buyurtmadan oldin ko'rsatiladi. Xaridor shu buyurtma uchun taklif etilgan usulni tanlaydi."
     },
     {
       type: 'p',
@@ -209,7 +209,7 @@ const uz: TrustPageContent = {
     },
     {
       type: 'p',
-      text: "8.6. Qaytarish bo'yicha murojaat kanali: ushbu ofertaning 12-bo'limi. Qaytarish manzili: Toshkent shahri, Chilonzor tumani, Arnasoy ko'chasi, 10a-uy yoki buyurtmada ko'rsatilgan BUILDEX olib ketish nuqtasi; yirik tovarlar uchun Sotuvchi tomonidan olib ketish kelishiladi. Murojaatni ko'rib chiqish va pulni qaytarish operatsion muddati: murojaat 3 ish kuni ichida ko'rib chiqiladi, qaytarish to'g'risida qaror qabul qilingach pul 10 kalendar kuni ichida qaytariladi (bank yoki to'lov tizimi orqali o'tish vaqti bundan mustasno); qonundagi majburiy muddatlar ustun. Xaridorga qabul qilingan qaror, summa va qaytarish holati bildiriladi."
+      text: "8.6. Qaytarish bo'yicha murojaat kanali: ushbu ofertaning 12-bo'limi. Qaytarish manzili: Toshkent shahri, Chilonzor tumani, Arnasoy ko'chasi, 10a-uy; yirik tovarlarni Sotuvchi o'z kuchi bilan qaytarib olishi kelishiladi. Murojaatni ko'rib chiqish va pulni qaytarish operatsion muddati: murojaat 3 ish kuni ichida ko'rib chiqiladi, qaytarish to'g'risida qaror qabul qilingach pul 10 kalendar kuni ichida qaytariladi (bank yoki to'lov tizimi orqali o'tish vaqti bundan mustasno); qonundagi majburiy muddatlar ustun. Xaridorga qabul qilingan qaror, summa va qaytarish holati bildiriladi."
     },
     {
       type: 'p',
@@ -495,7 +495,7 @@ const ru: TrustPageContent = {
     },
     {
       type: 'p',
-      text: '7.1. Зона доставки, стоимость, ожидаемый срок или временной интервал и доступные пункты самовывоза показываются до оформления заказа. Покупатель выбирает способ, предложенный для данного заказа.'
+      text: '7.1. Зона доставки, стоимость, ожидаемый срок или временной интервал показываются до оформления заказа. Покупатель выбирает способ, предложенный для данного заказа.'
     },
     {
       type: 'p',
@@ -539,7 +539,7 @@ const ru: TrustPageContent = {
     },
     {
       type: 'p',
-      text: '8.6. Канал обращения по возврату: раздел 12 настоящей оферты. Адрес возврата: г. Ташкент, Чиланзарский район, ул. Арнасой, дом 10а, или пункт самовывоза BUILDEX, указанный в заказе; для крупногабаритных товаров вывоз силами Продавца согласовывается. Операционные сроки рассмотрения обращения и возврата денег: обращение рассматривается в течение 3 рабочих дней, после принятия решения о возврате деньги возвращаются в течение 10 календарных дней (без учёта времени прохождения через банк или платёжную систему); обязательные сроки, установленные законом, имеют приоритет. Покупателю сообщаются принятое решение, сумма и статус возврата.'
+      text: '8.6. Канал обращения по возврату: раздел 12 настоящей оферты. Адрес возврата: г. Ташкент, Чиланзарский район, ул. Арнасой, дом 10а; для крупногабаритных товаров вывоз силами Продавца согласовывается. Операционные сроки рассмотрения обращения и возврата денег: обращение рассматривается в течение 3 рабочих дней, после принятия решения о возврате деньги возвращаются в течение 10 календарных дней (без учёта времени прохождения через банк или платёжную систему); обязательные сроки, установленные законом, имеют приоритет. Покупателю сообщаются принятое решение, сумма и статус возврата.'
     },
     {
       type: 'p',
