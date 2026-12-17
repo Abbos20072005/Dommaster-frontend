@@ -2,6 +2,8 @@
 
 > BUILDEX — магазин строительных и отделочных материалов, инструментов и товаров для ремонта в Ташкенте. На сайте могут оформлять заказы частные покупатели и юридические лица.
 
+BUILDEX принимает заказы только онлайн и доставляет их по Ташкенту.
+
 Продавец товаров и владелец платформы — ООО «ENERGOSNAB», ИНН 308542198. Реквизиты и полные условия продажи опубликованы в публичной оферте.
 
 В каталоге представлены крепёж, ручной и электроинструмент, строительные и отделочные материалы, электрооборудование, сантехника, инженерные системы и товары для сада.
@@ -26,6 +28,8 @@
 ## O‘zbekcha
 
 BUILDEX — Toshkentdagi qurilish va pardozlash materiallari, asbob-uskunalar va ta’mirlash uchun mahsulotlar do‘koni. Saytda jismoniy va yuridik shaxslar buyurtma rasmiylashtirishi mumkin.
+
+BUILDEX buyurtmalarni faqat onlayn qabul qiladi va Toshkent shahri bo‘ylab yetkazadi.
 
 Sotuvchi va platforma egasi — «ENERGOSNAB» MChJ, STIR 308542198. Rekvizitlar va savdoning to‘liq shartlari ommaviy ofertada keltirilgan.
 
