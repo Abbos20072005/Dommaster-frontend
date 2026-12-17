@@ -4,18 +4,20 @@ import Cookies from 'js-cookie';
 import { XIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
+import { usePathname } from 'next/navigation';
 import React from 'react';
 
 import type { AppOs } from '@/lib/appStores';
 
 import { trackEvent } from '@/lib/analytics';
-import { APP_BANNER_CLOSED_COOKIE, APP_STORE_LINKS } from '@/lib/appStores';
+import { APP_BANNER_CLOSED_COOKIE, appLink } from '@/lib/appStores';
 
 /** «Download the app» on top of a phone's screen (BLD-727). The server decides whether it is shown,
  * so the page does not jump; `data-app-banner` moves the sticky headers below it (globals.css). */
 export const AppBanner = ({ os }: { os: AppOs }) => {
   const t = useTranslations();
   const [closed, setClosed] = React.useState(false);
+  const pathname = usePathname();
 
   if (closed) return null;
 
@@ -46,7 +48,7 @@ export const AppBanner = ({ os }: { os: AppOs }) => {
       </div>
       <a
         className='shrink-0 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white'
-        href={APP_STORE_LINKS[os]}
+        href={appLink(os, pathname)}
         onClick={() => trackEvent('app_banner_click', { os, placement: 'top_banner' })}
       >
         {t('App banner button')}

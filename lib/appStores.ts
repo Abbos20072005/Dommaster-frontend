@@ -14,3 +14,13 @@ export const appOs = (userAgent: string | null): AppOs | null => {
   if (userAgent.includes('Android')) return userAgent.includes('; wv)') ? null : 'android';
   return null;
 };
+
+/**
+ * Where a phone's button leads: the app when it is installed. Android: an `intent://` link opens the
+ * same page in the app and falls back to Google Play. iOS: Safari never opens a Universal Link of the
+ * domain it is on and the app's URL scheme is not known, so the App Store page («Open» is there).
+ */
+export const appLink = (os: AppOs, path: string) =>
+  os === 'ios'
+    ? APP_STORE_LINKS.ios
+    : `intent://buildex.uz${path}#Intent;scheme=https;package=uz.buildex.app;S.browser_fallback_url=${encodeURIComponent(APP_STORE_LINKS.android)};end`;
