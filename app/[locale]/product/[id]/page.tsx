@@ -17,6 +17,7 @@ import { formatPrice } from '@/lib/utils';
 import { DESCRIPTION_LIMIT, metaOverride, productTitle, shortName, TITLE_LIMIT } from '@/lib/seo';
 import { brandHref, categoryHref, hasBrand, productIdFromParam } from '@/lib/urls';
 import { getBlockProducts } from '@/lib/catalogData';
+import { forCards } from '@/lib/productCards';
 import { LinkedProductsSection } from '@/modules/product';
 import { getProductById, getProducts } from '@/utils/api/requests';
 
@@ -186,13 +187,13 @@ const ProductPage = async ({ params }: Props) => {
         <ProductHeader />
         <ProductBody phone={isPhoneUserAgent((await headers()).get('user-agent'))} />
         <ProductLinks />
-        <SameCategoryProducts initial={sameCategory} />
+        <SameCategoryProducts initial={forCards(sameCategory)} />
         {brand && brandFilter && (
           <LinkedProductsSection
             excludeId={product.id}
             filter={brandFilter}
             href={brandHref(brand)}
-            initial={sameBrand}
+            initial={forCards(sameBrand)}
             title={t('More products from the brand', { brand: brand.name })}
           />
         )}
