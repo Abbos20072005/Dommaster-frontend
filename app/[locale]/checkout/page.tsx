@@ -17,6 +17,7 @@ import {
   DeliveryTypeSelector,
   PaymentMethodSelector,
   PriceCalculationCard,
+  ProjectCard,
   RecipientBlock
 } from './_components';
 
@@ -62,6 +63,7 @@ const CartPage = async () => {
             <DeliveryTypeSelector />
             <CartProductsCard />
             <PaymentMethodSelector />
+            <ProjectCard />
           </div>
           <div className='lg:w-[360px]'>
             <PriceCalculationCard />

@@ -13,6 +13,9 @@ interface CheckoutStore {
   // Profilda ism bo'lmasa — checkout'da kiritiladigan qabul qiluvchi ismi
   recipientName: string;
   recipientNameError: boolean;
+  /** the project of the order: `undefined` = not chosen (the project context decides), `null` = none */
+  projectId?: number | null;
+  setProjectId: (projectId: number | null) => void;
   reset: () => void;
   setStoreId: (storeId: number | null) => void;
   setDeliveryPrice: (deliveryPrice: string | null) => void;
@@ -30,12 +33,14 @@ const initialState = {
   deliveryPrice: null,
   paymentMethod: DEFAULT_CHECKOUT_PAYMENT_METHOD,
   recipientName: '',
-  recipientNameError: false
+  recipientNameError: false,
+  projectId: undefined
 };
 
 export const useCheckoutStore = create<CheckoutStore>()((set) => ({
   ...initialState,
   setStoreId: (storeId) => set({ storeId }),
+  setProjectId: (projectId) => set({ projectId }),
   setDeliveryType: (deliveryType) => set({ deliveryType }),
   setDeliveryPrice: (deliveryPrice) => set({ deliveryPrice }),
   setPaymentMethod: (paymentMethod) => set({ paymentMethod }),

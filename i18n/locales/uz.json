@@ -851,5 +851,21 @@
   "Footer address": "Toshkent, Chilonzor tumani, Arnasoy ko'chasi, 10A",
   "Free delivery left": "Yana {amount} so'm — va yetkazish bepul",
   "Logo alt": "Buildex — Toshkentdagi qurilish materiallari do'koni",
-  "Page not found | Buildex": "Sahifa topilmadi | Buildex"
+  "Page not found | Buildex": "Sahifa topilmadi | Buildex",
+  "Account type": "Hisob turi",
+  "Account type hint": "Loyihalar va xarajatlar hisobi ikkala turda ham ishlaydi",
+  "Regular customer": "Oddiy xaridor",
+  "Regular customer note": "O'zim uchun xarid qilaman",
+  "PRO customer": "PRO (prorab)",
+  "PRO customer note": "Qurilish ishlari uchun, loyihalar bo'yicha xarid",
+  "Change account type title": "Hisob turini o'zgartirasizmi?",
+  "Change account type text": "Hisob turi «{type}» ga o'zgaradi. Loyihalaringiz saqlanadi. Turni bir kunda 3 martagacha o'zgartirish mumkin.",
+  "Account type changed": "Hisob turi o'zgartirildi",
+  "Account type limit": "Turni juda tez-tez o'zgartirdingiz. Keyinroq urinib ko'ring",
+  "Account type failed": "Turni o'zgartirib bo'lmadi",
+  "Shopping for project": "Loyiha: {name} uchun xarid",
+  "Attach to project": "Loyihaga biriktirish (ixtiyoriy)",
+  "No project": "Loyihasiz",
+  "Create a project": "Loyiha yaratish",
+  "Project order hint": "Buyurtmadagi barcha tovarlar shu loyiha xarajatiga yoziladi"
 }

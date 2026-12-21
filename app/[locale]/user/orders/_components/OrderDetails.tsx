@@ -31,7 +31,7 @@ import { useFormatDate } from '@/hooks';
 import { Link } from '@/i18n/navigation';
 import { cn, formatPhoneNumber, formatPrice } from '@/lib/utils';
 import { AuthWrapper, useAuth } from '@/modules/auth';
-import { LinkConflictDialog, useIsPro, useProLink } from '@/modules/pro';
+import { LinkConflictDialog, useProLink } from '@/modules/pro';
 import { getOrderById } from '@/utils/api/requests';
 import { DELIVERY_TYPE } from '@/utils/constants';
 import { CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/utils/constants/contacts';
@@ -107,7 +107,7 @@ export const OrderDetails = ({ scope }: Props) => {
   const order = orderQuery.data?.data.result;
   const repeat = useRepeatOrder(+id);
   // PRO: the items of the order are linked to the customer's projects (BLD-295)
-  const { isPro } = useIsPro();
+  const isPro = !!user; // the projects are for every customer (BLD-748)
   const linker = useProLink();
   const [selected, setSelected] = React.useState<number[]>([]);
 

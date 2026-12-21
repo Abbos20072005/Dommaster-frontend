@@ -5,3 +5,4 @@ export { BaseLayout } from './BaseLayout';
 export { BottomNav } from './BottomNav';
 export { FloatingActions } from './FloatingActions';
 export { MobileHeader } from './MobileHeader';
+export { ProjectContextBar } from './ProjectContextBar';

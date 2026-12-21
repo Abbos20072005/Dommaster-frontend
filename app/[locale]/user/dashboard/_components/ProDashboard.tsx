@@ -19,7 +19,8 @@ import { useFormatDate } from '@/hooks';
 import { Link } from '@/i18n/navigation';
 import { trackEvent } from '@/lib/analytics';
 import { cn } from '@/lib/utils';
-import { formatMoney, ProjectFormDialog, useIsPro } from '@/modules/pro';
+import { useAuth } from '@/modules/auth';
+import { formatMoney, ProjectFormDialog } from '@/modules/pro';
 import { getProDashboard, getProUnlinkedOrders } from '@/utils/api/requests';
 
 const MAX_PROJECTS = 6;
@@ -77,11 +78,12 @@ const UnlinkedOrdersDialog = ({ children }: { children: React.ReactNode }) => {
 
 /**
  * PRO block of the cabinet home: what all the active projects cost, the orders that are not
- * linked yet and a card for each project (BLD-296). Nothing is shown to an ordinary customer.
+ * linked yet and a card for each project (BLD-296). For every customer since BLD-748.
  */
 export const ProDashboard = ({ className }: { className?: string }) => {
   const t = useTranslations();
-  const { isPro } = useIsPro();
+  const { user } = useAuth();
+  const isPro = !!user; // the projects are for every customer (BLD-748)
 
   const dashboardQuery = useQuery({
     queryKey: ['pro', 'dashboard'],
@@ -114,7 +116,12 @@ export const ProDashboard = ({ className }: { className?: string }) => {
   const unlinked = unlinkedQuery.data?.data.result.totalElements ?? 0;
 
   return (
-    <section className={cn('border-border grid gap-4 rounded-2xl border bg-white p-4 md:rounded-xl md:p-6', className)}>
+    <section
+      className={cn(
+        'border-border grid gap-4 rounded-2xl border bg-white p-4 md:rounded-xl md:p-6',
+        className
+      )}
+    >
       <div className='flex flex-wrap items-start justify-between gap-3'>
         <div className='grid gap-0.5'>
           <h2 className='text-[17px] leading-6 font-bold md:text-xl'>{t('My projects')}</h2>

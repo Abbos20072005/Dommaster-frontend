@@ -25,6 +25,7 @@ import { DeleteAccountButton, useCanDeleteAccount } from '@/modules/auth';
 import { COOKIES } from '@/utils/constants';
 
 import { usePersonalInfoForm } from '../PersonalInfoForm/hooks';
+import { AccountType } from './AccountType';
 
 const fieldClass =
   'h-11 w-full rounded-lg border bg-white px-3.5 text-[15px] outline-none transition focus:border-primary focus:ring-[3px] focus:ring-primary/25';
@@ -185,6 +186,10 @@ export const PersonalInfoView = () => {
             </div>
           </Section>
 
+          <Section hint={t('Account type hint')} title={t('Account type')}>
+            <AccountType />
+          </Section>
+
           <Section hint={t('Language hint')} title={t('Interface language')}>
             <div
               aria-label={t('Interface language')}
@@ -198,7 +203,7 @@ export const PersonalInfoView = () => {
                     'h-9 min-w-0 flex-1 rounded-lg px-2 text-sm font-semibold transition-colors sm:flex-none sm:px-4',
                     item === locale
                       ? 'text-foreground bg-white shadow-sm'
-                      : 'text-[#4A5563] hover:text-foreground'
+                      : 'hover:text-foreground text-[#4A5563]'
                   )}
                   key={item}
                   role='radio'

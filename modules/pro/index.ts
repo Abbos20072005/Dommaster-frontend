@@ -6,3 +6,4 @@ export { ProjectFormDialog } from './ProjectFormDialog';
 export { ProjectSelectDialog } from './ProjectSelectDialog';
 export { useIsPro } from './useIsPro';
 export { useProLink } from './useProLink';
+export { useCheckoutProject } from './useCheckoutProject';

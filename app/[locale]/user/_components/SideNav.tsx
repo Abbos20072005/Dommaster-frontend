@@ -33,8 +33,6 @@ interface NavItem {
   match?: string;
   /** a pale badge (a count), not the blue one (something that waits for the customer) */
   badgeMuted?: boolean;
-  /** shown to PRO customers only */
-  pro?: boolean;
 }
 
 interface NavGroup {
@@ -87,7 +85,7 @@ export const SideNav = () => {
           badge: activeOrders || undefined,
           match: '/user/orders'
         },
-        { href: '/user/projects', label: 'My projects', icon: FolderKanbanIcon, pro: true }
+        { href: '/user/projects', label: 'My projects', icon: FolderKanbanIcon }
       ]
     },
     {
@@ -128,7 +126,16 @@ export const SideNav = () => {
               {initialsOf(user.full_name)}
             </span>
             <span className='grid min-w-0 gap-0.5'>
-              <span className='truncate text-base leading-[22px] font-bold'>{user.full_name}</span>
+              <span className='flex items-center gap-2'>
+                <span className='truncate text-base leading-[22px] font-bold'>
+                  {user.full_name}
+                </span>
+                {isPro && (
+                  <span className='bg-primary/10 text-primary rounded px-1.5 py-0.5 text-[11px] leading-none font-bold'>
+                    PRO
+                  </span>
+                )}
+              </span>
               <span className='text-muted-foreground text-[13px] tabular-nums'>
                 {maskPhone(user.phone_number)}
               </span>
@@ -139,7 +146,7 @@ export const SideNav = () => {
         {groups.map((group) =>
           group.authorized && !user ? null : (
             <div key={group.title} className='grid gap-0.5 pt-3'>
-              {group.items.filter((item) => !item.pro || isPro).map((item) => {
+              {group.items.map((item) => {
                 const base = item.match ?? item.href;
                 const isActive = pathname === base || pathname.startsWith(`${base}/`);
                 const Icon = item.icon;
@@ -150,11 +157,14 @@ export const SideNav = () => {
                     key={item.href}
                     className={cn(
                       'text-foreground/80 hover:bg-muted flex h-10 items-center gap-3 rounded-lg px-2 text-sm transition-colors',
-                      isActive && 'bg-primary/10 text-primary font-semibold hover:bg-primary/10'
+                      isActive && 'bg-primary/10 text-primary hover:bg-primary/10 font-semibold'
                     )}
                   >
                     <Icon
-                      className={cn('size-5 shrink-0', isActive ? 'text-primary' : 'text-[#6B7685]')}
+                      className={cn(
+                        'size-5 shrink-0',
+                        isActive ? 'text-primary' : 'text-[#6B7685]'
+                      )}
                     />
                     <span className='flex-1'>{t(item.label)}</span>
                     {!!item.badge && (

@@ -28,7 +28,6 @@ import { Link } from '@/i18n/navigation';
 import { trackAddToCart } from '@/lib/analytics';
 import { cn, formatPrice } from '@/lib/utils';
 import { useAuth } from '@/modules/auth';
-import { useIsPro } from '@/modules/pro';
 
 import { ProDashboard } from './ProDashboard';
 import {
@@ -87,7 +86,6 @@ export const DesktopCards = () => {
   const formatDate = useFormatDate();
   const { telegramChat } = useOperatorInfo();
   const { user } = useAuth();
-  const { isPro } = useIsPro();
   const { favorites } = useFavoritesStore();
   const queryClient = useQueryClient();
 
@@ -334,14 +332,12 @@ export const DesktopCards = () => {
           }
           title={t('Favorites')}
         />
-        {isPro && (
-          <Tile
-            href='/user/projects'
-            icon={FolderKanbanIcon}
-            note={t('Projects and expenses')}
-            title={t('My projects')}
-          />
-        )}
+        <Tile
+          href='/user/projects'
+          icon={FolderKanbanIcon}
+          note={t('Projects and expenses')}
+          title={t('My projects')}
+        />
         <Tile
           href='/user/addresses'
           icon={MapPinIcon}

@@ -13,8 +13,6 @@ import { cn } from '@/lib/utils';
 import { formatMoney, ProjectActions, ProjectFormDialog } from '@/modules/pro';
 import { getProDashboard, getProProjects } from '@/utils/api/requests';
 
-import { ProProjectsOnly } from './ProProjectsOnly';
-
 const ProjectsContent = () => {
   const t = useTranslations();
   const [status, setStatus] = React.useState<ProProjectStatus>('active');
@@ -123,7 +121,9 @@ const ProjectsContent = () => {
               </div>
             </div>
 
-            <div className={cn('text-muted-foreground flex flex-wrap items-center gap-x-4 text-sm')}>
+            <div
+              className={cn('text-muted-foreground flex flex-wrap items-center gap-x-4 text-sm')}
+            >
               <span className='flex items-center gap-1.5'>
                 <BoxIcon className='size-4' />
                 {t('Project items count', { count: project.items_count })}
@@ -139,8 +139,4 @@ const ProjectsContent = () => {
   );
 };
 
-export const ProjectsList = () => (
-  <ProProjectsOnly>
-    <ProjectsContent />
-  </ProProjectsOnly>
-);
+export const ProjectsList = ProjectsContent;

@@ -851,5 +851,21 @@
   "Footer address": "Ташкент, Чиланзарский район, ул. Арнасой, 10А",
   "Free delivery left": "Ещё {amount} сум — и доставка бесплатная",
   "Logo alt": "Buildex — магазин стройматериалов в Ташкенте",
-  "Page not found | Buildex": "Страница не найдена | Buildex"
+  "Page not found | Buildex": "Страница не найдена | Buildex",
+  "Account type": "Тип аккаунта",
+  "Account type hint": "Проекты и учёт расходов работают в обоих типах",
+  "Regular customer": "Обычный покупатель",
+  "Regular customer note": "Покупаю для себя",
+  "PRO customer": "PRO (прораб)",
+  "PRO customer note": "Для строительных работ, закупки по проектам",
+  "Change account type title": "Изменить тип аккаунта?",
+  "Change account type text": "Тип аккаунта изменится на «{type}». Ваши проекты сохранятся. Тип можно менять не более 3 раз в сутки.",
+  "Account type changed": "Тип аккаунта изменён",
+  "Account type limit": "Вы слишком часто меняли тип. Попробуйте позже",
+  "Account type failed": "Не удалось изменить тип",
+  "Shopping for project": "Покупки для проекта: {name}",
+  "Attach to project": "Привязать к проекту (необязательно)",
+  "No project": "Без проекта",
+  "Create a project": "Создать проект",
+  "Project order hint": "Все товары заказа попадут в расходы этого проекта"
 }

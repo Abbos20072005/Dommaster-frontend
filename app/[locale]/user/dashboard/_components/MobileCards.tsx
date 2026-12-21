@@ -26,14 +26,12 @@ import { LogoutConfirm } from '@/app/[locale]/user/_components/LogoutConfirm';
 import { Link } from '@/i18n/navigation';
 import { cn, formatPrice } from '@/lib/utils';
 import { AuthDialog, useAuth } from '@/modules/auth';
-import { useIsPro } from '@/modules/pro';
 
 import { ProDashboard } from './ProDashboard';
 import { getOrdersActive, getOrdersHistory } from '@/utils/api/requests';
 import { COOKIES } from '@/utils/constants';
 import { getOrderSteps, getStepLabel, orderStatusMap } from '@/utils/constants/orderStatus';
 import { useFavoritesStore } from '@/utils/stores';
-
 
 const initialsOf = (name?: string) =>
   (name ?? '')
@@ -100,7 +98,6 @@ export const MobileCards = () => {
   const t = useTranslations();
   const formatDate = useFormatDate();
   const { user, isPending } = useAuth();
-  const { isPro } = useIsPro();
   const { favorites } = useFavoritesStore();
   const mounted = useMounted();
 
@@ -133,7 +130,7 @@ export const MobileCards = () => {
   const purchases: Row[] = [
     { href: '/user/orders/active', label: t('My orders'), icon: PackageIcon, badge: activeCount },
     { href: '/user/orders/history', label: t('Purchase history'), icon: ClockIcon },
-    ...(isPro ? [{ href: '/user/projects', label: t('My projects'), icon: FolderKanbanIcon }] : [])
+    { href: '/user/projects', label: t('My projects'), icon: FolderKanbanIcon }
   ];
   const profile: Row[] = [
     { href: '/user/personal-info', label: t('Personal info'), icon: UserIcon },
@@ -228,7 +225,9 @@ export const MobileCards = () => {
                                 : 'border-[#CBD2DB] bg-white'
                             )}
                           >
-                            {done && <CheckIcon className='size-2.5 text-white' strokeWidth={3.4} />}
+                            {done && (
+                              <CheckIcon className='size-2.5 text-white' strokeWidth={3.4} />
+                            )}
                             {current && <span className='size-1.5 rounded-full bg-white' />}
                           </span>
                           {index < steps.length - 1 && (
@@ -290,7 +289,7 @@ export const MobileCards = () => {
                 </Link>
                 <Link
                   href='/about'
-                  className='border-primary text-primary flex h-11 items-center justify-center rounded-lg border bg-white text-[15px] font-bold active:bg-primary/5'
+                  className='border-primary text-primary active:bg-primary/5 flex h-11 items-center justify-center rounded-lg border bg-white text-[15px] font-bold'
                 >
                   {t('Help with the order')}
                 </Link>

@@ -92,6 +92,8 @@ interface OrderRequest {
   is_web: boolean;
   payment_method?: 'cash' | 'card';
   payment_type: PaymentMethod;
+  /** an active project of the customer: all the items of the order go into it (BLD-748) */
+  project_id?: number;
   promocode?: string;
   receiver_name?: string;
   receiver_phone?: string;

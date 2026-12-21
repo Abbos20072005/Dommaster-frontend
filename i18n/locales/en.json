@@ -824,5 +824,21 @@
   "Footer address": "Arnasoy St., 10A, Chilanzar district, Tashkent",
   "Free delivery left": "{amount} sum more for free delivery",
   "Logo alt": "Buildex — building materials store in Tashkent",
-  "Page not found | Buildex": "Page not found | Buildex"
+  "Page not found | Buildex": "Page not found | Buildex",
+  "Account type": "Account type",
+  "Account type hint": "Projects and expenses work for both types",
+  "Regular customer": "Regular customer",
+  "Regular customer note": "I buy for myself",
+  "PRO customer": "PRO (builder)",
+  "PRO customer note": "For construction work, purchases by project",
+  "Change account type title": "Change the account type?",
+  "Change account type text": "The account type will change to \"{type}\". Your projects are kept. The type can be changed up to 3 times a day.",
+  "Account type changed": "Account type changed",
+  "Account type limit": "You changed the type too often. Try again later",
+  "Account type failed": "Could not change the type",
+  "Shopping for project": "Shopping for project: {name}",
+  "Attach to project": "Attach to a project (optional)",
+  "No project": "No project",
+  "Create a project": "Create a project",
+  "Project order hint": "All the items of the order go into the expenses of this project"
 }

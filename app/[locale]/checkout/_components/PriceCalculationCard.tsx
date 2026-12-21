@@ -21,6 +21,7 @@ import {
 import { formatPrice } from '@/lib/utils';
 import { useAuth } from '@/modules/auth';
 import { useCart } from '@/modules/cart';
+import { useCheckoutProject } from '@/modules/pro';
 import { useFreeDelivery } from '@/modules/cart/useFreeDelivery';
 import {
   getCustomerAddresses,
@@ -53,6 +54,7 @@ export const PriceCalculationCard = () => {
     setRecipientNameError,
     reset: resetCheckout
   } = useCheckoutStore();
+  const { value: projectId } = useCheckoutProject();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [promo, setPromo] = React.useState<PromoCodeChecker & { code: string }>();
@@ -179,6 +181,7 @@ export const PriceCalculationCard = () => {
       delivery_price: isDelivery ? (deliveryPrice ?? undefined) : undefined,
       is_web: true,
       payment_type: selectedPaymentMethod.paymentType,
+      project_id: projectId ?? undefined,
       promocode: promo?.code,
       receiver_name: receiverName,
       receiver_phone: user.phone_number

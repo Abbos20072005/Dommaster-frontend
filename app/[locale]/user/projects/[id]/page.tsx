@@ -4,7 +4,6 @@ import { getTranslations } from 'next-intl/server';
 
 import { AuthWrapper } from '@/modules/auth';
 
-import { ProProjectsOnly } from '../_components/ProProjectsOnly';
 import { ProjectDetails } from '../_components/ProjectDetails';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,9 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const ProjectPage = () => (
   <AuthWrapper>
-    <ProProjectsOnly>
-      <ProjectDetails />
-    </ProProjectsOnly>
+    <ProjectDetails />
   </AuthWrapper>
 );
 

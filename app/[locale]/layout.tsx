@@ -10,7 +10,14 @@ import React from 'react';
 
 import type { Locale } from '@/i18n/routing';
 
-import { AppBanner, AppFooter, AppHeader, BottomNav, FloatingActions } from '@/components/layout';
+import {
+  AppBanner,
+  AppFooter,
+  AppHeader,
+  BottomNav,
+  FloatingActions,
+  ProjectContextBar
+} from '@/components/layout';
 import { CrawlerNav } from '@/components/layout/CrawlerNav';
 import { Providers } from '@/components/Providers';
 import { Analytics } from '@/components/Analytics';
@@ -173,6 +180,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <Analytics />
               <GoogleTagManager />
               {bannerOs && <AppBanner os={bannerOs} />}
+              <ProjectContextBar />
               <AppHeader />
               <CrawlerNav />
               <main className='flex-1'>{children}</main>

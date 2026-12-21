@@ -1,7 +1,7 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ArrowLeftIcon, MapPinIcon, PlusIcon } from 'lucide-react';
+import { ArrowLeftIcon, MapPinIcon, PlusIcon, StoreIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import { useParams } from 'next/navigation';
@@ -18,6 +18,7 @@ import { cn } from '@/lib/utils';
 import { productHref } from '@/lib/urls';
 import { formatMoney, ProjectActions } from '@/modules/pro';
 import { getProProjectItems, getProProjectSummary } from '@/utils/api/requests';
+import { useProjectContextStore } from '@/utils/stores';
 
 import { AddOrderDialog } from './AddOrderDialog';
 
@@ -26,7 +27,8 @@ const PAGE_SIZE = 20;
 type RangeMode = 'all' | 'month' | 'range';
 
 const pad = (value: number) => String(value).padStart(2, '0');
-const isoDate = (date: Date) => `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+const isoDate = (date: Date) =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 
 /** `from` / `to` of the date filter (both inclusive, both optional) */
 const rangeParams = (mode: RangeMode, from: string, to: string) => {
@@ -80,6 +82,7 @@ export const ProjectDetails = () => {
     trackEvent('pro_project_opened', { project_id: Number(id), platform: 'web' });
   }, [id]);
 
+  const setProjectContext = useProjectContextStore((state) => state.set);
   const summary = summaryQuery.data?.data.result;
   const project = summary?.project;
   const items = itemsQuery.data?.data.result;
@@ -145,7 +148,20 @@ export const ProjectDetails = () => {
             </span>
           )}
           {project.comment && <p className='text-sm leading-6 text-[#4A5563]'>{project.comment}</p>}
-          <ProjectActions project={project} onDeleted={() => router.push('/user/projects')} />
+          <div className='flex flex-wrap items-center gap-2'>
+            {project.status === 'active' && (
+              <Button
+                onClick={() => {
+                  setProjectContext({ id: project.id, name: project.name });
+                  router.push('/catalog');
+                }}
+              >
+                <StoreIcon />
+                {t('Go to catalog')}
+              </Button>
+            )}
+            <ProjectActions project={project} onDeleted={() => router.push('/user/projects')} />
+          </div>
         </div>
 
         <div className='flex flex-wrap items-center gap-2'>
@@ -159,7 +175,11 @@ export const ProjectDetails = () => {
               type='button'
               onClick={() => changeMode(value)}
             >
-              {value === 'all' ? t('All time') : value === 'month' ? t('This month') : t('Choose period')}
+              {value === 'all'
+                ? t('All time')
+                : value === 'month'
+                  ? t('This month')
+                  : t('Choose period')}
             </button>
           ))}
           {mode === 'range' && (
