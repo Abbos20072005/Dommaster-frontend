@@ -1,0 +1,5 @@
+ErrorDocument 503 /index.html
+RewriteEngine On
+RewriteCond %{REQUEST_URI} !^/index\.html$
+RewriteRule ^ - [R=503,L]
+Header always set Retry-After "3600"

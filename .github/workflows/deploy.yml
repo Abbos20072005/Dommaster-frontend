@@ -102,6 +102,13 @@ jobs:
           for i in $(seq 1 30); do
             # -F -- : a BUILD_ID can start with "-" (it was read as options of grep: "-onKkT7...")
             # -L : / answers with a 301 to /ru (localePrefix 'always'), the redirect has no BUILD_ID.
+            # Maintenance mode (proxy.ts) answers 503 without a BUILD_ID: that is a good deploy too.
+            if grep -q '^const MAINTENANCE = true' proxy.ts &&
+              [ "$(curl -sL -o /dev/null -m 10 -w '%{http_code}' "$SITE_URL")" = 503 ]; then
+              trap - ERR
+              echo "OK: $SITE_URL -> texnik ishlar rejimi ($(git rev-parse --short HEAD))"
+              exit 0
+            fi
             if curl -fsSL -m 10 "$SITE_URL" 2>/dev/null | grep -qF -- "$BUILD_ID"; then
               trap - ERR
               echo "OK: $SITE_URL -> BUILD_ID $BUILD_ID ($(git rev-parse --short HEAD))"

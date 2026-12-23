@@ -1,5 +1,6 @@
 import type { NextRequest } from 'next/server';
 
+import { readFileSync } from 'fs';
 import createMiddleware from 'next-intl/middleware';
 import { NextRequest as Request, NextResponse } from 'next/server';
 
@@ -28,7 +29,18 @@ const lowerCasePath = (pathname: string) =>
     part[0] === '%' ? part : part.toLowerCase()
   );
 
+/** While the server works are on, every page answers with this notice; set to `false` after them. */
+const MAINTENANCE = true;
+
 export default async function proxy(request: NextRequest) {
+  if (MAINTENANCE) {
+    // 503 + Retry-After: search engines keep the old pages and come back later
+    return new NextResponse(readFileSync('maintenance/index.html', 'utf8'), {
+      status: 503,
+      headers: { 'Content-Type': 'text/html; charset=utf-8', 'Retry-After': '3600' }
+    });
+  }
+
   const lower = lowerCasePath(request.nextUrl.pathname);
   if (lower !== request.nextUrl.pathname) {
     const clean = lower.replace(/\/+$/, '') || '/';
