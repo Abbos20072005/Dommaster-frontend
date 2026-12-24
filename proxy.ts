@@ -30,7 +30,7 @@ const lowerCasePath = (pathname: string) =>
   );
 
 /** While the server works are on, every page answers with this notice; set to `false` after them. */
-const MAINTENANCE = true;
+const MAINTENANCE = false;
 
 export default async function proxy(request: NextRequest) {
   if (MAINTENANCE) {
