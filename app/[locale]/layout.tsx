@@ -19,6 +19,7 @@ import {
   ProjectContextBar
 } from '@/components/layout';
 import { CrawlerNav } from '@/components/layout/CrawlerNav';
+import { ReloginNotice } from '@/components/layout/ReloginNotice';
 import { Providers } from '@/components/Providers';
 import { Analytics } from '@/components/Analytics';
 import { CookieBanner } from '@/components/CookieBanner';
@@ -33,6 +34,7 @@ import { getCanonicalMetadata } from '@/lib/canonical';
 import { getBrandListingCanonical } from '@/lib/filterPages';
 import { getHreflang } from '@/lib/hreflang';
 import { splitLocale } from '@/lib/localePath';
+import { RELOGIN_NOTICE_UNTIL } from '@/lib/features';
 import { cn } from '@/lib/utils';
 import { AssistantLauncher } from '@/modules/assistant';
 import { BASE_URL, COOKIES } from '@/utils/constants';
@@ -187,6 +189,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <AppFooter alternates={alternates} />
               <BottomNav />
               <Toaster />
+              <ReloginNotice active={Date.now() < Date.parse(RELOGIN_NOTICE_UNTIL)} />
               <FloatingActions />
               <AssistantLauncher />
               <CookieBanner chosen={(await cookies()).has(COOKIES.CONSENT_CHOSEN)} />

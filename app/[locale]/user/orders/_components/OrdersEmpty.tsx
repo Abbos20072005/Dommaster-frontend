@@ -1,6 +1,10 @@
+'use client';
+
+import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { Link } from '@/i18n/navigation';
+import { useSessionStore } from '@/utils/api/sessionStore';
 
 interface Props {
   icon: React.ReactNode;
@@ -13,13 +17,22 @@ interface Props {
 }
 
 /** The empty state of the orders: a round icon, a title, a text and one or two buttons. */
-export const OrdersEmpty = ({ icon, title, description, action, secondary }: Props) => (
+export const OrdersEmpty = ({ icon, title, description, action, secondary }: Props) => {
+  const t = useTranslations();
+  const relogin = useSessionStore((state) => state.relogin);
+
+  return (
   <div className='border-border grid justify-items-center gap-2 rounded-xl border bg-white px-6 py-12 text-center'>
     <span className='bg-primary/10 text-primary mb-1.5 flex size-12 items-center justify-center rounded-full [&_svg]:size-6'>
       {icon}
     </span>
     <span className='text-xl leading-[26px] font-bold'>{title}</span>
     <span className='max-w-[420px] text-sm leading-5 text-[#4A5563]'>{description}</span>
+    {relogin && (
+      <span className='max-w-[420px] text-sm leading-5 font-semibold'>
+        {t('Relogin orders note')}
+      </span>
+    )}
     <div className='mt-3 flex gap-3'>
       {action && (
         <Link
@@ -39,4 +52,5 @@ export const OrdersEmpty = ({ icon, title, description, action, secondary }: Pro
       )}
     </div>
   </div>
-);
+  );
+};

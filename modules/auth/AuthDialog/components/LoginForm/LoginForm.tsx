@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/form';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { Link } from '@/i18n/navigation';
+import { useSessionStore } from '@/utils/api/sessionStore';
 
 import { useLoginForm } from './hooks';
 
@@ -23,6 +24,7 @@ interface Props {
 
 export const LoginForm = ({ onSuccess }: Props) => {
   const t = useTranslations();
+  const relogin = useSessionStore((state) => state.relogin);
   const { form, state, functions } = useLoginForm({ onSuccess });
 
   return (
@@ -33,6 +35,7 @@ export const LoginForm = ({ onSuccess }: Props) => {
       </DialogHeader>
       <Form {...form}>
         <form className='grid gap-4' onSubmit={form.handleSubmit(functions.onSubmit)}>
+          {relogin && <p className='bg-muted rounded-md p-3 text-sm'>{t('Relogin login hint')}</p>}
           <FormField
             render={({ field }) => (
               <FormItem>

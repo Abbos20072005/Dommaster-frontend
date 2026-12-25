@@ -8,7 +8,7 @@ import * as React from 'react';
 import { routing } from '@/i18n/routing';
 import { COOKIES } from '@/utils/constants';
 
-import { setAuthTokens } from './authTokens';
+import { removeAuthTokens, setAuthTokens } from './authTokens';
 import { useSessionStore } from './sessionStore';
 import { getClientLocale } from './getClientLocale';
 import { getClientToken } from './getClientToken';
@@ -61,7 +61,9 @@ const attachAuthToken = async (config: InternalAxiosRequestConfig<any>) => {
         ? await getServerToken()
         : null;
 
-  if (token) config.headers.Authorization = `Bearer ${token}`;
+  if (token && !(config as { _anonymous?: boolean })._anonymous) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
   return config;
 };
 
@@ -101,7 +103,9 @@ const refreshAccessToken = async () => {
 
     setAuthTokens(accessToken, refreshToken);
     return accessToken;
-  } catch {
+  } catch (error) {
+    // no answer or a failing server says nothing about the session: the tokens are kept
+    if (!axios.isAxiosError(error) || !error.response || error.response.status >= 500) throw error;
     return null;
   }
 };
@@ -114,6 +118,16 @@ api.interceptors.response.use(
     }
 
     const original = error.config;
+    // a server page with a token the API refuses is drawn as for a guest (BLD-772)
+    if (
+      error.response?.status === 401 &&
+      typeof window === 'undefined' &&
+      original?.headers?.Authorization
+    ) {
+      original._anonymous = true;
+      delete original.headers.Authorization;
+      return api(original);
+    }
     if (
       error.response?.status === 401 &&
       typeof window !== 'undefined' &&
@@ -130,7 +144,17 @@ api.interceptors.response.use(
         return api(original);
       }
       // the session is over: the cabinet asks to log in again and repeats the request after that
-      if (original.headers?.Authorization) useSessionStore.getState().setExpired(true);
+      if (original.headers?.Authorization) {
+        const { relogin, setExpired } = useSessionStore.getState();
+        if (!relogin) setExpired(true);
+        else {
+          // the old account does not exist any more: from here on a guest, the same request too
+          removeAuthTokens();
+          useSessionStore.setState({ lost: true });
+          delete original.headers.Authorization;
+          return api(original);
+        }
+      }
     }
 
     return Promise.reject(error);

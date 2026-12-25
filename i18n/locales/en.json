@@ -840,5 +840,13 @@
   "Attach to project": "Attach to a project (optional)",
   "No project": "No project",
   "Create a project": "Create a project",
-  "Project order hint": "All the items of the order go into the expenses of this project"
+  "Project order hint": "All the items of the order go into the expenses of this project",
+  "Relogin title": "Log in again",
+  "Relogin text": "After a technical failure we restarted the platform on a new server. The old accounts could not be restored, so please register once more: your phone number and a code are enough.",
+  "Relogin history": "Past orders, addresses, favorites and cards are not shown.",
+  "Relogin support": "Questions: +998 77 240 09 09. Never share the code.",
+  "Relogin button": "Log in again",
+  "Relogin later": "Later",
+  "Relogin login hint": "Registered before? Enter your phone number again and we will send a code. No password needed.",
+  "Relogin orders note": "Orders from 24.12.2026 are shown here. About earlier orders call: +998 77 240 09 09"
 }

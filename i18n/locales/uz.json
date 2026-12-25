@@ -867,5 +867,13 @@
   "Attach to project": "Loyihaga biriktirish (ixtiyoriy)",
   "No project": "Loyihasiz",
   "Create a project": "Loyiha yaratish",
-  "Project order hint": "Buyurtmadagi barcha tovarlar shu loyiha xarajatiga yoziladi"
+  "Project order hint": "Buyurtmadagi barcha tovarlar shu loyiha xarajatiga yoziladi",
+  "Relogin title": "Hisobingizga qayta kiring",
+  "Relogin text": "Texnik nosozlikdan keyin platformani yangi serverda qayta ishga tushirdik. Eski hisoblar tiklanmadi, shuning uchun bir marta qayta ro‘yxatdan o‘ting: telefon raqamingiz va kod yetarli.",
+  "Relogin history": "Oldingi buyurtmalar tarixi, manzillar, sevimlilar va kartalar ko‘rinmaydi.",
+  "Relogin support": "Savollar uchun: +998 77 240 09 09. Kodni hech kimga aytmang.",
+  "Relogin button": "Qayta kirish",
+  "Relogin later": "Keyinroq",
+  "Relogin login hint": "Oldin ro‘yxatdan o‘tganmisiz? Telefon raqamingizni qayta kiriting, kod yuboramiz. Parol kerak emas.",
+  "Relogin orders note": "Bu yerda 24.12.2026 dan keyingi buyurtmalar ko‘rinadi. Oldingi buyurtma bo‘yicha savol bo‘lsa: +998 77 240 09 09"
 }
