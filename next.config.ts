@@ -7,12 +7,12 @@ import { LIFTING_ENABLED, PICKUP_ENABLED } from './lib/features';
 const withNextIntl = createNextIntlPlugin();
 
 /**
- * The hosts the images come from: the site, the API, the host of `API_URL` (staging, local) and
+ * The hosts the images come from: the site, the API, the CDN (BLD-765), the host of `API_URL` (staging, local) and
  * YouTube (the previews of the video cards).
  */
 const imageHosts = [
   ...new Set(
-    ['buildex.uz', 'www.buildex.uz', 'api.buildex.uz', 'img.youtube.com', 'i.ytimg.com'].concat(
+    ['buildex.uz', 'www.buildex.uz', 'api.buildex.uz', 'cdn.buildex.uz', 'img.youtube.com', 'i.ytimg.com'].concat(
       (() => {
         try {
           return process.env.API_URL ? [new URL(process.env.API_URL).hostname] : [];
