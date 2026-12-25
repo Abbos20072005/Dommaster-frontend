@@ -35,7 +35,7 @@ export const MobileCategories = async () => {
             </span>
             <Image
               alt={item.name || 'Buildex'}
-              className='absolute inset-x-0 bottom-0 h-[70%] w-full object-contain p-1 md:h-[70%] md:px-3 md:pt-2 md:pb-0 md:object-bottom'
+              className='absolute inset-x-0 bottom-0 h-full w-full object-contain object-bottom'
               height={200}
               src={item.image}
               width={200}
