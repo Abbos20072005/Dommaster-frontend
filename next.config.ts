@@ -27,6 +27,8 @@ const imageHosts = [
 const nextConfig: NextConfig = {
   // no `X-Powered-By: Next.js` in the answers (BLD-352)
   poweredByHeader: false,
+  // the Docker image carries only what the server needs; `next start` does not use it
+  output: process.env.DOCKER ? 'standalone' : undefined,
   // the trailing slash is cut by the proxy: the redirect of Next went first and made a chain of
   // two for an old address, `/catalog/` → `/catalog` → `/ru/catalog` (BLD-613)
   skipTrailingSlashRedirect: true,

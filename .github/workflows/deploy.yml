@@ -1,4 +1,4 @@
-# buildex.uz (Dommaster-frontend) — main ga push -> dommaster serverga yoyish.
+# buildex.uz (Dommaster-frontend) — qo'lda "Run workflow" (main) -> dommaster serverga yoyish.
 # Repoda: .github/workflows/deploy.yml
 #
 # Runner: dommaster serverda `dommaster-frontend` (label `dommaster`), User=dommaster.
@@ -12,8 +12,6 @@
 name: Deploy
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 
 concurrency:
