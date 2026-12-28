@@ -30,6 +30,7 @@ import { GoogleTagManager } from '@/components/GoogleTagManager';
 import { MicrosoftClarity } from '@/components/MicrosoftClarity';
 import { TelegramWebAppInit } from '@/components/TelegramWebAppInit';
 import { Toaster } from '@/components/ui/sonner';
+import { ProfessionDialog } from '@/modules/profession';
 import { routing } from '@/i18n/routing';
 import { getCanonicalMetadata } from '@/lib/canonical';
 import { getBrandListingCanonical } from '@/lib/filterPages';
@@ -191,6 +192,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <AppFooter alternates={alternates} />
               <BottomNav />
               <Toaster />
+              <ProfessionDialog />
               <ReloginNotice active={Date.now() < Date.parse(RELOGIN_NOTICE_UNTIL)} />
               <FloatingActions />
               <AssistantLauncher />

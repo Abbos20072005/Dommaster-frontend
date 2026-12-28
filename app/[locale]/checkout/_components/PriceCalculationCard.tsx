@@ -21,6 +21,7 @@ import {
   trackShippingInfo
 } from '@/lib/analytics';
 import { formatPrice } from '@/lib/utils';
+import { ORDERED_FLAG } from '@/modules/profession';
 import { useAuth } from '@/modules/auth';
 import { useCart } from '@/modules/cart';
 import { useCheckoutProject } from '@/modules/pro';
@@ -132,6 +133,9 @@ export const PriceCalculationCard = () => {
   const postOrderMutation = useMutation({
     mutationFn: postOrder,
     onSuccess: async ({ data }) => {
+      sessionStorage.setItem(ORDERED_FLAG, '1');
+      // after an order the server may ask «Siz kimsiz?» again
+      void queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
       setOrderId(data.order_id);
       refetch();
       if (isAtmos) {

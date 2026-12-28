@@ -14,6 +14,8 @@ import {
 import { brandHref, productHref } from '@/lib/urls';
 import { getBanners } from '@/utils/api/requests';
 
+import { PersonalBanners } from './PersonalBanners';
+
 interface Props {
   /** the place on the site: the top of the home page by default, `catalog` for the category pages */
   placement?: BannerPlacement;
@@ -114,7 +116,12 @@ export const BannerCarousel = async ({ placement = 'home_top', bare, category }:
   // no banner — no place for it either
   if (!banners.length) return null;
 
-  const slider = <BannerSlider banners={banners} priority={placement === 'home_top'} />;
+  const slider =
+    placement === 'home_top' ? (
+      <PersonalBanners initial={banners} />
+    ) : (
+      <BannerSlider banners={banners} />
+    );
 
   if (bare) return <div className='overflow-hidden'>{slider}</div>;
 

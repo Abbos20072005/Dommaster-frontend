@@ -6,15 +6,19 @@ import { BannerSlider } from '@/components/BannerSlider/BannerSlider';
 import { BaseLayout } from '@/components/layout';
 import { LazyMount } from '@/components/LazyMount';
 import { ProductSection } from '@/modules/product';
+import { useProfessionCode } from '@/modules/profession';
+import { api } from '@/utils/api/instance';
 import { getMain } from '@/utils/api/requests';
 
 import { AddsBrandsSectionLoading } from './AddsBrandsSectionLoading';
 
 export const AddsBrandsSection = () => {
+  // with a trade the request carries the token: the blocks of the trade come first (BLD-793)
+  const code = useProfessionCode();
   const getMainQuery = useQuery({
-    queryKey: ['main'],
+    queryKey: ['main', code],
     staleTime: 0,
-    queryFn: () => getMain()
+    queryFn: () => (code ? api.get<MainResponse>('/main/') : getMain())
   });
 
   const main = getMainQuery.data?.data.result || [];
@@ -31,7 +35,13 @@ export const AddsBrandsSection = () => {
         <ProductSection
           href={`/collection/${item.data.id}`}
           products={item.data.products}
-          title={item.data.name ? <h2 className='text-lg font-bold md:text-2xl'>{item.data.name}</h2> : <div />}
+          title={
+            item.data.name ? (
+              <h2 className='text-lg font-bold md:text-2xl'>{item.data.name}</h2>
+            ) : (
+              <div />
+            )
+          }
         />
       ) : item.type === 'banners' ? (
         // air above and below: the banner must not touch the cards before it or the title after it
@@ -47,7 +57,9 @@ export const AddsBrandsSection = () => {
       {index < 2 ? (
         section(item)
       ) : (
-        <LazyMount placeholderHeight={item.type === 'banners' ? 200 : 460}>{section(item)}</LazyMount>
+        <LazyMount placeholderHeight={item.type === 'banners' ? 200 : 460}>
+          {section(item)}
+        </LazyMount>
       )}
     </section>
   ));

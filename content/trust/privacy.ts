@@ -1,8 +1,8 @@
 import type { TrustPageContent, TrustPageSet } from './types';
 
 /**
- * /privacy: the privacy policy, edition 0.2 (BLD-606: Atmos only in 5.3, the AI assistant in 5.8
- * and 7.2). The point about the advertising partner (BLD-568) follows the new 5.8 as 5.9.
+ * /privacy: the privacy policy, edition 0.3 (BLD-606: Atmos only in 5.3, the AI assistant in 5.8
+ * and 7.2; BLD-793: the trade of the customer in 2.8, 3.7 and 8.1). The point about the advertising partner (BLD-568) follows the new 5.8 as 5.9.
  */
 const uz: TrustPageContent = {
   title: 'Maxfiylik siyosati — Buildex',
@@ -10,7 +10,7 @@ const uz: TrustPageContent = {
     "Buildex qanday ma'lumot oladi, nima uchun ishlatadi, kimga beradi va qancha saqlaydi. Rozilik va akkauntni o'chirish tartibi.",
   h1: 'Maxfiylik siyosati',
   blocks: [
-    { type: 'meta', text: 'Tahrir raqami: 0.2. Kuchga kirish sanasi: 2026-yil 2-dekabr.' },
+    { type: 'meta', text: 'Tahrir raqami: 0.3. Kuchga kirish sanasi: 2026-yil 28-dekabr.' },
     {
       type: 'p',
       text: "Ushbu siyosat BUILDEX sayti va Buildex Go ilovalarida ma'lumotlaringiz nima uchun olinishi, qanday ishlatilishi, kimga berilishi va qancha saqlanishini tushuntiradi. Akkauntga kirish, buyurtma bajarilishi, ixtiyoriy Telegram kanali va reklama uchun ishlov berish maqsadlari alohida ko'rib chiqiladi."
@@ -59,6 +59,10 @@ const uz: TrustPageContent = {
       type: 'p',
       text: "2.7. Ma'lumotlar bevosita sizdan, Platformadagi harakatlaringizdan, to'lov va yetkazib berish hamkorlaridan tegishli maqsad doirasida olinadi. To'lov ma'lumotlariga qaysi tashkilot ishlov berishi to'lov oynasida ko'rsatiladi. Login OTPsi bank yoki karta to'lovini tasdiqlash kodi bilan bir xil vazifani bajarmaydi."
     },
+    {
+      type: 'p',
+      text: '2.8. Kasb yoki faoliyat turi (ixtiyoriy): «Siz kimsiz?» savoliga yoki profilda bergan javobingiz, u qayerda va qachon tanlangani hamda o‘zgarishlar tarixi. Savolni o‘tkazib yuborsangiz, bu ham qayd etiladi, shunda savol qayta-qayta chiqmaydi. PRO hisob yoqilgan bo‘lsa, kasb «Prorab» deb belgilanadi.'
+    },
 
     { type: 'h2', text: '3. Maqsadlar va huquqiy asoslar' },
     {
@@ -84,6 +88,10 @@ const uz: TrustPageContent = {
     {
       type: 'p',
       text: "3.6. Statistik tahlil imkon qadar shaxsni aniqlash imkonini bermaydigan ma'lumotlar bilan amalga oshiriladi. Akkauntga bog'langan yoki qayta bog'lash mumkin bo'lgan identifikatorlar o'z-o'zidan to'liq anonim ma'lumot hisoblanmaydi. Keraksiz reklama kuzatuvchilari texnik login uchun zarur ma'lumot sifatida qo'shilmaydi."
+    },
+    {
+      type: 'p',
+      text: '3.7. Kasb bosh sahifada sizga kerakli bo‘limlar, tovarlar va bannerlarni birinchi ko‘rsatish hamda statistika uchun ishlatiladi. «Prorab» tanlansa, PRO hisob yoqiladi. Katalog, qidiruv va narxlar kasbga bog‘liq emas. Kasbga mos reklama va takliflar faqat 3.5-banddagi alohida rozilik bo‘lsa yuboriladi. Analitika xizmatlariga (10.3-band) kasb ism va telefon raqamisiz uzatiladi. Kasbni ko‘rsatish kirish yoki buyurtma uchun shart emas, uni profilda istalgan vaqtda o‘zgartirish yoki olib tashlash mumkin.'
     },
 
     { type: 'h2', text: '4. Rozilikni berish va qaytarib olish' },
@@ -212,6 +220,10 @@ const uz: TrustPageContent = {
           "Akkaunt xizmatidan foydalanish uchun zarur davr; o'chirish so'rovi bajarilganda mustaqil saqlash asosi bo'lmagan qismi o'chiriladi."
         ],
         [
+          'Kasb va uning o‘zgarishlar tarixi',
+          'Akkauntdan foydalanish davri. Olib tashlangan kasb bosh sahifa va takliflarda ishlatilmaydi. Akkaunt o‘chirilganda tarixi bilan birga o‘chiriladi.'
+        ],
+        [
           'Rozilik va aksept dalillari',
           'Tegishli xizmat/shartnoma va dalilni saqlash uchun asoslangan davr. Akkaunt yopilgandan keyingi muddat: 3 yil.'
         ],
@@ -318,7 +330,7 @@ const ru: TrustPageContent = {
   blocks: [
     {
       type: 'meta',
-      text: 'Редакция: 0.2. Дата вступления в силу: 2 декабря 2026 года.'
+      text: 'Редакция: 0.3. Дата вступления в силу: 28 декабря 2026 года.'
     },
     {
       type: 'p',
@@ -373,6 +385,10 @@ const ru: TrustPageContent = {
       text: '2.7. Данные поступают напрямую от вас, из ваших действий на Платформе, а также от партнёров по оплате и доставке в пределах соответствующей цели. Какая организация обрабатывает платёжные данные, указывается в окне оплаты. OTP для входа не выполняет ту же функцию, что код подтверждения банковского или карточного платежа.'
     },
     {
+      type: 'p',
+      text: '2.8. Профессия или род занятий (по желанию): ваш ответ на вопрос «Кто вы?» или выбор в профиле, где и когда он сделан, а также история изменений. Если вы пропустите вопрос, это тоже отмечается, чтобы не задавать его снова и снова. Если включён PRO-аккаунт, профессия указывается как «Прораб».'
+    },
+    {
       type: 'h2',
       text: '3. Цели и правовые основания'
     },
@@ -399,6 +415,10 @@ const ru: TrustPageContent = {
     {
       type: 'p',
       text: '3.6. Статистический анализ по возможности проводится на данных, не позволяющих установить личность. Идентификаторы, привязанные к аккаунту или поддающиеся повторной привязке, сами по себе не считаются полностью анонимными данными. Ненужные рекламные трекеры не добавляются под видом данных, необходимых для технического входа.'
+    },
+    {
+      type: 'p',
+      text: '3.7. Профессия используется, чтобы первыми показывать на главной странице нужные вам разделы, товары и баннеры, а также для статистики. При выборе «Прораб» включается PRO-аккаунт. Каталог, поиск и цены от профессии не зависят. Реклама и предложения с учётом профессии отправляются только при наличии отдельного согласия по п. 3.5. В сервисы аналитики (п. 10.3) профессия передаётся без имени и номера телефона. Указывать профессию для входа или заказа не обязательно, её можно в любое время изменить или удалить в профиле.'
     },
     {
       type: 'h2',
@@ -535,6 +555,10 @@ const ru: TrustPageContent = {
         [
           'Профиль и сохранённые адреса',
           'Период, необходимый для пользования аккаунтом; при исполнении запроса на удаление удаляется часть, для хранения которой нет самостоятельного основания.'
+        ],
+        [
+          'Профессия и история её изменений',
+          'Период пользования аккаунтом. Удалённая профессия не используется на главной странице и в предложениях. При удалении аккаунта удаляется вместе с историей.'
         ],
         [
           'Доказательства согласия и акцепта',

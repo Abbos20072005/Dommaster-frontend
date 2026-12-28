@@ -25,6 +25,8 @@ import { DeleteAccountButton, useCanDeleteAccount } from '@/modules/auth';
 import { COOKIES } from '@/utils/constants';
 
 import { usePersonalInfoForm } from '../PersonalInfoForm/hooks';
+import { ProfileProfession } from '@/modules/profession';
+
 import { AccountType } from './AccountType';
 
 const fieldClass =
@@ -188,6 +190,7 @@ export const PersonalInfoView = () => {
 
           <Section hint={t('Account type hint')} title={t('Account type')}>
             <AccountType />
+            <ProfileProfession />
           </Section>
 
           <Section hint={t('Language hint')} title={t('Interface language')}>
