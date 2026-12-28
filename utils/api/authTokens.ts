@@ -5,6 +5,9 @@ import { COOKIES } from '@/utils/constants';
 
 export const setAuthTokens = (accessToken: string, refreshToken?: string) => {
   const options = {
+    // without `expires` the browser forgets the login when it is closed; the server decides
+    // how long the token is good for
+    expires: 365,
     path: '/',
     sameSite: 'lax',
     secure: window.location.protocol === 'https:'
