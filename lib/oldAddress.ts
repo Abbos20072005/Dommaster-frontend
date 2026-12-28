@@ -11,6 +11,7 @@ import {
   matchCatalogSlugs,
   nearestBrandPath,
   nearestCatalogPath,
+  newsSlugByStem,
   productSlugById,
   resolveAddress,
   toLanguage,
@@ -49,6 +50,26 @@ const DUPLICATES: Record<string, number> = {
   10961: 10953
 };
 
+/** a section that moved in the catalog tree, by its Russian slugs (BLD-779) */
+const MOVED: Record<string, string> = {
+  'santehnika/polotentsesushiteli':
+    'inzhenernye-sistemy/otoplenie/polotentsesushiteli-dlya-vannoy-komnaty'
+};
+
+/** brands whose address changed */
+const MOVED_BRANDS: Record<string, string> = {
+  schneider: 'schneider-electric',
+  nura: 'nura-electric'
+};
+
+/** deleted products the backend no longer knows, by id: the section with the same goods */
+const SHOWERS = 'santehnika/smesiteli-i-dushevoe-oborudovanie';
+const DELETED: Record<string, string> = {
+  10789: `${SHOWERS}/smesiteli-dlya-vanny`,
+  10849: `${SHOWERS}/dushevye-sistemy-so-smesitelem`,
+  10863: `${SHOWERS}/dushevye-sistemy-so-smesitelem`
+};
+
 export type OldAddress = { pathname: string; search: string } | { gone: Language } | null;
 
 const decode = (value: string) => {
@@ -71,6 +92,14 @@ const articleTarget = async (
     const slug = await productSlugById(original, language).catch(() => null);
     if (slug) return `/product/${slug}`;
   }
+  const replacement = section === 'product' && DELETED[productIdFromParam(segment) ?? ''];
+  if (replacement) {
+    return (await matchCatalogSlugs(replacement.split('/'), language))?.path ?? null;
+  }
+  if (section === 'blogs') {
+    const slug = await newsSlugByStem(segment, language);
+    if (slug && slug !== segment) return `/blogs/${slug}`;
+  }
   const type = section === 'product' ? 'product' : 'news';
   const found = await resolveAddress(type, segment, language);
   if (!found) return null;
@@ -86,7 +115,8 @@ const articleTarget = async (
 };
 
 /** `/catalog/…`: the slug of the other language, a filter page or a slug the admin changed */
-const catalogTarget = async (slugs: string[], language: Language) => {
+const catalogTarget = async (asked: string[], language: Language) => {
+  const slugs = MOVED[asked.join('/')]?.split('/') ?? asked;
   const match = await matchCatalogSlugs(slugs, language);
   if (match) return match.path;
   const filterPage = await matchFilterPage(slugs, language);
@@ -95,13 +125,26 @@ const catalogTarget = async (slugs: string[], language: Language) => {
   const level = LEVELS[slugs.length - 1];
   if (!level) return null;
   const found = await resolveAddress(level.type, slugs.at(-1)!, language);
-  return found?.id && found.status !== 'not_found'
-    ? catalogPathByLeaf(level.model, found.id, language)
+  if (found?.id && found.status !== 'not_found') {
+    return catalogPathByLeaf(level.model, found.id, language);
+  }
+
+  // a copy of a section (`…-2`) was removed, or a lowest section: the one that stayed, or the
+  // section above it. A section of the second level that is gone has nothing close enough
+  const last = slugs.at(-1)!;
+  const original = last.replace(/-2$/, '');
+  if (original !== last) {
+    const kept = await matchCatalogSlugs([...slugs.slice(0, -1), original], language);
+    if (kept) return kept.path;
+  }
+  return slugs.length === 3
+    ? ((await matchCatalogSlugs(slugs.slice(0, 2), language))?.path ?? null)
     : null;
 };
 
 /** `/brand/{id or slug}`; `id` is for the check of `?page=` */
-const brandTarget = async (segment: string, language: Language) => {
+const brandTarget = async (asked: string, language: Language) => {
+  const segment = MOVED_BRANDS[asked] ?? asked;
   if (/^\d+$/.test(segment)) {
     const path = await nearestBrandPath(Number(segment), language);
     return { path, id: path === '/brands' ? null : Number(segment) };

@@ -268,6 +268,25 @@ export const newsSlugById = async (id: number, language: Language) => {
 };
 
 /**
+ * The article whose text address differs only by the id at its end (the articles got new ids when
+ * the site was restored, BLD-779); its slug of the language, `null` when there is no such article.
+ */
+export const newsSlugByStem = async (segment: string, language: Language) => {
+  const stem = (slug: string) => slug.replace(/-\d+$/, '');
+  for (const candidate of [language, ...LANGUAGES.filter((item) => item !== language)]) {
+    const data = await fetchApi<{ result?: { content?: { id: number; slug?: string }[] } }>(
+      'base/news/?page_size=1000',
+      candidate
+    );
+    const found = data?.result?.content?.find(
+      (article) => article.slug && stem(article.slug) === stem(segment)
+    );
+    if (found) return newsSlugById(found.id, language);
+  }
+  return null;
+};
+
+/**
  * Where a product that is gone leads (BLD-645): the item category the backend names in
  * `seo/resolve` (`status: "gone"`), found in the tree. `null`: the product has no such place, or
  * the answer did not come: the address stays a 404.
