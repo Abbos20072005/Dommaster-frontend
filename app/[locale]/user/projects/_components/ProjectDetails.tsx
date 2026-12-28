@@ -21,6 +21,8 @@ import { getProProjectItems, getProProjectSummary } from '@/utils/api/requests';
 import { useProjectContextStore } from '@/utils/stores';
 
 import { AddOrderDialog } from './AddOrderDialog';
+import { MoveToEstimate } from './MoveToEstimate';
+import { ProjectEstimates } from './ProjectEstimates';
 
 const PAGE_SIZE = 20;
 
@@ -61,6 +63,7 @@ export const ProjectDetails = () => {
   const [mode, setMode] = React.useState<RangeMode>('all');
   const [from, setFrom] = React.useState('');
   const [to, setTo] = React.useState('');
+  const [noEstimate, setNoEstimate] = React.useState(false);
 
   const params = rangeParams(mode, from, to);
 
@@ -71,11 +74,21 @@ export const ProjectDetails = () => {
     queryFn: () => getProProjectSummary({ id, config: { params } })
   });
   const itemsQuery = useQuery({
-    queryKey: ['pro', 'items', id, params, page],
+    queryKey: ['pro', 'items', id, params, page, noEstimate],
     staleTime: 0,
     placeholderData: keepPreviousData,
     queryFn: () =>
-      getProProjectItems({ id, config: { params: { ...params, page, page_size: PAGE_SIZE } } })
+      getProProjectItems({
+        id,
+        config: {
+          params: {
+            ...params,
+            page,
+            page_size: PAGE_SIZE,
+            estimate: noEstimate ? 'none' : undefined
+          }
+        }
+      })
   });
 
   React.useEffect(() => {
@@ -163,6 +176,8 @@ export const ProjectDetails = () => {
             <ProjectActions project={project} onDeleted={() => router.push('/user/projects')} />
           </div>
         </div>
+
+        <ProjectEstimates locked={project.status === 'archived'} projectId={id} />
 
         <div className='flex flex-wrap items-center gap-2'>
           {(['all', 'month', 'range'] as RangeMode[]).map((value) => (
@@ -290,6 +305,18 @@ export const ProjectDetails = () => {
             )}
           </div>
 
+          <label className='flex items-center gap-2 text-sm'>
+            <input
+              checked={noEstimate}
+              type='checkbox'
+              onChange={(event) => {
+                setNoEstimate(event.target.checked);
+                setPage(1);
+              }}
+            />
+            {t('Without estimate')}
+          </label>
+
           {itemsQuery.isLoading && <Skeleton className='h-40 w-full rounded-lg' />}
           {itemsQuery.isSuccess && !items?.content.length && (
             <p className='text-muted-foreground py-6 text-center text-sm'>
@@ -324,6 +351,7 @@ export const ProjectDetails = () => {
                   >
                     {item.product.name}
                   </Link>
+                  <MoveToEstimate item={item} projectId={id} />
                   <span className='text-muted-foreground text-[13px] leading-[18px]'>
                     {item.quantity} × {formatMoney(item.unit_price)} {t('sum')} ·{' '}
                     <Link

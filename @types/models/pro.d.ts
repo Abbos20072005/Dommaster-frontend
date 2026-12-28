@@ -42,6 +42,7 @@ interface ProDashboard {
 }
 
 interface ProProjectItem {
+  estimate?: { id: number; name: string } | null;
   id: number;
   order_id: number;
   order_created_at: string;
@@ -57,6 +58,8 @@ interface ProProjectItem {
 }
 
 interface ProLinkRequest {
+  /** `null` takes the items out of their estimate */
+  estimate_id?: number | null;
   project_id: number;
   /** no `item_ids` = every item of the order */
   item_ids?: number[];

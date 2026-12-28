@@ -1,9 +1,10 @@
 'use client';
 
-import { PhoneIncomingIcon, ShoppingCartIcon } from 'lucide-react';
+import { ClipboardListIcon, PhoneIncomingIcon, ShoppingCartIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 
+import { AddToEstimateDialog } from '@/modules/estimate';
 import { Button } from '@/components/ui/button';
 import { Link } from '@/i18n/navigation';
 import { cn, formatPrice } from '@/lib/utils';
@@ -63,6 +64,13 @@ export const ProductCart = ({ product }: Props) => {
         </div>
       )}
 
+      <AddToEstimateDialog product={product}>
+        <Button className='w-full' variant='secondary'>
+          <ClipboardListIcon />
+          {t('To estimate')}
+        </Button>
+      </AddToEstimateDialog>
+
       <div className='grid grid-cols-2 gap-2'>
         <ProductControl product={product} withLabel />
         <ShareButton title={product.name} withLabel />
@@ -105,6 +113,12 @@ export const ProductMobileBar = ({ product }: Props) => {
         </span>
         <PriceUnit className='leading-4' unit={product.unit} />
       </div>
+
+      <AddToEstimateDialog product={product}>
+        <Button aria-label={t('To estimate')} className='size-11 shrink-0' variant='outline'>
+          <ClipboardListIcon />
+        </Button>
+      </AddToEstimateDialog>
 
       {!inStock ? (
         <Button className='h-11 flex-1' disabled>

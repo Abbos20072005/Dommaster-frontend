@@ -58,7 +58,7 @@ export const PriceCalculationCard = () => {
     setRecipientNameError,
     reset: resetCheckout
   } = useCheckoutStore();
-  const { value: projectId } = useCheckoutProject();
+  const { value: projectId, estimate: estimateId } = useCheckoutProject();
   const queryClient = useQueryClient();
   const router = useRouter();
   const [promo, setPromo] = React.useState<PromoCodeChecker & { code: string }>();
@@ -200,6 +200,7 @@ export const PriceCalculationCard = () => {
       is_web: true,
       payment_type: selectedPaymentMethod.paymentType,
       project_id: projectId ?? undefined,
+      estimate_id: estimateId ?? undefined,
       promocode: promo?.code,
       receiver_name: receiverName,
       receiver_phone: user.phone_number

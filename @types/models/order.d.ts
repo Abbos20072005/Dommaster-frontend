@@ -94,6 +94,8 @@ interface OrderRequest {
   payment_type: PaymentMethod;
   /** an active project of the customer: all the items of the order go into it (BLD-748) */
   project_id?: number;
+  /** an open estimate of that project (BLD-788) */
+  estimate_id?: number;
   promocode?: string;
   receiver_name?: string;
   receiver_phone?: string;

@@ -3,13 +3,14 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { useAuth } from '@/modules/auth';
+import { getProjectEstimates } from '@/modules/estimate/api';
 import { getProProjects } from '@/utils/api/requests';
 import { useCheckoutStore, useProjectContextStore } from '@/utils/stores';
 
 /** The project of the order being placed: the choice at checkout, else the project context. */
 export const useCheckoutProject = () => {
   const { user } = useAuth();
-  const { projectId, setProjectId } = useCheckoutStore();
+  const { projectId, setProjectId, estimateId, setEstimateId } = useCheckoutStore();
   const contextId = useProjectContextStore((state) => state.project?.id ?? null);
 
   const projectsQuery = useQuery({
@@ -25,5 +26,25 @@ export const useCheckoutProject = () => {
   const value =
     wanted !== null && projects.some((project) => project.id === wanted) ? wanted : null;
 
-  return { projects, value, setProjectId, isLoading: projectsQuery.isLoading };
+  const estimatesQuery = useQuery({
+    queryKey: ['pro', 'estimates', String(value)],
+    enabled: value !== null,
+    staleTime: 0,
+    queryFn: () => getProjectEstimates(value!)
+  });
+  // an archived estimate takes no orders
+  const estimates = (
+    value !== null ? (estimatesQuery.data?.data.result.estimates ?? []) : []
+  ).filter((item) => item.status !== 'archived');
+  const estimate = estimates.some((item) => item.id === estimateId) ? estimateId : null;
+
+  return {
+    projects,
+    value,
+    setProjectId,
+    estimates,
+    estimate,
+    setEstimateId,
+    isLoading: projectsQuery.isLoading
+  };
 };

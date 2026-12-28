@@ -19,6 +19,8 @@ interface CheckoutStore {
   /** the project of the order: `undefined` = not chosen (the project context decides), `null` = none */
   projectId?: number | null;
   setProjectId: (projectId: number | null) => void;
+  estimateId: number | null;
+  setEstimateId: (estimateId: number | null) => void;
   reset: () => void;
   setStoreId: (storeId: number | null) => void;
   setDeliveryPrice: (deliveryPrice: string | null) => void;
@@ -38,14 +40,16 @@ const initialState = {
   paymentMethod: DEFAULT_CHECKOUT_PAYMENT_METHOD,
   recipientName: '',
   recipientNameError: false,
-  projectId: undefined
+  projectId: undefined,
+  estimateId: null
 };
 
 export const useCheckoutStore = create<CheckoutStore>()((set) => ({
   ...initialState,
   setStoreId: (storeId) => set({ storeId }),
   setFreeByPromo: (freeByPromo) => set({ freeByPromo }),
-  setProjectId: (projectId) => set({ projectId }),
+  setProjectId: (projectId) => set({ projectId, estimateId: null }),
+  setEstimateId: (estimateId) => set({ estimateId }),
   setDeliveryType: (deliveryType) => set({ deliveryType }),
   setDeliveryPrice: (deliveryPrice) => set({ deliveryPrice }),
   setPaymentMethod: (paymentMethod) => set({ paymentMethod }),

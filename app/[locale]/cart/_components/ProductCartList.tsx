@@ -18,6 +18,7 @@ import { patchCart, postCartBulk } from '@/utils/api/requests';
 import { useCartStore } from '@/utils/stores';
 
 import { ProductCartItem } from './ProductCartItem';
+import { AddToEstimateDialog } from '@/modules/estimate';
 
 export const ProductCartList = () => {
   const t = useTranslations();
@@ -128,7 +129,12 @@ export const ProductCartList = () => {
             </button>
           )}
         </div>
-        <div>
+        <div className='flex items-center gap-2'>
+          <AddToEstimateDialog>
+            <Button size='sm' variant='outline'>
+              {t('Save all to estimate')}
+            </Button>
+          </AddToEstimateDialog>
           <Spinner
             className='text-primary size-4'
             show={postCartBulkMutation.isPending || patchCartMutation.isPending}
