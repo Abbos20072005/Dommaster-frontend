@@ -59,6 +59,12 @@ const signals = ({ analytics, ads }: Consent) => {
 
 const announce = (consent: Consent) => {
   gtag('consent', 'update', signals(consent));
+  // Clarity is only on the production domain (`components/MicrosoftClarity`)
+  const { ad_storage, analytics_storage } = signals(consent);
+  window.clarity?.('consentv2', {
+    ad_Storage: ad_storage,
+    analytics_Storage: analytics_storage
+  });
   window.dataLayer?.push({
     event: 'cookie_consent',
     consent_analytics: consent.analytics,

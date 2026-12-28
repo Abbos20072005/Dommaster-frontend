@@ -9,6 +9,7 @@ import { DELIVERY_TYPE } from '@/utils/constants';
 declare global {
   interface Window {
     dataLayer?: Record<string, unknown>[];
+    clarity?: (...args: unknown[]) => void;
   }
 }
 

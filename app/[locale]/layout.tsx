@@ -27,6 +27,7 @@ import { DeviceProvider } from '@/components/DeviceProvider';
 import { isPhoneUserAgent } from '@/lib/device';
 import { APP_BANNER_CLOSED_COOKIE, IOS_APP_ID, appOs, isIosSafari } from '@/lib/appStores';
 import { GoogleTagManager } from '@/components/GoogleTagManager';
+import { MicrosoftClarity } from '@/components/MicrosoftClarity';
 import { TelegramWebAppInit } from '@/components/TelegramWebAppInit';
 import { Toaster } from '@/components/ui/sonner';
 import { routing } from '@/i18n/routing';
@@ -181,6 +182,7 @@ const RootLayout = async ({ children, params }: Readonly<Props>) => {
               <TelegramWebAppInit />
               <Analytics />
               <GoogleTagManager />
+              <MicrosoftClarity />
               {bannerOs && <AppBanner os={bannerOs} />}
               <ProjectContextBar />
               <AppHeader />
