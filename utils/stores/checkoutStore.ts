@@ -8,6 +8,9 @@ import { DEFAULT_CHECKOUT_PAYMENT_METHOD } from '@/utils/constants/checkoutPayme
 interface CheckoutStore {
   deliveryPrice: string | null;
   deliveryType: DeliveryType;
+  /** the applied promo code makes the delivery free */
+  freeByPromo: boolean;
+  setFreeByPromo: (freeByPromo: boolean) => void;
   // Tanlangan to'lov usuli: faqat atmos (BLD-549)
   paymentMethod: CheckoutPaymentMethod;
   // Profilda ism bo'lmasa — checkout'da kiritiladigan qabul qiluvchi ismi
@@ -31,6 +34,7 @@ const initialState = {
   storeId: null,
   deliveryType: DELIVERY_TYPE.Delivery as DeliveryType,
   deliveryPrice: null,
+  freeByPromo: false,
   paymentMethod: DEFAULT_CHECKOUT_PAYMENT_METHOD,
   recipientName: '',
   recipientNameError: false,
@@ -40,6 +44,7 @@ const initialState = {
 export const useCheckoutStore = create<CheckoutStore>()((set) => ({
   ...initialState,
   setStoreId: (storeId) => set({ storeId }),
+  setFreeByPromo: (freeByPromo) => set({ freeByPromo }),
   setProjectId: (projectId) => set({ projectId }),
   setDeliveryType: (deliveryType) => set({ deliveryType }),
   setDeliveryPrice: (deliveryPrice) => set({ deliveryPrice }),

@@ -14,5 +14,5 @@ export const postPromoCode = ({ data, config }: RequestConfig<{ code: string }>)
     config
   );
 
-export const postPromoCodeChecker = ({ data, config }: RequestConfig<{ promocode: string }>) =>
+export const postPromoCodeChecker = ({ data, config }: RequestConfig<{ promocode: string; address_id?: number }>) =>
   api.post<PromoCodeCheckerResponse>('/base/promocode/checker/', data, config);

@@ -51,7 +51,9 @@ export const PromoCard = ({ promo, expired, isNew }: PromoCardProps) => {
             expired && 'text-[#9AA4B2] line-through decoration-2'
           )}
         >
-          −{promo.discount_precent}%
+          {promo.free_delivery
+            ? t('Free delivery')
+            : !!promo.discount_precent && `−${promo.discount_precent}%`}
         </span>
         <span className='flex flex-wrap justify-end gap-1.5'>
           {isNew && !expired && (

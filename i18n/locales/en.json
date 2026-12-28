@@ -1,4 +1,5 @@
 {
+  "Free delivery": "Free delivery",
   "App banner text": "Download our app",
   "App banner button": "Download",
   "cookie": {
@@ -450,6 +451,9 @@
     "17": "New passwords don't match. Please re-enter",
     "18": "Current password is incorrect",
     "19": "This promo code has expired",
+    "54": "The promo code works for orders from 500,000 sum",
+    "55": "The promo code is for the first order only",
+    "56": "The promo code works only for delivery within Tashkent city",
     "20": "OTP not found. Request a new code",
     "21": "Insufficient product quantity in stock",
     "31": "Too many Telegram codes. Try again later",

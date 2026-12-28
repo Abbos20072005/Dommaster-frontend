@@ -1,4 +1,5 @@
 {
+  "Free delivery": "Bepul yetkazib berish",
   "App banner text": "Ilovamizni yuklab oling",
   "App banner button": "Yuklab olish",
   "cookie": {
@@ -450,6 +451,9 @@
     "17": "Yangi parollar mos kelmadi. Qayta kiriting",
     "18": "Joriy parol noto'g'ri",
     "19": "Promo kod muddati tugagan",
+    "54": "Promokod 500 000 so'mdan boshlab ishlaydi",
+    "55": "Promokod faqat birinchi buyurtma uchun",
+    "56": "Promokod faqat Toshkent shahri ichida yetkazib berishda ishlaydi",
     "20": "OTP topilmadi. Yangi kod so'rang",
     "21": "Omborida mahsulot yetarli emas",
     "31": "Telegram kodlari juda ko'p so'ralgan. Keyinroq urinib ko'ring",

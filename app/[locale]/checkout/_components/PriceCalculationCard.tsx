@@ -1,5 +1,7 @@
 'use client';
 
+import type { AxiosError } from 'axios';
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import React from 'react';
@@ -51,6 +53,7 @@ export const PriceCalculationCard = () => {
     deliveryType,
     deliveryPrice,
     storeId,
+    setFreeByPromo,
     setRecipientNameError,
     reset: resetCheckout
   } = useCheckoutStore();
@@ -71,9 +74,16 @@ export const PriceCalculationCard = () => {
   const isDelivery = deliveryType === DELIVERY_TYPE.Delivery;
   const isAddressSelected = isDelivery ? !!defaultAddress : !!storeId;
   const isDeliveryPriceSelected = isDelivery ? !!deliveryPrice : true;
-  const deliveryTotal = isDelivery && deliveryPrice ? Number(deliveryPrice) : 0;
+  const freeByPromo = !!promo?.free_delivery;
+  const deliveryTotal = isDelivery && !freeByPromo && deliveryPrice ? Number(deliveryPrice) : 0;
   const totalPrice = (promo?.total_price ?? cart?.total_price ?? 0) + deliveryTotal;
   const { left } = useFreeDelivery(cart?.total_price);
+
+  // the delivery block shows «free» too
+  React.useEffect(() => {
+    setFreeByPromo(freeByPromo);
+    return () => setFreeByPromo(false);
+  }, [freeByPromo, setFreeByPromo]);
 
   const selectedPaymentMethod = getCheckoutPaymentMethod(paymentMethod);
   const isAtmos = paymentMethod === 'atmos';
@@ -137,6 +147,10 @@ export const PriceCalculationCard = () => {
       // an order that needs no payment is a purchase at once
       void trackPurchaseOnce(data.order_id);
       goToOrder(data.order_id);
+    },
+    // the code does not fit this order any more: it is taken off, the order can be sent again
+    onError: (error: AxiosError<{ error_code?: number }>) => {
+      if ([19, 54, 55, 56].includes(error.response?.data?.error_code ?? 0)) setPromo(undefined);
     },
     meta: {
       invalidatesQuery: ['orders']
@@ -221,17 +235,21 @@ export const PriceCalculationCard = () => {
           <div className='align-center flex justify-between gap-1 text-sm'>
             <div className='flex items-center gap-1'>
               <span className='font-bold uppercase'>{promo.code}</span>
-              <Badge>-{promo.discount_precent}%</Badge>
+              {!!promo.discount_precent && <Badge>-{promo.discount_precent}%</Badge>}
             </div>
             <p className='text-primary'>
-              -{formatPrice(promo.saved_price)} {t('sum')}
+              {freeByPromo ? t('Free delivery') : `-${formatPrice(promo.saved_price)} ${t('sum')}`}
             </p>
           </div>
         )}
         {isDelivery && !!deliveryPrice && (
           <div className='align-center flex justify-between gap-1 text-sm'>
             <p>{t('Delivery price')}</p>
-            <span>{Number(deliveryPrice) ? ` ${t('sum')}` : t('Free')}</span>
+            <span>
+              {!freeByPromo && Number(deliveryPrice)
+                ? `${formatPrice(Number(deliveryPrice))} ${t('sum')}`
+                : t('Free')}
+            </span>
           </div>
         )}
         {/* pickup costs nothing to deliver */}
@@ -241,7 +259,7 @@ export const PriceCalculationCard = () => {
             <span>0 {t('sum')}</span>
           </div>
         )}
-        {left !== null && (
+        {left !== null && !freeByPromo && (
           <p className='text-muted-foreground text-xs'>
             {t('Free delivery left', { amount: formatPrice(left) })}
           </p>
@@ -296,7 +314,12 @@ export const PriceCalculationCard = () => {
           </p>
         )}
         <Separator className='my-4' />
-        <PromoCodeChecker value={promo} onSuccess={setPromo} />
+        <PromoCodeChecker
+          addressId={isDelivery ? defaultAddress?.id : undefined}
+          cartTotal={cart?.total_price}
+          value={promo}
+          onSuccess={setPromo}
+        />
       </CardContent>
     </Card>
   );

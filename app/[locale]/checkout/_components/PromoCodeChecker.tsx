@@ -8,29 +8,40 @@ import { postPromoCodeChecker } from '@/utils/api/requests';
 
 interface Props {
   value: (PromoCodeChecker & { code: string }) | undefined;
-  onSuccess: (code: PromoCodeChecker & { code: string }) => void;
+  /** `undefined`: the applied code stopped working */
+  onSuccess: (code: (PromoCodeChecker & { code: string }) | undefined) => void;
+  addressId?: number;
+  cartTotal?: number;
 }
 
-export const PromoCodeChecker = ({ value, onSuccess }: Props) => {
+export const PromoCodeChecker = ({ value, onSuccess, addressId, cartTotal }: Props) => {
   const t = useTranslations();
   const [promoCodeInput, setPromoCodeInput] = React.useState<string>('');
 
   const postPromoCodeCheckerMutation = useMutation({
     mutationFn: postPromoCodeChecker,
-    onSuccess: ({ data }) => {
-      onSuccess({ ...data.result, code: promoCodeInput });
+    onSuccess: ({ data }, variables) => {
+      onSuccess({ ...data.result, code: data.result.promocode ?? variables.data!.promocode });
     },
     meta: {
       invalidatesQuery: ['products', 'cart']
     },
     onError: () => {
       setPromoCodeInput('');
+      onSuccess(undefined);
     }
   });
+  const check = (promocode: string) =>
+    postPromoCodeCheckerMutation.mutate({ data: { promocode, address_id: addressId } });
+
+  // the conditions of a code depend on the cart and the address: ask again when they change
+  React.useEffect(() => {
+    if (value) check(value.code);
+  }, [addressId, cartTotal]);
 
   const onSubmit = () => {
     if (!promoCodeInput) return;
-    postPromoCodeCheckerMutation.mutate({ data: { promocode: promoCodeInput } });
+    check(promoCodeInput);
   };
 
   return (

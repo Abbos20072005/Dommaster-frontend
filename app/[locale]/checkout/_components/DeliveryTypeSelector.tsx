@@ -31,8 +31,9 @@ const getErrorMessage = (error: unknown) => {
 export const DeliveryTypeSelector = () => {
   const t = useTranslations();
   const { availableCartItems, cart } = useCart();
-  const { isFree } = useFreeDelivery(cart?.total_price);
-  const { deliveryType, setDeliveryPrice } = useCheckoutStore();
+  const { deliveryType, freeByPromo, setDeliveryPrice } = useCheckoutStore();
+  const { isFree: freeByTotal } = useFreeDelivery(cart?.total_price);
+  const isFree = freeByTotal || freeByPromo;
   const getAddressesQuery = useQuery({
     queryKey: ['customerAddresses'],
     queryFn: () => getCustomerAddresses()
