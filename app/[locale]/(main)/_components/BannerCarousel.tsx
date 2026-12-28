@@ -1,8 +1,6 @@
 import { getLocale } from 'next-intl/server';
 import { unstable_cache } from 'next/cache';
 
-import { BannerSlider } from '@/components/BannerSlider/BannerSlider';
-import { BaseLayout } from '@/components/layout';
 import {
   brandNameById,
   brandSlugById,
@@ -24,8 +22,6 @@ interface Props {
   /** the ids of the open category, sub-category and item category (BLD-779) */
   category?: string[];
 }
-
-const CATEGORY_MODELS = ['productcategory', 'productsubcategory', 'productitemcategory'];
 
 /**
  * The readable address (BLD-243) of what a product, brand or category banner opens: the admin
@@ -103,27 +99,9 @@ const getCachedBanners = unstable_cache(
 
 export const BannerCarousel = async ({ placement = 'home_top', bare, category }: Props) => {
   const language = toLanguage(await getLocale());
-  const all = await getCachedBanners(placement, language);
-  // a category page does not show the banner of another category
-  const banners = category
-    ? all.filter(
-        ({ link_type, content_type_info: info }) =>
-          link_type !== 'category' ||
-          (info && category[CATEGORY_MODELS.indexOf(info.model)] === String(info.id))
-      )
-    : all;
+  const banners = await getCachedBanners(placement, language);
 
-  // no banner — no place for it either
-  if (!banners.length) return null;
-
-  const slider =
-    placement === 'home_top' ? (
-      <PersonalBanners initial={banners} />
-    ) : (
-      <BannerSlider banners={banners} />
-    );
-
-  if (bare) return <div className='overflow-hidden'>{slider}</div>;
-
-  return <BaseLayout className='overflow-hidden'>{slider}</BaseLayout>;
+  return (
+    <PersonalBanners bare={bare} category={category} initial={banners} placement={placement} />
+  );
 };
