@@ -7,7 +7,7 @@ import { useTranslations } from 'next-intl';
 import React from 'react';
 
 import { useProductId } from '@/hooks';
-import { categoryHref } from '@/lib/urls';
+import { categoryCrumbs, categoryHref } from '@/lib/urls';
 import { ProductListSkeleton, ProductSection } from '@/modules/product';
 import { getAuthorizedProductById, getProducts } from '@/utils/api/requests';
 
@@ -34,10 +34,10 @@ export const SameCategoryProducts = ({ initial }: Props) => {
     queryFn: () => getAuthorizedProductById({ id })
   });
   // breadcrumbs are [category, sub-category, item category]
-  const breadcrumbs = getProductByIdQuery.data?.data.result.breadcrumbs;
-  const itemCategoryId = breadcrumbs?.[2]?.id;
+  const breadcrumbs = categoryCrumbs(getProductByIdQuery.data?.data.result.breadcrumbs);
+  const itemCategoryId = breadcrumbs[2]?.id;
   // the page of the category: all of its products
-  const sectionHref = breadcrumbs?.[2]
+  const sectionHref = breadcrumbs[2]
     ? categoryHref(breadcrumbs[0], breadcrumbs[1], breadcrumbs[2])
     : '/catalog';
 

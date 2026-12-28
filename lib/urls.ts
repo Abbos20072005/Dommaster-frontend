@@ -29,6 +29,13 @@ export const categoryHref = (...levels: WithSlug[]) =>
     ? `/catalog/${levels.map((level) => level.slug).join('/')}`
     : `/category/${levels.map((level) => level.id).join('/')}`;
 
+/**
+ * The categories of a product's breadcrumbs, without the product itself. A product with no category
+ * has none, so nothing may count on there being three of them (BLD-782).
+ */
+export const categoryCrumbs = <T extends { level?: string }>(breadcrumbs?: T[] | null) =>
+  (breadcrumbs ?? []).filter((crumb) => crumb.level !== 'product');
+
 /** The id at the end of a product or blog address (`{slug}-{id}` or only `{id}`). */
 export const productIdFromParam = (param: string) => /(\d+)$/.exec(param)?.[1];
 

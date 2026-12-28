@@ -28,6 +28,8 @@ interface Product {
     id: number;
     name: string;
     slug?: string;
+    /** `product` for the product itself, the last one */
+    level?: string;
   }[];
   characteristics: {
     name: string;

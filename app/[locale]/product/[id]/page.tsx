@@ -15,7 +15,7 @@ import { withLocale } from '@/lib/localePath';
 import { orNotFound } from '@/lib/orNotFound';
 import { formatPrice } from '@/lib/utils';
 import { DESCRIPTION_LIMIT, metaOverride, productTitle, shortName, TITLE_LIMIT } from '@/lib/seo';
-import { brandHref, categoryHref, hasBrand, productIdFromParam } from '@/lib/urls';
+import { brandHref, categoryCrumbs, categoryHref, hasBrand, productIdFromParam } from '@/lib/urls';
 import { getBlockProducts } from '@/lib/catalogData';
 import { forCards } from '@/lib/productCards';
 import { LinkedProductsSection } from '@/modules/product';
@@ -133,7 +133,7 @@ const ProductPage = async ({ params }: Props) => {
   const { id: param } = await params;
   const product = await getProduct(param);
   const id = String(product.id);
-  const [category, subCategory, itemCategory] = product.breadcrumbs ?? [];
+  const [category, subCategory, itemCategory] = categoryCrumbs(product.breadcrumbs);
   const locale = await getLocale();
   // a failed request must not break the product page: the block then loads in the browser
   const brand = hasBrand(product.brand) ? product.brand : null;

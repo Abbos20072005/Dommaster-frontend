@@ -25,7 +25,7 @@ import { getAuthorizedProductById, getCategories } from '@/utils/api/requests';
 
 import { HEADER_FOCUS } from '../HeaderTooltip';
 import { SubCategories } from './components';
-import { categoryHref, productIdFromParam } from '@/lib/urls';
+import { categoryCrumbs, categoryHref, productIdFromParam } from '@/lib/urls';
 
 const CAROUSEL_SKELETON_COUNT = 15;
 const CATEGORY_LIST_SKELETON_COUNT = 10;
@@ -93,7 +93,7 @@ export const HeaderBottom = () => {
     queryFn: () => getAuthorizedProductById({ id: productId }),
     enabled: false
   });
-  const productSection = productQuery.data?.data.result.breadcrumbs?.[0];
+  const productSection = categoryCrumbs(productQuery.data?.data.result.breadcrumbs)[0];
   const currentPath = productSection ? categoryHref(productSection) : pathname;
 
   return (

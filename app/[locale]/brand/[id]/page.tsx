@@ -19,7 +19,7 @@ import { withLocale } from '@/lib/localePath';
 import { hasText, sanitizeHtml } from '@/lib/sanitizeHtml';
 import { priceTitle } from '@/lib/categoryMeta';
 import { htmlToText, metaOverride, shareCards } from '@/lib/seo';
-import { categoryHref } from '@/lib/urls';
+import { categoryCrumbs, categoryHref } from '@/lib/urls';
 import { getBrandById, getProducts } from '@/utils/api/requests';
 
 interface Props {
@@ -46,7 +46,7 @@ const getBrandCategories = async (brandId: number, language: Language) => {
     const byHref = new Map<string, { name: string; href: string; count: number }>();
 
     for (const product of data.result.content ?? []) {
-      const [category, subCategory, itemCategory] = product.breadcrumbs ?? [];
+      const [category, subCategory, itemCategory] = categoryCrumbs(product.breadcrumbs);
       if (!category || !subCategory || !itemCategory?.name) continue;
       const href = categoryHref(category, subCategory, itemCategory);
       const existing = byHref.get(href);
@@ -56,7 +56,7 @@ const getBrandCategories = async (brandId: number, language: Language) => {
 
     const mains = new Map<string, number>();
     for (const product of data.result.content ?? []) {
-      const name = product.breadcrumbs?.[0]?.name;
+      const name = categoryCrumbs(product.breadcrumbs)[0]?.name;
       if (name) mains.set(name, (mains.get(name) ?? 0) + 1);
     }
 

@@ -13,7 +13,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProductId } from '@/hooks';
-import { categoryHref } from '@/lib/urls';
+import { categoryCrumbs, categoryHref } from '@/lib/urls';
 import { getAuthorizedProductById } from '@/utils/api/requests';
 
 export const ProductHeader = () => {
@@ -42,6 +42,8 @@ export const ProductHeader = () => {
 
   if (!product) return null;
 
+  const categories = categoryCrumbs(product.breadcrumbs);
+
   return (
     <div className='mb-4 md:mb-5'>
       <Breadcrumb>
@@ -53,30 +55,22 @@ export const ProductHeader = () => {
           <BreadcrumbItem>
             <BreadcrumbLink href='/catalog'>{t('Catalog')}</BreadcrumbLink>
           </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href={categoryHref(product.breadcrumbs[0])}>
-              {product.breadcrumbs[0].name}
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href={categoryHref(product.breadcrumbs[0], product.breadcrumbs[1])}>
-              {product.breadcrumbs[1].name}
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink
-              href={categoryHref(
-                product.breadcrumbs[0],
-                product.breadcrumbs[1],
-                product.breadcrumbs[2]
-              )}
-            >
-              {product.breadcrumbs[2].name}
-            </BreadcrumbLink>
-          </BreadcrumbItem>
+          {categories.map((category, index) => (
+            <React.Fragment key={category.id}>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href={categoryHref(...categories.slice(0, index + 1))}>
+                  {category.name}
+                </BreadcrumbLink>
+              </BreadcrumbItem>
+            </React.Fragment>
+          ))}
+          {!categories.length && (
+            <>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>{product.name}</BreadcrumbItem>
+            </>
+          )}
         </BreadcrumbList>
       </Breadcrumb>
     </div>

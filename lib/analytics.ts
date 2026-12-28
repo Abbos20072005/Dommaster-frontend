@@ -4,6 +4,7 @@
  */
 
 import { getClientLocale } from '@/utils/api/getClientLocale';
+import { categoryCrumbs } from '@/lib/urls';
 import { DELIVERY_TYPE } from '@/utils/constants';
 
 declare global {
@@ -31,7 +32,7 @@ export const toAnalyticsItem = (product: Product, quantity = 1): AnalyticsItem =
   price: product.discount_price ?? product.price,
   quantity,
   item_brand: product.brand?.name,
-  item_category: product.breadcrumbs?.[0]?.name
+  item_category: categoryCrumbs(product.breadcrumbs)[0]?.name
 });
 
 /** one push must be shorter than this many characters (BLD-628) */
