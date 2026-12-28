@@ -11,12 +11,14 @@ import {
   matchCatalogSlugs,
   nearestBrandPath,
   nearestCatalogPath,
+  productSlugById,
   resolveAddress,
   toLanguage,
   type Language
 } from './catalogTree';
 import { matchFilterPage } from './filterPages';
 import { splitLocale, withLocale } from './localePath';
+import { productIdFromParam } from './urls';
 
 /** the parameters of the ads stay with a redirect that drops the ones of the list */
 const TRACKING = /^(utm_\w+|gclid|yclid|fbclid)$/;
@@ -27,6 +29,25 @@ const LEVELS = [
   { type: 'sub_category', model: 'productsubcategory' },
   { type: 'item_category', model: 'productitemcategory' }
 ] as const;
+
+/** the deleted «ДУБЛЬ» products and the ones that stayed (BLD-777, BLD-779) */
+const DUPLICATES: Record<string, number> = {
+  9612: 9592,
+  10215: 10214,
+  10313: 11176,
+  10314: 11177,
+  10315: 11178,
+  10316: 11179,
+  10317: 11180,
+  10318: 11181,
+  10319: 11182,
+  10320: 11183,
+  10321: 11184,
+  10322: 11185,
+  10323: 11186,
+  10960: 10945,
+  10961: 10953
+};
 
 export type OldAddress = { pathname: string; search: string } | { gone: Language } | null;
 
@@ -44,6 +65,12 @@ const articleTarget = async (
   segment: string,
   language: Language
 ): Promise<string | 'gone' | null> => {
+  const original = section === 'product' && DUPLICATES[productIdFromParam(segment) ?? ''];
+  if (original) {
+    // a hidden original has no page yet: the address goes on to the category, as any gone product
+    const slug = await productSlugById(original, language).catch(() => null);
+    if (slug) return `/product/${slug}`;
+  }
   const type = section === 'product' ? 'product' : 'news';
   const found = await resolveAddress(type, segment, language);
   if (!found) return null;

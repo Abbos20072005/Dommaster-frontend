@@ -120,7 +120,7 @@ const ItemCategoryPage = async ({ params, searchParams }: Props) => {
         <ProductFilterPaginated
           banner={
             <Suspense>
-              <BannerCarousel bare placement='catalog' />
+              <BannerCarousel bare category={[id, subId, itemId]} placement='catalog' />
             </Suspense>
           }
           filters={filters}

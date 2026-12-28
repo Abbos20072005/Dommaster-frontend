@@ -19,7 +19,11 @@ interface Props {
   placement?: BannerPlacement;
   /** no own page padding: the carousel lies inside a layout that already has it */
   bare?: boolean;
+  /** the ids of the open category, sub-category and item category (BLD-779) */
+  category?: string[];
 }
+
+const CATEGORY_MODELS = ['productcategory', 'productsubcategory', 'productitemcategory'];
 
 /**
  * The readable address (BLD-243) of what a product, brand or category banner opens: the admin
@@ -95,9 +99,17 @@ const getCachedBanners = unstable_cache(
   { revalidate: 120 }
 );
 
-export const BannerCarousel = async ({ placement = 'home_top', bare }: Props) => {
+export const BannerCarousel = async ({ placement = 'home_top', bare, category }: Props) => {
   const language = toLanguage(await getLocale());
-  const banners = await getCachedBanners(placement, language);
+  const all = await getCachedBanners(placement, language);
+  // a category page does not show the banner of another category
+  const banners = category
+    ? all.filter(
+        ({ link_type, content_type_info: info }) =>
+          link_type !== 'category' ||
+          (info && category[CATEGORY_MODELS.indexOf(info.model)] === String(info.id))
+      )
+    : all;
 
   // no banner — no place for it either
   if (!banners.length) return null;

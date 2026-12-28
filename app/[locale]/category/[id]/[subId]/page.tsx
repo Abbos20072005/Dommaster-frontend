@@ -101,7 +101,7 @@ const SubCategoryPage = async ({ params, searchParams }: Props) => {
         <ProductFilterPaginated
           banner={
             <Suspense>
-              <BannerCarousel bare placement='catalog' />
+              <BannerCarousel bare category={[id, subId]} placement='catalog' />
             </Suspense>
           }
           attributeCategoryIds={subCategory.product_item_categories.map((item) => item.id)}
