@@ -9,7 +9,9 @@ import { CategoryTiles } from './CategoryTiles';
  * `PopularCategoriesSection` (508b574).
  */
 export const MobileCategories = async () => {
-  const response = await getCategories({ config: { params: { is_main: true } } });
+  // a failed request must not break the whole home page
+  const response = await getCategories({ config: { params: { is_main: true } } }).catch(() => null);
+  if (!response) return null;
   const categories = response.data.result;
 
   if (!categories.length) return null;

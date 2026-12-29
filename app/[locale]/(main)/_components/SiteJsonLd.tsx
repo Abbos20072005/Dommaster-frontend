@@ -11,7 +11,9 @@ import { siteJsonLd } from '@/lib/jsonLd';
  */
 export const SiteJsonLd = async () => {
   const locale = await getLocale();
-  const info = await getCompanyInfo(toLanguage(locale));
+  // a failed request must not break the whole home page
+  const info = await getCompanyInfo(toLanguage(locale)).catch(() => null);
+  if (!info) return null;
 
   return <JsonLd data={siteJsonLd(locale, info)} />;
 };

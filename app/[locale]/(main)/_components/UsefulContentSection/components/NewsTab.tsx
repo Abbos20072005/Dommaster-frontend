@@ -15,7 +15,9 @@ import { getNewsList } from '@/utils/api/requests';
 
 export const NewsTab = async () => {
   // the API returns the oldest first and has no ordering: the newest article goes first here
-  const newsResponse = await getNewsList({ config: { params: { page_size: 100 } } });
+  // a failed request must not break the whole home page
+  const newsResponse = await getNewsList({ config: { params: { page_size: 100 } } }).catch(() => null);
+  if (!newsResponse) return null;
   const news = [...newsResponse.data.result.content]
     .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
     .slice(0, 12);

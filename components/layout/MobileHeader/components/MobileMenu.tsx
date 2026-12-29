@@ -73,6 +73,28 @@ export const MobileMenu = () => {
         </div>
 
         <div className='flex-1 overflow-y-auto px-4 py-4'>
+          <div
+            aria-label={t('Language')}
+            className='mb-4 grid grid-cols-2 rounded-lg bg-[#F5F6F8] p-1'
+            role='group'
+          >
+            {routing.locales.map((locale) => (
+              <button
+                aria-pressed={locale === currentLocale}
+                className={cn(
+                  'flex h-10 items-center justify-center gap-2 rounded-md text-sm',
+                  locale === currentLocale && 'bg-background font-medium shadow-sm'
+                )}
+                disabled={isPending}
+                key={locale}
+                type='button'
+                onClick={() => changeLocale(locale)}
+              >
+                <LocaleFlag locale={locale} />
+                {LOCALE_LABELS[locale].short}
+              </button>
+            ))}
+          </div>
           <div className='grid gap-2'>
             <TelegramContact location='mobile_menu' variant='menu' />
             <a
@@ -142,28 +164,6 @@ export const MobileMenu = () => {
             </CallbackDialog>
           </div>
 
-          <div
-            aria-label={t('Language')}
-            className='mt-4 grid grid-cols-2 rounded-lg bg-[#F5F6F8] p-1'
-            role='group'
-          >
-            {routing.locales.map((locale) => (
-              <button
-                aria-pressed={locale === currentLocale}
-                className={cn(
-                  'flex h-10 items-center justify-center gap-2 rounded-md text-sm',
-                  locale === currentLocale && 'bg-background font-medium shadow-sm'
-                )}
-                disabled={isPending}
-                key={locale}
-                type='button'
-                onClick={() => changeLocale(locale)}
-              >
-                <LocaleFlag locale={locale} />
-                {LOCALE_LABELS[locale].short}
-              </button>
-            ))}
-          </div>
         </div>
       </DialogContent>
     </Dialog>

@@ -9,7 +9,9 @@ import { VideoCard } from '@/modules/video';
 import { getVideos } from '@/utils/api/requests';
 
 export const VideosTab = async () => {
-  const videosResponse = await getVideos();
+  // a failed request must not break the whole home page
+  const videosResponse = await getVideos().catch(() => null);
+  if (!videosResponse) return null;
   const videos = videosResponse.data.result;
 
   return (

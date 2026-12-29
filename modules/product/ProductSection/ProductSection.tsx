@@ -43,7 +43,7 @@ export const ProductSection = ({
         <div className='min-w-0'>{title}</div>
         <Button asChild className='shrink-0' size='sm' variant='muted'>
           <Link href={href}>
-            {t('View all')}
+            <span className='max-sm:sr-only'>{t('View all')}</span>
             <ArrowRightIcon />
           </Link>
         </Button>

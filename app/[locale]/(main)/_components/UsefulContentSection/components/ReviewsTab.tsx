@@ -12,7 +12,9 @@ import { Link } from '@/i18n/navigation';
 import { getReviews } from '@/utils/api/requests';
 
 export const ReviewsTab = async () => {
-  const reviewsResponse = await getReviews();
+  // a failed request must not break the whole home page
+  const reviewsResponse = await getReviews().catch(() => null);
+  if (!reviewsResponse) return null;
   const reviews = reviewsResponse.data.result.content;
 
   return (

@@ -20,7 +20,9 @@ const TOP_BRANDS = 20;
 
 export const BrandsSection = async () => {
   const t = await getTranslations();
-  const brandsResponse = await getBrands();
+  // a failed request must not break the whole home page
+  const brandsResponse = await getBrands().catch(() => null);
+  if (!brandsResponse) return null;
   // the home page links to the top brands only; the rest are on "All brands".
   // A brand without a logo would render an <Image> with an empty src, so it is left out here.
   const brands = (brandsResponse.data.result ?? [])

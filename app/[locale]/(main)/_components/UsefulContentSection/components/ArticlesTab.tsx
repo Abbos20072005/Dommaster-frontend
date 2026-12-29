@@ -12,7 +12,9 @@ import { Link } from '@/i18n/navigation';
 import { getArticles } from '@/utils/api/requests';
 
 export const ArticlesTab = async () => {
-  const articlesResponse = await getArticles();
+  // a failed request must not break the whole home page
+  const articlesResponse = await getArticles().catch(() => null);
+  if (!articlesResponse) return null;
   const articles = articlesResponse.data.result.content;
 
   return (

@@ -158,12 +158,12 @@ export const MobileCards = () => {
       {!user ? (
         <div className='mx-4 mt-3 rounded-2xl bg-white p-4'>
           <p className='mb-3 font-semibold'>{t('Login to manage your account')}</p>
-          <div className='grid grid-cols-2 gap-2'>
+          <div className='flex flex-wrap gap-2'>
             <AuthDialog asChild>
-              <Button className='h-11'>{t('Register')}</Button>
+              <Button className='h-11 flex-1'>{t('Register')}</Button>
             </AuthDialog>
             <AuthDialog asChild>
-              <Button className='h-11' variant='outline'>
+              <Button className='h-11 flex-1' variant='outline'>
                 {t('Login')}
               </Button>
             </AuthDialog>
