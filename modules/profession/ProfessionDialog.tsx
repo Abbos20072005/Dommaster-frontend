@@ -1,6 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
+import { ArrowRightToLineIcon } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import React from 'react';
 import { toast } from 'sonner';
@@ -73,6 +74,7 @@ export const ProfessionDialog = () => {
           onSelect={(profession) => selectMutation.mutate({ profession, source: source() })}
         />
         <Button variant='ghost' onClick={skip}>
+          <ArrowRightToLineIcon />
           {t('Skip')}
         </Button>
       </DialogContent>
